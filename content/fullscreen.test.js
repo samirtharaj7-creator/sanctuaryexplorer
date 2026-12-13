@@ -29,10 +29,10 @@ test("the Most Holy preset reveals the Ark through the veil", () => {
   assert.match(sceneJavaScript, /setVeilFocusMode\(viewId === "mostHoly" \? "ark" : null\)/);
 });
 
-test("the tabernacle walls remain independent of the Court layer", () => {
-  assert.match(sceneJavaScript, /this\.tabernacleStructure = new THREE\.Group\(\)/);
-  assert.match(sceneJavaScript, /const structure = this\.tabernacleStructure/);
-  assert.match(sceneJavaScript, /structure\.add\(northWall\)/);
-  assert.match(sceneJavaScript, /structure\.add\(westWall\)/);
-  assert.doesNotMatch(sceneJavaScript, /court\.add\((?:floor|northWall|westWall|board)\)/);
+test("the tabernacle walls remain independent of the Court layer", async () => {
+  const world = await readFile(new URL("../sanctuary-world.js", import.meta.url), "utf8");
+  assert.match(world, /const structure = new THREE\.Group\(\)/);
+  assert.match(world, /const north = mesh\([^;]*structure, "coverings"\)/);
+  assert.match(world, /const west = mesh\([^;]*structure, "coverings"\)/);
+  assert.doesNotMatch(world, /mesh\([^;]*court(?:, "coverings")?\);[^\n]*(?:north|west)/);
 });
