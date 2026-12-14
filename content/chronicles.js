@@ -745,7 +745,7 @@ export const documentChronicleStories = [
       chronicleScene(
         "What we knew",
         "He Could Not Enter as He Pleased",
-        "We knew the order Moses had given. The high priest would bathe and put on the holy linen garments. He would bring a bull for his own household and receive two goats and a ram from the congregation. He could not go into the inner room whenever he chose or in whatever way he chose; every step had to follow God's command.",
+        "We knew the order Moses had given. The high priest would bathe and put on the holy linen garments, with the outer garments that bear Israel's names still over them. He would bring a bull for his own household and receive two goats and a ram from the congregation. He could not go into the inner room whenever he chose or in whatever way he chose; every step had to follow God's command.",
         "KJV: Leviticus 16:3-6."
       ),
       chronicleScene(

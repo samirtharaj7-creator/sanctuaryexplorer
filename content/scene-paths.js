@@ -236,8 +236,8 @@ export const CINEMATIC_PATHS = {
         text:
           "The worshiper turns back toward the camp with an easier step. He has not seen behind the curtain, but he has seen enough to trust God's promise. His sin was real and costly, and the mercy he met was greater. He goes home because God has accepted the sacrifice He provided.",
         scripture: "Leviticus 4:31; 1 John 1:9",
-        camera: [51, 7.4, 12.5],
-        target: [39, 2.2, 1.2],
+        camera: [36, 5.2, 10],
+        target: [50, 1.6, -0.5],
         focusId: "gate",
         actors: ["sinner", "familyA", "familyB", "priestActor"],
         hold: 12400,
@@ -257,7 +257,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Comes Before Dawn",
         text:
-          "Before sunrise, the priest enters the quiet court. He is a servant, and each morning he stands where a needy people depend on mercy.",
+          "Before sunrise, the priest enters the quiet court. He comes as a servant, because every morning the people depend on the mercy he ministers.",
         scripture: "Exodus 29:38-39",
         camera: [52, 6.4, 11],
         target: [26, 2, 0],
@@ -538,8 +538,8 @@ export const CINEMATIC_PATHS = {
         text:
           "An appointed man leads the goat beyond the tents and into the wilderness. It is a simple, almost silent act, and its meaning is plain: the confessed sins are carried away from God's dwelling and His people.",
         scripture: "Leviticus 16:21-22",
-        camera: [61, 7.2, 12],
-        target: [50, 2.2, 1.8],
+        camera: [50, 6.2, 11.5],
+        target: [62, 1.8, 0.5],
         focusId: "gate",
         actors: ["highPriest", "liveGoat", "fitMan", "familyA", "familyB"],
         hold: 10800,

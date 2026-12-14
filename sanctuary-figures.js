@@ -243,6 +243,9 @@ export function createPerson(opts = {}) {
     mesh(spine, foldedLathe([[0.16, 1.02], [0.47, 0.84], [0.52, 0.45], [0.54, -0.3], [0.6, -1.25]], { folds: 9, amp: 0.035, flare: 1.2, phiStart: 0.75, phiLength: Math.PI * 2 - 1.5 }), cloth(o.mantle, true));
   }
 
+  // neck, so no gap shows between the head and a low collar (the blue robe on its own)
+  mesh(spine, cyl(0.085, 0.1, 0.34, 12), skin, 0, 1.08, 0.01);
+
   // head
   const head = new THREE.Group();
   head.position.y = 1.33;
