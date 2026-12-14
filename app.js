@@ -1,7 +1,7 @@
 import { iconSvg, feastProcedureIcons } from "./content/icons.js";
 import { articles, articleEnhancements, phases } from "./content/articles.js";
 import { offerings, specialCeremonies, serviceStudies, ministryViews } from "./content/ministry.js";
-import { attireLayerOf, attireStory, priestlyAttire } from "./content/attire.js?v=dress-3";
+import { attireLayerOf, attireStory, priestlyAttire } from "./content/attire.js?v=dress-4";
 import { feasts } from "./content/feasts.js";
 import { chroniclePerspectiveInfo, chronicleStories, chronicleCompanionNotes, documentChronicleStories, documentChronicleCompanionNotes } from "./content/chronicles.js";
 import { focusTimeline, focusStudyCards, focusHeroChain, focusLogicSteps, focusDanielLinkSteps, focusChartSegments, focusAssuranceCards } from "./content/focus-1844.js";
@@ -29,7 +29,7 @@ const chronicleStoryMap = Object.fromEntries(chronicleStories.map(story => [stor
 function getChronicleCompanion(storyId, sceneIndex) {
   const storyNotes = chronicleCompanionNotes[storyId] || [];
   return storyNotes[sceneIndex] || {
-    promise: "God meets the moment with mercy stronger than the burden it reveals.",
+    promise: "In this moment God's mercy is stronger than the burden it brings to light.",
     meaning: "The sanctuary scene teaches how God brings sinners from guilt into assurance."
   };
 }
@@ -105,7 +105,7 @@ function ensureSanctuaryScene() {
     status.textContent = "Loading the interactive 3D sanctuary…";
   }
 
-  sceneLoadPromise = import("./sanctuary-scene.js?v=tour-2")
+  sceneLoadPromise = import("./sanctuary-scene.js?v=tour-3")
     .then(({ SanctuaryThreeScene }) => {
       scene = new SanctuaryThreeScene(canvas, {
         openArticle,
@@ -406,7 +406,7 @@ function renderMinistry(activeId = "sacrifices") {
               <div class="ministry-subintro">
                 <p class="eyebrow">Leviticus 1-7</p>
                 <h2>The Sacrificial System</h2>
-                <p>Understanding the types, shadows, and modern application of the five major offerings.</p>
+                <p>The five major offerings: what they pictured, how they pointed to Christ, and what they mean today.</p>
               </div>
               <div id="offering-tabs" class="offering-tabs" role="group" aria-label="Sacrificial offerings"></div>
               <article id="offering-detail" class="offering-detail"></article>
@@ -419,7 +419,7 @@ function renderMinistry(activeId = "sacrifices") {
               <div class="ministry-subintro">
                 <p class="eyebrow">Special rites and restorations</p>
                 <h2>Special Sacrifices and Ceremonies</h2>
-                <p>Unusual sanctuary rites that reveal cleansing, consecration, restoration, covenant identity, and belonging to God.</p>
+                <p>Less familiar sanctuary rites that show how God cleansed, consecrated and restored His people and marked them as His own.</p>
               </div>
               <div id="special-ceremony-tabs" class="offering-tabs special-ceremony-tabs" role="group" aria-label="Special sacrifices and ceremonies"></div>
               <article id="special-ceremony-detail" class="offering-detail special-ceremony-detail"></article>
@@ -573,7 +573,7 @@ function ensureAttireStage() {
   if (attireStage) return Promise.resolve(attireStage);
   if (attireStageLoad) return attireStageLoad;
   const canvas = qs("#attire-canvas");
-  attireStageLoad = import("./attire-stage.js?v=6")
+  attireStageLoad = import("./attire-stage.js?v=7")
     .then(({ createStage }) => {
       const narrow = window.matchMedia("(max-width: 860px)");
       attireStage = createStage(canvas, {
@@ -688,7 +688,7 @@ function renderFeastDetail(id) {
     ${renderFaqContextLink(
       "feasts-keep",
       "Should Christians keep the feasts?",
-      "Study the balanced Adventist answer: not binding as covenant law, still rich as Christ-centered sanctuary teaching."
+      "Study the Adventist answer: the feasts are not binding as covenant law, yet they still teach a great deal about Christ."
     )}
     ${
       feast.id === "atonement"
@@ -1002,7 +1002,10 @@ function renderChronicleDeck(root) {
           <h2>${story.title}</h2>
           <p>${story.subtitle}</p>
         </div>
-        <button type="button" class="ghost-button" data-chronicle-back="services">Choose another path</button>
+        <div class="chronicle-deck-actions">
+          <button type="button" class="btn btn--solid" data-chronicle-watch>Watch in 3D</button>
+          <button type="button" class="ghost-button" data-chronicle-back="services">Choose another path</button>
+        </div>
       </header>
 
       <div class="chronicle-progress-rail" aria-label="Story progress">
@@ -1086,7 +1089,7 @@ function renderFocusLogicFlow() {
         <span class="offering-badge">Sanctuary logic flow</span>
         <h3 id="focus-logic-title">Why a Sanctuary Needs Cleansing</h3>
         <p>
-          The daily service solved the sinner's guilt, but it also taught that sin leaves a record
+          The daily service dealt with the sinner's guilt, and it also taught that sin leaves a record
           that God must finally remove. Daniel 8:14 uses that Day-of-Atonement logic and lifts it
           to Christ's heavenly ministry.
         </p>
@@ -1117,7 +1120,7 @@ function renderFocusDanielLink() {
         <h3 id="focus-daniel-link-title">Why Both Prophecies Begin in 457 BC</h3>
         <p>
           Daniel 8 gives the problem and the long time period. Daniel 9 gives the missing starting
-          point. Read together, they form one explanation: the 70 weeks are the first portion cut
+          point. Read together, they show that the 70 weeks are the first portion cut
           off from the 2,300 years.
         </p>
       </div>
@@ -1182,7 +1185,7 @@ function renderFocusProphecyChart(activeMilestone) {
         <h3 id="focus-timeline-title">From 457 BC to Christ's Final Ministry</h3>
         <p>
           Daniel 8 gives the 2,300 years. Daniel 9 gives the shared starting point. Jesus confirms
-          the 70-week portion, giving confidence that the full timeline reaches 1844.
+          the 70-week portion, and that gives us confidence that the full timeline reaches 1844.
         </p>
       </div>
 
@@ -1241,8 +1244,8 @@ function renderFocusAssuranceDashboard() {
         <span class="offering-badge">Assurance dashboard</span>
         <h3 id="focus-assurance-title">The Judgment Is Serious, but It Is Good News in Christ</h3>
         <p>
-          The sanctuary message does not ask beginners to stare at themselves until they are afraid.
-          It invites them to look at Jesus, the Lamb who died and the Priest who lives for them.
+          The sanctuary message points beginners away from anxious self-examination
+          and toward Jesus, the Lamb who died and the Priest who lives for them.
         </p>
       </div>
       <div class="focus-assurance-grid">
@@ -1273,8 +1276,8 @@ function renderFocus1844(activeId = "1844") {
         <span class="offering-badge">Beginner study</span>
         <h2>Daniel 8:14 in Plain Language</h2>
         <p>
-          "Then shall the sanctuary be cleansed" means that Jesus is not finished with the sin
-          problem at forgiveness alone. The cross provides the sacrifice; His heavenly ministry
+          "Then shall the sanctuary be cleansed" means that Jesus carries His work on the sin
+          problem past forgiveness. The cross provides the sacrifice, and His heavenly ministry
           applies that victory, cleanses the record, and prepares His people for restoration.
         </p>
       </div>
@@ -1910,6 +1913,16 @@ function bindUi() {
         renderChronicles();
         focusAfterRender(".chronicle-story-panel h3");
       }
+      return;
+    }
+
+    // play the open story in the 3D sanctuary, from the scene the reader is on
+    if (event.target.closest("[data-chronicle-watch]")) {
+      const { storyId, sceneIndex } = chronicleState;
+      setView("map");
+      ensureSanctuaryScene()
+        .then(activeScene => activeScene.runPath(storyId, sceneIndex))
+        .catch(() => {});
       return;
     }
 

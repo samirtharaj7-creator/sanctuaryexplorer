@@ -1,9 +1,13 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CINEMATIC_PATHS, STUDY_PATHS } from "./content/scene-paths.js";
+import { CHRONICLE_PATHS } from "./content/chronicle-tours.js";
 import { mapPoint, INTERIOR_VIEWS, ARTICLE_VIEWS, STEP_EXTRAS, TOUR_STOPS } from "./content/scene-staging.js";
-import { buildWorld, ARTICLE_POINTS } from "./sanctuary-world.js";
+import { buildWorld, ARTICLE_POINTS, heightAt } from "./sanctuary-world.js";
 import { createPerson, createAnimal } from "./sanctuary-figures.js";
+
+// figures stand on the court floor, and on the rolling ground of the camp outside it
+const groundAt = (x, z) => heightAt(x, z) + 0.03;
 
 const ASSET_VERSION = "tour-1";
 const LAYERS = ["court", "furniture", "priest", "veils", "coverings", "camp"];
@@ -1005,8 +1009,9 @@ export class SanctuaryThreeScene {
   }
 
   // ---------- guided scenes ----------
-  runPath(pathId) {
-    const cinematic = CINEMATIC_PATHS[pathId];
+  // pathId is a guided scene or a Chronicles story; start opens it at that step
+  runPath(pathId, start = 0) {
+    const cinematic = CINEMATIC_PATHS[pathId] || CHRONICLE_PATHS[pathId];
     const study = STUDY_PATHS[pathId];
     if (!cinematic && !study) return;
     this.clearPath();
@@ -1016,7 +1021,7 @@ export class SanctuaryThreeScene {
     this.pathIsCinematic = Boolean(cinematic);
     this.pathSteps = cinematic ? cinematic.steps : study;
     this.pathSettings = cinematic || STUDY_PATH_SETTINGS[pathId] || STUDY_PATH_SETTINGS.default;
-    this.pathLabel = this.pathButtons.find(b => b.dataset.scenePath === pathId)?.textContent.trim() || "Guided scene";
+    this.pathLabel = cinematic?.label || this.pathButtons.find(b => b.dataset.scenePath === pathId)?.textContent.trim() || "Guided scene";
     this.pathButtons.forEach(button => {
       const active = button.dataset.scenePath === pathId;
       button.classList.toggle("active", active);
@@ -1031,7 +1036,7 @@ export class SanctuaryThreeScene {
     this.setPaused(false, false);
     this.buildDots(this.pathSteps.map(step => step.title || labelFor(step.id)));
     this.pathStep = -1;
-    this.goPathStep(0);
+    this.goPathStep(Number(start) || 0);
   }
 
   goPathStep(index) {
@@ -1088,7 +1093,7 @@ export class SanctuaryThreeScene {
   }
 
   stageCinematicStep(step, index, transition) {
-    const extras = STEP_EXTRAS[this.pathId]?.[index] || {};
+    const extras = STEP_EXTRAS[this.pathId]?.[index] || step.extras || {};
     let camera = mapPoint(step.camera);
     let target = mapPoint(step.target);
     // inside the tent the walls are solid now, so use a view from within the room
@@ -1119,7 +1124,9 @@ export class SanctuaryThreeScene {
       }
       this.applyActorState(actorId, mapped, transition);
     });
-    this.actors.get("highPriest").userData.figure.setOutfit(extras.outfit?.highPriest || "linen");
+    // the high priest keeps his four outer garments on the Day of Atonement too; only the linen
+    // beneath them is plain (Exodus 28:29-38; Davidson, A Song for the Sanctuary, 255-256)
+    this.actors.get("highPriest").userData.figure.setOutfit(extras.outfit?.highPriest || "glory");
     this.highlight(step.focusId || null);
     this.doorHeld = insideActor || step.focusId === "entranceVeil";
     this.veilHeld = mostHolyActor;
@@ -1238,7 +1245,7 @@ export class SanctuaryThreeScene {
     if (this.actorsGroup) this.actorsGroup.visible = true;
     const figure = actor.userData.figure;
     const end = state.position ? this.keepClear(vector(state.position)) : actor.position.clone();
-    end.y = 0.03;
+    end.y = groundAt(end.x, end.z);
     const endYaw = this.rotationToward(end, state.lookAt);
     const pose = state.pose || "stand";
     const travel = actor.position.distanceTo(end);
@@ -1316,7 +1323,7 @@ export class SanctuaryThreeScene {
         const ahead = this.pointAlong(move.points, move.lengths, Math.min(move.total, distance + 0.6));
         const dx = ahead.x - point.x;
         const dz = ahead.z - point.z;
-        actor.position.set(point.x, 0.03, point.z);
+        actor.position.set(point.x, groundAt(point.x, point.z), point.z);
         data.yawTarget = Math.hypot(dx, dz) > 0.05 && move.t < 0.92 ? Math.atan2(dx, dz) : move.endYaw;
         moving = move.t < 0.97;
         if (move.t >= 1) {

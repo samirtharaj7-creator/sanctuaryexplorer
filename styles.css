@@ -2736,6 +2736,12 @@ body[data-view="map"] main {
   gap: 16px;
 }
 
+.chronicle-deck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .chronicle-deck-header p {
   margin-top: 8px;
   color: var(--muted);

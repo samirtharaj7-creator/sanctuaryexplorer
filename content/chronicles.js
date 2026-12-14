@@ -2,12 +2,12 @@ export const chroniclePerspectiveInfo = {
   "priest": {
     "label": "Priest's Perspective",
     "title": "The Ministering Priest",
-    "text": "Enter the priest's world of washing, fire, blood, incense, careful service, and responsibility for a waiting people."
+    "text": "Spend a day with the priests as they wash, tend the fire, handle the blood and burn the incense, answerable for the people waiting outside."
   },
   "commoner": {
     "label": "Commoner's Perspective",
     "title": "The Commoner of Israel",
-    "text": "Walk beside ordinary Israelite families as they bring questions, guilt, offerings, tears, and hope to the God who has made a way back."
+    "text": "Walk with ordinary Israelite families as they bring their questions, guilt, tears and offerings to the God who has opened a way back to Himself."
   }
 };
 
@@ -634,78 +634,78 @@ export const documentChronicleStories = [
     serviceType: "daily",
     serviceLabel: "Daily Service",
     title: "The Common Israelite Who Has Sinned",
-    subtitle: "A failure kept hidden is finally confessed, placed on a substitute, and forgiven.",
+    subtitle: "A man who hid his guilt confesses it over a substitute and goes home forgiven.",
     scenes: [
       chronicleScene(
         "The cloud above us",
         "The Cloud Did Not Comfort Me",
-        "Our tents circled the tabernacle beneath their tribal banners, and above the sanctuary the cloud of the Lord rested where everyone could see it. Most days that sight steadied me. The day my hidden sin came into the light, it frightened me. The God who had chosen to live among us had been near all along.",
+        "Our tents circled the tabernacle beneath their tribal banners, and above the sanctuary the cloud of the Lord rested where everyone could see it. Most days I looked up at it and felt steadier. On the day my hidden sin came into the light, the same sight frightened me, because the God who had chosen to live among us had been near the whole time.",
         "KJV: Numbers 2; Exodus 40:34-38."
       ),
       chronicleScene(
         "The swallowed testimony",
         "When Fear Closed My Mouth",
-        "A man in our camp called for witnesses, and I had heard what others had not. Fear kept me silent. By refusing to speak, I failed my neighbor and became guilty before the Lord.",
+        "A man in our camp called for witnesses. I had heard what others had not, and I was afraid, so I said nothing. My silence failed my neighbor, and it made me guilty before the Lord.",
         "KJV: Leviticus 5:1."
       ),
       chronicleScene(
         "The law names me",
-        "No Softer Name",
-        "I gave myself every excuse I could find: I was afraid; I wanted no quarrel; I had meant no harm. The law would not let me hide behind any of them. Once guilt became known, the next step was plain - I had to confess exactly how I had sinned.",
+        "Every Excuse I Had",
+        "I went through every excuse I could find: I was afraid, I wanted no quarrel, I had meant no harm. The law would not let me shelter behind any of them. Once my guilt was known, it told me plainly what came next. I had to confess exactly how I had sinned.",
         "KJV: Leviticus 5:5."
       ),
       chronicleScene(
         "The goat from my flock",
-        "A Whole Life for a Stained One",
-        "I was an ordinary man, not a ruler, so no bull was required of me. I went to my flock and chose a female goat without defect, steady on her feet and clear-eyed. Nothing was wrong with her. The stain was mine.",
+        "A Goat From My Own Flock",
+        "I was an ordinary man, not a ruler, so the law did not ask a bull of me. I went to my flock and picked out a female goat without defect, steady on her feet and clear-eyed. There was nothing wrong with her, and I knew the wrong I was bringing her for was mine.",
         "KJV: Leviticus 5:6; Leviticus 4:27-28."
       ),
       chronicleScene(
         "The walk inward",
         "Toward the Gate",
-        "I led the goat through the camp toward the courtyard gate. Families watched from beneath their standards as we passed. Long before I arrived, the smell of old smoke reached me. Then I saw the altar standing between the open gate and the dwelling of God.",
+        "I led the goat through the camp toward the courtyard gate, and families looked out at us from beneath their standards as we passed. The smell of old smoke reached me well before I got there. Then I saw the altar, standing between the open gate and the dwelling of God.",
         "KJV: Exodus 27:9-19; Leviticus 1:3."
       ),
       chronicleScene(
         "The court",
-        "Blood, Fire, and Waiting People",
-        "The bronze altar rose in front of me, its horns darkened by use. Beyond it stood the basin, and priests moved between court and tent with practiced care. Around us people waited with their offerings. I heard low prayers, restless animals, the crackle of flame, and the sound of grief held close.",
+        "The Crowded Court",
+        "The bronze altar rose in front of me, its horns dark from use, and past it stood the basin. Priests went back and forth between the court and the tent, sure of every step. All around us people waited with their offerings. Over the crackle of the fire I could hear low prayers and restless animals, and someone near me keeping their grief quiet.",
         "KJV: Exodus 27:1-8; Exodus 30:18-21."
       ),
       chronicleScene(
         "The place of slaughter",
-        "Sin Does Not End in Talk",
-        "The priest led me to the place of slaughter. My fingers tightened around the goat. Until that moment, I had spoken of sin as something invisible; there I saw that it cost a life.",
+        "Where Words Ran Out",
+        "The priest led me to the place of slaughter, and my fingers tightened around the goat. Until then I had talked about my sin as if it were something no one could see. Standing there, I understood that it was going to cost a life.",
         "KJV: Leviticus 1:11; Leviticus 4:29."
       ),
       chronicleScene(
         "My hand upon her head",
         "The Innocent Beneath My Palm",
-        "I laid my hand on the goat's head. Her coat was warm beneath my palm. She had not withheld the truth. She had harmed no one. I was the guilty one, yet she stood where I should have stood.",
+        "I laid my hand on the goat's head and felt how warm her coat was under my palm. She had kept back no truth and hurt no one. I was the guilty one, and she was standing where I should have stood.",
         "KJV: Leviticus 4:29; Isaiah 53:6."
       ),
       chronicleScene(
         "The confession",
-        "My Sin Is Mine",
-        "I prayed, \"Lord, I heard the call for a witness, and I held back what I knew. I feared people more than I feared You. I protected myself while another was left exposed. The sin is mine. I confess it before You.\"",
+        "What I Confessed",
+        "I prayed, \"Lord, I heard the call for a witness and I kept back what I knew. I was more afraid of people than of You. I looked after myself and left another exposed. This sin is mine, and I confess it before You.\"",
         "KJV: Leviticus 5:5; Proverbs 28:13."
       ),
       chronicleScene(
         "The stroke",
         "The Cost Became Visible",
-        "I killed her before the Lord. When her life ended because of my sin, shame cut deeper than the knife. I had tried to keep my wrong small, but the altar showed me what I had done.",
+        "I killed her before the Lord. Her life ended because of what I had done, and the shame of that cut deeper than the knife. I had worked to keep my wrong small in my own eyes, and the altar showed me what it really was.",
         "KJV: Leviticus 4:29; Leviticus 17:11."
       ),
       chronicleScene(
         "The priest's work",
         "Where I Could Not Go",
-        "The priest touched some of the blood to the horns of the bronze altar and poured the rest at its base. He removed the fat and burned it on the fire. My part ended in the court. From there, God had appointed the priest to carry the ministry farther than I could go.",
+        "The priest put some of the blood on the horns of the bronze altar and poured the rest out at its base. Then he took the fat and burned it on the fire. My part ended there in the court. God had appointed the priest to carry the ministry on from there, farther than I could go.",
         "KJV: Leviticus 4:30-31; Hebrews 5:1."
       ),
       chronicleScene(
         "The word that held me",
-        "Forgiven, Not Hiding",
-        "I waited until the rite was complete and held to the promise God had given: atonement had been made, and I was forgiven. I left grieving the sin I had once hidden, but I no longer hid from the God who had opened a way home.",
+        "Forgiven and Going Home",
+        "I stayed until the rite was finished and held on to what God had promised: atonement had been made for me, and I was forgiven. I walked home still grieving the sin I had kept hidden, but I had stopped hiding from the God who had opened the way home.",
         "KJV: Leviticus 4:31; Psalm 32:1-5."
       )
     ]
@@ -716,78 +716,78 @@ export const documentChronicleStories = [
     serviceType: "atonement",
     serviceLabel: "Day of Atonement",
     title: "The Common Israelite on the Day of Atonement",
-    subtitle: "The camp grows still as the sanctuary is cleansed and confessed sin is carried away.",
+    subtitle: "The camp grows still while the sanctuary is cleansed and confessed sin is carried away.",
     scenes: [
       chronicleScene(
         "The evening begins",
         "The Camp Grows Still",
-        "As the ninth day ended, ordinary work stopped and the Sabbath of solemn humility began. This appointed day felt unlike the others. The whole camp entered it quietly, knowing that atonement and cleansing would be made before the Lord.",
+        "As the ninth day ended, ordinary work stopped and the Sabbath of solemn humility began. We all knew this appointed day was different. The whole camp went into it quietly, aware that atonement and cleansing would be made before the Lord.",
         "KJV: Leviticus 23:26-32."
       ),
       chronicleScene(
         "A quieter camp",
         "No One Wanted to Trifle",
-        "The camp that usually rang with trade, hammers, trumpet calls, and children at play fell almost silent beneath the cloud. No one wanted to treat lightly a day on which Israel was called to humble itself before God.",
+        "Most days the camp rang with trading and hammers, trumpet calls and children at play. Under the cloud that day it was almost silent. Nobody wanted to treat lightly a day on which Israel had been called to humble itself before God.",
         "KJV: Leviticus 23:29-30."
       ),
       chronicleScene(
         "Old sins remembered",
         "Forgiven, Yet Remembering",
-        "I remembered the goat I had once brought for my own guilt and thanked God that He had not cast me away. Yet this day reached beyond one person's forgiveness. The sanctuary, altar, priests, and people were all included in its cleansing.",
+        "I thought of the goat I had once brought for my own guilt and thanked God that He had not cast me away. This day reached further than one man's forgiveness, though. Its cleansing took in the sanctuary and the altar, the priests and the people.",
         "KJV: Leviticus 16:16-19."
       ),
       chronicleScene(
         "Soul laid low",
         "No Proud Words",
-        "I fasted and searched my heart. Pride had little to say on a day that brought even forgiven sin into the light of God's holiness.",
+        "I fasted and searched my heart. On a day that brought even forgiven sin into the light of God's holiness, I found I had nothing proud left to say.",
         "KJV: Leviticus 16:29-31; Psalm 139:23-24."
       ),
       chronicleScene(
         "What we knew",
         "He Could Not Enter as He Pleased",
-        "We knew the order Moses had given. The high priest would bathe, put on the holy linen garments, bring a bull for his household, and receive two goats and a ram from the congregation. He could not enter the inner room when he wished or as he wished. Every step had to follow God's command.",
+        "We knew the order Moses had given. The high priest would bathe and put on the holy linen garments. He would bring a bull for his own household and receive two goats and a ram from the congregation. He could not go into the inner room whenever he chose or in whatever way he chose; every step had to follow God's command.",
         "KJV: Leviticus 16:3-6."
       ),
       chronicleScene(
         "The two goats",
         "One for the Lord, One for Removal",
-        "News moved quietly through the waiting camp: the two goats had been presented before the Lord at the entrance of the tent. The lots had fallen, one for the Lord and the other for the live goat that would be sent away.",
+        "Word passed quietly through the waiting camp that the two goats had been presented before the Lord at the entrance of the tent. The lots had fallen. One goat was for the Lord, and the other was the live goat that would be sent away.",
         "KJV: Leviticus 16:7-10."
       ),
       chronicleScene(
         "The Lord's goat",
         "Blood for Cleansing",
-        "The goat chosen for the Lord was slain as the people's purification offering. Its blood - not the life of the goat that remained - was taken into the sanctuary for the work of cleansing.",
+        "The goat chosen for the Lord was slain as the people's purification offering. It was this goat's blood, and nothing from the goat left alive, that was taken into the sanctuary for the work of cleansing.",
         "KJV: Leviticus 16:15-16."
       ),
       chronicleScene(
         "Waiting outside",
         "The Veil Hid the Work",
-        "The veil hid everything from us. That made the waiting heavier. We knew only that no other person could remain in the tent while the high priest entered to make atonement for the inner sanctuary, the tent, the altar, and the people.",
+        "The veil hid all of it from us, and that made the waiting harder. All we knew was that no one else could stay in the tent while the high priest went in to make atonement for the inner sanctuary, the tent, the altar, and the people.",
         "KJV: Leviticus 16:17."
       ),
       chronicleScene(
         "The long silence",
         "The Burden Confronted",
-        "The camp waited, broken only by whispered prayers and the movement of bowed bodies. The sanctuary had stood among all our uncleanness throughout the year. Now that burden was being dealt with before God.",
+        "The camp waited. Now and then someone whispered a prayer or shifted where they knelt. All year the sanctuary had stood in the middle of our uncleanness, and now, before God, that burden was being dealt with.",
         "KJV: Leviticus 16:16; Daniel 8:14."
       ),
       chronicleScene(
         "The live goat brought near",
-        "Nothing Hidden, Everything Named",
-        "At last the live goat was brought before us. The high priest placed both hands upon its head and confessed Israel's iniquities, rebellions, and sins. Hearing our evil named aloud was painful, but it was also a relief. Nothing was being hidden.",
+        "Our Sins Spoken Aloud",
+        "At last the live goat was brought out in front of us. The high priest placed both hands on its head and confessed Israel's iniquities, rebellions, and sins. It hurt to hear our evil named out loud, and still I felt relieved, because none of it was being hidden anymore.",
         "KJV: Leviticus 16:20-21."
       ),
       chronicleScene(
         "The wilderness road",
         "Carried Away",
-        "The appointed man led the goat away from the tents and toward the wilderness. With every step, the burden seemed to move farther from the camp. The goat had supplied no blood for atonement, but by God's command it carried the confessed sins to a place from which they would not return.",
+        "The appointed man led the goat away from the tents and out toward the wilderness, and with every step the burden seemed to move farther from the camp. That goat had given no blood for atonement. By God's command it carried the confessed sins to a place they would not come back from.",
         "KJV: Leviticus 16:21-22."
       ),
       chronicleScene(
         "Clean before the Lord",
         "Relief Like Cool Water",
-        "When the service ended, relief washed over me. We were still people with a history of sin, yet the camp and sanctuary were clean, and the God who had chosen to dwell among us had not withdrawn.",
+        "When the service ended, I felt the relief wash over me. We were still a people with a history of sin. But the camp and the sanctuary were clean, and the God who had chosen to live among us was still there.",
         "KJV: Leviticus 16:30; Exodus 25:8."
       )
     ]
@@ -798,78 +798,78 @@ export const documentChronicleStories = [
     serviceType: "daily",
     serviceLabel: "Daily Service",
     title: "One Day in the Life of a Priest",
-    subtitle: "Follow the daily priestly work of ashes, fire, washing, sacrifice, bread, light, and incense.",
+    subtitle: "A priest's day, from clearing the night's ashes to tending the lamps and incense at twilight.",
     scenes: [
       chronicleScene(
         "Before dawn",
         "Gift and Burden",
-        "I am one of Aaron's sons, though not the high priest. Before dawn I rise for work that feels like both privilege and weight. We bear responsibility for the sanctuary, and none of us forgets what careless nearness once cost.",
+        "I am one of Aaron's sons, though not the high priest. I get up before dawn for work that is a privilege and a weight at once. We are responsible for the sanctuary, and none of us forgets what coming near carelessly once cost.",
         "KJV: Numbers 18:1-7; Leviticus 10:1-3."
       ),
       chronicleScene(
         "Ashes first",
         "The Night's Offering",
-        "Still dressed in linen, I go first to the altar. The night's burnt offering has burned down to ash. I gather the remains and place them beside the altar, then change garments and carry them outside the camp to a clean place.",
+        "I go to the altar first, still in my linen. The night's burnt offering has burned down to ash. I gather what is left and set it beside the altar, then change my garments and carry it outside the camp to a clean place.",
         "KJV: Leviticus 6:8-11."
       ),
       chronicleScene(
         "Fire never out",
         "A Mercy Kept Burning",
-        "When I return, I arrange fresh wood on the altar. The fire must never go out. Each morning we feed it and prepare it to receive the offerings of the Lord.",
+        "When I come back I lay fresh wood on the altar. The fire is never allowed to go out, so every morning we feed it and make it ready for the Lord's offerings.",
         "KJV: Leviticus 6:12-13."
       ),
       chronicleScene(
         "The morning lamb",
         "The Day Begins With Sacrifice",
-        "At the entrance of the tent, we offer the morning lamb with its grain and drink offerings. Smoke rises in the place where God promised to meet His people. Before the camp is fully awake, sacrifice has already marked the day.",
+        "At the entrance of the tent we offer the morning lamb with its grain and drink offerings. The smoke goes up in the place where God promised to meet His people, and the camp is not even fully awake yet.",
         "KJV: Exodus 29:38-46."
       ),
       chronicleScene(
         "Water before blood",
         "Cold Water on Priest's Hands",
-        "Before touching the altar again or entering the tent, I wash my hands and feet at the basin. The water bites in the morning cold. It reminds me that holy things must never be handled with careless hands or an unguarded life.",
+        "Before I touch the altar again or go into the tent, I wash my hands and feet at the basin. The water bites in the morning cold. Every morning it reminds me to handle holy things with clean hands and a guarded life.",
         "KJV: Exodus 30:18-21; Exodus 40:30-32."
       ),
       chronicleScene(
         "Lamp, bread, and ordered light",
         "Inside the Holy Place",
-        "Inside the Holy Place, the lampstand stands to the south and the table to the north. We tend the lamps so their light continues, and each Sabbath we replace the bread that remains before the Lord as a sign of His covenant care.",
+        "Inside the Holy Place the lampstand stands on the south side and the table on the north. We tend the lamps so the light keeps burning. Each Sabbath we set out new bread in place of the old, and it stays before the Lord as a sign of His covenant care.",
         "KJV: Exodus 26:35; Leviticus 24:2-9."
       ),
       chronicleScene(
         "Incense",
         "Fragrance With Fear",
-        "At morning and twilight, incense rises from the golden altar as the lamps are tended. Its fragrance fills the room, but I never receive it casually. My brothers once brought fire God had not commanded, and the memory of their judgment still lives among us.",
+        "Morning and twilight, when the lamps are tended, incense goes up from the golden altar. The fragrance fills the room, and I am always careful with it. My brothers once brought fire God had not commanded, and we still remember how He judged them.",
         "KJV: Exodus 30:7-8; Leviticus 10:1-2."
       ),
       chronicleScene(
         "The faces of Israel",
         "Tears Before Blood",
-        "People come all day: some thankful, some fulfilling vows, some with the exhausted face of a person who has stopped arguing with conscience. Often I meet their tears and silence before I ever touch the blood.",
+        "People come all day long. Some are thankful and some are paying vows. Some have the worn-out face of a person who has finally stopped arguing with his conscience. Often I meet their tears and their silence before I ever touch the blood.",
         "KJV: Leviticus 1-7; Psalm 51:17."
       ),
       chronicleScene(
         "A man with a she-goat",
         "The Breaking of Pride",
-        "Today a common man came with a female goat, his face drawn with strain. When he laid his hand on the animal and confessed that he had withheld testimony, I heard pride give way to truth.",
+        "Today an ordinary man brought a female goat, his face drawn tight. He laid his hand on the animal and confessed that he had held back testimony, and as he spoke I could hear his pride giving way to the truth.",
         "KJV: Leviticus 5:1, 5-6."
       ),
       chronicleScene(
         "Blood and fat",
         "Mercy Is Costly Too",
-        "He killed the goat, and I placed some of its blood on the altar's horns and poured the rest at the base. After burning the fat, I was reminded again that sin has a cost and mercy has one too.",
+        "He killed the goat, and I put some of its blood on the horns of the altar and poured the rest at its base. Then I burned the fat. Sin has a cost, and once again I was reminded that mercy costs something too.",
         "KJV: Leviticus 4:30-31."
       ),
       chronicleScene(
         "Bearing what is holy",
-        "No Light Thing",
-        "Because the blood of this offering was not carried into the Holy Place, the priest who made atonement ate the holy flesh within the sanctuary area. Even that meal was part of the ministry. It joined the priest to the responsibility of bearing what belonged to a repentant sinner.",
+        "Eating the Holy Portion",
+        "The blood of this offering was not taken into the Holy Place, so the priest who made atonement ate its holy flesh within the sanctuary area. That meal was part of the ministry too. In eating it, the priest took up the responsibility of bearing what belonged to a repentant sinner.",
         "KJV: Leviticus 6:24-30; Leviticus 10:17-18."
       ),
       chronicleScene(
         "Twilight again",
         "Wonder at the End of the Day",
-        "By evening I tend the lamps again as incense mingles with the day's smoke. My body is tired, yet I remain amazed that the Holy One has made a way for repentant sinners to stay near.",
+        "In the evening I tend the lamps again while the incense mixes with the smoke of the day. I am tired all through, and I still marvel that the Holy One has made a way for repentant sinners to stay near.",
         "KJV: Exodus 30:7-8; Hebrews 7:25."
       )
     ]
@@ -880,78 +880,78 @@ export const documentChronicleStories = [
     serviceType: "atonement",
     serviceLabel: "Day of Atonement",
     title: "The Priest on the Day of Atonement",
-    subtitle: "The high priest follows every instruction of Leviticus 16, aware that nothing in this service can be improvised.",
+    subtitle: "The high priest follows every instruction of Leviticus 16, knowing that nothing in this service may be improvised.",
     scenes: [
       chronicleScene(
         "Memory of fire",
         "I May Not Come Whenever I Choose",
-        "I speak as the high priest, and I do not begin this day casually. Nadab and Abihu are never far from my mind. After their deaths, the Lord warned that I could not enter behind the veil whenever I wished.",
+        "I am the high priest, and I do not come to this day lightly. Nadab and Abihu are never far from my mind. After they died, the Lord warned that I could not come behind the veil whenever I wished.",
         "KJV: Leviticus 16:1-2."
       ),
       chronicleScene(
         "Linen and water",
         "Only as God Commands",
-        "I bathe before putting on the garments appointed for this day. They are plain linen, not the robes of public glory. Behind the veil, rank and reputation cannot carry me. I go only because God has commanded and provided the way.",
+        "I bathe before I dress for this day. Next to my body I wear the plain linen garments, and over them I still wear the outer garments that bear Israel's names. My rank will not carry me behind the veil. I go in only because God has commanded it and given me the way.",
         "KJV: Leviticus 16:4."
       ),
       chronicleScene(
         "Animals and lots",
         "Two Goats Before the Lord",
-        "A bull and ram are ready for my household, and the congregation has brought two goats and a ram. At the entrance of the tent, I cast lots over the goats: one for the Lord, the other for Azazel, the live goat of removal.",
+        "A bull and a ram are ready for my household, and the congregation has brought two goats and a ram. At the entrance of the tent I cast lots over the goats. One falls to the Lord and the other to Azazel, the live goat that will be removed.",
         "KJV: Leviticus 16:3, 5, 7-10."
       ),
       chronicleScene(
         "First for my own house",
         "The Priest Also Needs Atonement",
-        "I do not represent Israel as though I were without sin. The bull for my own purification offering is killed first; the priest nearest the sanctuary also lives by atonement.",
+        "I cannot stand for Israel as if I had no sin of my own. The bull for my own purification offering is killed first. I serve nearer the sanctuary than anyone, and I live by atonement too.",
         "KJV: Leviticus 16:6, 11."
       ),
       chronicleScene(
         "Coals and incense",
         "The Cloud Before the Blood",
-        "I take a censer filled with coals from the altar and two handfuls of finely ground incense. Then I pass behind the curtain. The tent is empty of every other person, while the whole camp waits outside. I walk where no one may walk except by God's command.",
+        "I take a censer full of coals from the altar and two handfuls of finely ground incense, and I pass behind the curtain. No one else is in the tent. The whole camp is waiting outside, and I am walking where no one may walk unless God commands it.",
         "KJV: Leviticus 16:12-13, 17."
       ),
       chronicleScene(
         "The covered mercy seat",
-        "Fear and Obedience Breathe Together",
-        "I put the incense on the coals, and its cloud covers the mercy seat above the covenant. The command is plain: the cloud must be there so that I do not die. In that hidden room, reverence and obedience leave no room for presumption.",
+        "The Cloud Over the Mercy Seat",
+        "I put the incense on the coals, and its cloud covers the mercy seat above the covenant. The command is plain: the cloud must be there so that I do not die. In that hidden room I do exactly what I was told, and I presume nothing.",
         "KJV: Leviticus 16:13; Exodus 25:21-22."
       ),
       chronicleScene(
         "Blood for the priesthood",
-        "Blood Where Merit Cannot Stand",
-        "I sprinkle the bull's blood on and before the mercy seat. Each drop reminds me that I enter by sacrifice, never by personal merit.",
+        "Blood for My House",
+        "I sprinkle the bull's blood on the mercy seat and before it. Each drop reminds me that I came in by a sacrifice and by nothing I had earned.",
         "KJV: Leviticus 16:14; Hebrews 9:7."
       ),
       chronicleScene(
         "Blood for the people",
         "The Lord's Goat Within the Veil",
-        "Next I slaughter the goat chosen for the people and carry its blood behind the veil, sprinkling it as I did the bull's blood. In this way atonement is made for the inner sanctuary and the tent, which have stood among a people marked by impurity, transgression, and sin.",
+        "Next I slaughter the goat chosen for the people, carry its blood behind the veil, and sprinkle it as I did the bull's. This makes atonement for the inner sanctuary and the tent, which have stood among a people marked by impurity, transgression, and sin.",
         "KJV: Leviticus 16:15-16."
       ),
       chronicleScene(
         "The sanctuary and altar cleansed",
         "From Inner Shrine to Altar",
-        "Outside the inner room, I apply the blood of the bull and goat to the altar as commanded. The cleansing moves from the innermost sanctuary outward, until the whole sacred space has been dealt with for the sake of the people among whom God dwells.",
+        "Outside the inner room I put the blood of the bull and the goat on the altar, as I was commanded. The cleansing works outward from the innermost sanctuary until the whole sacred space has been dealt with, for the sake of the people God lives among.",
         "KJV: Leviticus 16:18-19."
       ),
       chronicleScene(
         "Both hands on the live goat",
         "All the Sins Named",
-        "Only after the sanctuary has been cleansed is the live goat brought near. I place both hands on its head and confess all Israel's wickedness, rebellion, and sins. Nothing is softened or left unnamed.",
+        "Only when the sanctuary has been cleansed is the live goat brought near. I put both hands on its head and confess all Israel's wickedness, rebellion, and sins. I leave nothing out and soften nothing.",
         "KJV: Leviticus 16:20-21."
       ),
       chronicleScene(
         "Sent away and finished",
         "The Burden Leaves the Camp",
-        "The appointed man leads the goat into the wilderness, taking the burden away from the camp. I lay aside the linen garments, bathe, put on my regular priestly clothing, and offer the burnt offerings for myself and the people. Outside the camp, the remains of the purification offerings are burned.",
+        "The appointed man leads the goat out into the wilderness, and the burden goes with it, away from the camp. I take off the linen garments, bathe, and put on my regular priestly clothing. Then I offer the burnt offerings for myself and the people, while outside the camp the remains of the purification offerings are burned.",
         "KJV: Leviticus 16:21-28."
       ),
       chronicleScene(
         "When evening falls",
         "The Presence Still Rests Among Us",
-        "At day's end I am exhausted and humbled by how near I have come. Yet gratitude outlasts the fear: the sanctuary is clean, the people have been met with mercy, and God's presence remains among us.",
+        "By evening I am worn out, and humbled at how near I have been allowed to come. The fear fades sooner than the gratitude does. The sanctuary is clean, the people have been met with mercy, and God's presence is still among us.",
         "KJV: Leviticus 16:30; Hebrews 9:23-28."
       )
     ]
@@ -960,59 +960,59 @@ export const documentChronicleStories = [
 
 export const documentChronicleCompanionNotes = {
   "commoner-daily": [
-    { promise: "God sees the guilt we hide, yet He still keeps the way of return open.", meaning: "The story opens beneath God's visible presence, where hidden sin cannot remain harmless." },
-    { promise: "Confession begins when fear stops ruling the mouth.", meaning: "Leviticus names failure to testify as real guilt before God, not merely social weakness." },
-    { promise: "God's law strips away excuses so His mercy can meet the real wound.", meaning: "The sanctuary names sin honestly and then leads the sinner toward confession." },
-    { promise: "The innocent victim teaches what guilt has damaged.", meaning: "The unblemished goat makes the contrast painful: the animal is whole; the conscience is not." },
-    { promise: "The gate stands open, but the worshiper still approaches through sacrifice.", meaning: "God welcomes the sinner, yet He orders the approach; the altar waits just inside the entrance." },
-    { promise: "The sinner does not enter an empty court. Priests are already at work in the ministry of mercy.", meaning: "Altar, laver, priesthood, and waiting worshipers form one ordered path of return." },
-    { promise: "Sin's cost becomes visible before relief is spoken.", meaning: "At the place of slaughter, the worshiper learns that guilt cannot be healed by words alone." },
-    { promise: "The guilty hand rests on an innocent life.", meaning: "Hand-laying shows identification, confession, and the burden of substitution." },
-    { promise: "God allows the sinner to speak the whole truth without being abandoned.", meaning: "Confession brings guilt out of hiding and into the mercy God has appointed." },
-    { promise: "The innocent substitute dies so the guilty person may live - and learn to hate the sin that cost a life.", meaning: "The scene need not be graphic to be searching. The death itself makes sin's seriousness clear." },
-    { promise: "Where the worshiper must stop, the priest continues the ministry on his behalf.", meaning: "The priest handles blood and fat exactly as God directed, because mercy is not careless." },
-    { promise: "Forgiveness sends the sinner home honest, not hiding.", meaning: "God's provision completes the atonement, leaving the worshiper forgiven and no longer loyal to the sin." }
+    { promise: "God sees the guilt we hide, and He still keeps the way back open.", meaning: "The story begins under God's visible presence, where a hidden sin cannot stay harmless." },
+    { promise: "Confession can begin once fear no longer decides what we say.", meaning: "Leviticus counts a failure to testify as guilt before God, even when it looks like simple timidity." },
+    { promise: "God's law takes away our excuses so His mercy can reach the real wound.", meaning: "The sanctuary calls sin by its name, then leads the sinner toward confession." },
+    { promise: "The innocent animal shows the worshiper what his guilt has damaged.", meaning: "The goat is unblemished and the man's conscience is not, and he feels the difference." },
+    { promise: "The gate stands open, and the worshiper still comes in by way of sacrifice.", meaning: "God welcomes the sinner and also sets the order of approach, with the altar just inside the entrance." },
+    { promise: "The sinner comes into a court where priests are already at work in the ministry of mercy.", meaning: "Altar, laver, priests and waiting worshipers make up one ordered way back to God." },
+    { promise: "Sin's cost is seen before any word of relief is spoken.", meaning: "At the place of slaughter the worshiper learns that words alone cannot heal guilt." },
+    { promise: "The guilty hand rests on an innocent life.", meaning: "Laying on the hand shows identification and confession, and places the burden on a substitute." },
+    { promise: "God lets the sinner tell the whole truth and does not abandon him.", meaning: "Confession brings guilt out of hiding and into the mercy God has appointed." },
+    { promise: "The innocent substitute dies so the guilty may live, and he learns to hate the sin that cost a life.", meaning: "The scene is not graphic, yet it searches the heart. The death itself shows how serious sin is." },
+    { promise: "Where the worshiper has to stop, the priest carries the ministry on for him.", meaning: "The priest handles the blood and fat exactly as God directed, because mercy is handled with care." },
+    { promise: "Forgiveness sends the sinner home honest and no longer hiding.", meaning: "God's provision completes the atonement. The worshiper goes home forgiven and done with his loyalty to the sin." }
   ],
   "commoner-atonement": [
-    { promise: "The solemn day begins with the hope that God will cleanse everything sin has touched.", meaning: "The Day of Atonement joins sacred rest, humility, and the promise of cleansing." },
-    { promise: "Holy quiet helps the heart stop treating sin lightly.", meaning: "The stillness of the camp reflects the seriousness of standing before the Holy One." },
-    { promise: "Forgiveness has been real throughout the year; the yearly cleansing brings the sanctuary story to completion.", meaning: "The service embraces the sanctuary, altar, priesthood, and people because sin has affected the whole covenant community." },
-    { promise: "When sin and mercy meet, humility is the only honest posture.", meaning: "To humble the soul is not to despair. It is to stop pretending and depend wholly on God." },
+    { promise: "The solemn day begins in hope that God will cleanse everything sin has touched.", meaning: "The Day of Atonement brings together sacred rest, humbling of soul, and the promise of cleansing." },
+    { promise: "In the quiet of the camp, the heart stops treating sin lightly.", meaning: "The stillness of the camp shows how serious it is to stand before the Holy One." },
+    { promise: "Forgiveness was real all through the year, and the yearly cleansing brings the sanctuary story to completion.", meaning: "The service takes in the sanctuary, altar, priesthood and people, because sin has affected the whole covenant community." },
+    { promise: "Where sin and mercy meet, humility is the only honest response.", meaning: "To humble the soul is to stop pretending and depend wholly on God, which is far from despair." },
     { promise: "Even the high priest enters only by command.", meaning: "Leviticus 16 guards the Most Holy Place from casual access." },
-    { promise: "God teaches both atonement by blood and final removal.", meaning: "The two goats have distinct ritual roles." },
+    { promise: "God teaches both atonement by blood and final removal.", meaning: "The two goats are given different roles in the ritual." },
     { promise: "The Lord's goat supplies cleansing blood.", meaning: "The live goat supplies no atoning blood. Cleansing comes through the blood of the goat chosen for the Lord." },
     { promise: "God works for His people where they cannot see.", meaning: "The congregation can only wait while the high priest ministers alone inside the tent." },
-    { promise: "The sanctuary carries the burden that God has promised to cleanse.", meaning: "The long silence teaches that forgiven sin will not be allowed to remain forever." },
-    { promise: "Sin is named so it can be sent away.", meaning: "Both hands on the live goat make visible the transfer of confessed sin for removal." },
-    { promise: "The burden carried away is not welcomed back.", meaning: "The wilderness road pictures final separation from confessed sin." },
-    { promise: "To be clean before the Lord means that mercy has answered guilt and carried it toward removal.", meaning: "The day closes with assurance: the Holy One still chooses to dwell among His people." }
+    { promise: "The sanctuary carries the burden God has promised to cleanse.", meaning: "In the long silence the people learn that forgiven sin will not be left in place forever." },
+    { promise: "Sin is named so that it can be sent away.", meaning: "With both hands on the live goat, the transfer of confessed sin for removal is made visible." },
+    { promise: "The burden that is carried away does not come back.", meaning: "The wilderness road pictures a final separation from confessed sin." },
+    { promise: "Being clean before the Lord means mercy has answered guilt and carried it toward removal.", meaning: "The day closes in the assurance that the Holy One still chooses to dwell among His people." }
   ],
   "priest-daily": [
-    { promise: "The priest serves because God permits nearness by mercy.", meaning: "Daily ministry is both privilege and weight; no priest can treat it as routine religious work." },
-    { promise: "Even ashes belong to holy order.", meaning: "The priest begins with the remains of the night's sacrifice and carries them away exactly as God directed." },
-    { promise: "Mercy is kept burning before the people wake.", meaning: "The continual fire shows ongoing covenant provision." },
-    { promise: "The day opens under an accepted substitute.", meaning: "The morning lamb frames Israel's daily life with atonement." },
-    { promise: "Clean hands must serve holy mercy.", meaning: "The laver calls the priest to cleansing before he serves at either altar or tent." },
-    { promise: "Forgiven people are sustained by light and bread.", meaning: "Within the Holy Place, grace gives light for the mind and bread for the life." },
-    { promise: "Sweet incense rises with holy fear.", meaning: "The golden altar joins prayer to appointed mediation, never to human presumption." },
-    { promise: "The priest meets people before he handles their offerings.", meaning: "The sanctuary is not an abstract diagram. Real people bring tears, fear, gratitude, and shame into its court." },
-    { promise: "Pride breaks where confession touches the substitute.", meaning: "The personal purification offering brings an individual's guilt into the process God has provided." },
-    { promise: "Sin is costly, and mercy is costly too.", meaning: "Blood and fat are handled with care because atonement proceeds by God's word, not human invention." },
-    { promise: "Priestly mediation humbles the one who serves.", meaning: "Eating certain purification offerings belongs to the priest's solemn responsibility in bearing the people's guilt." },
-    { promise: "The priest ends the day weary, but still amazed that the Holy One makes room for sinners.", meaning: "Evening lamp and incense keep Israel's life before God." }
+    { promise: "The priest serves because God, in mercy, lets him come near.", meaning: "Daily ministry is a privilege and a weight at once, and no priest can treat it as routine religious work." },
+    { promise: "Even the ashes have their holy order.", meaning: "The priest starts with what is left of the night's sacrifice and carries it away exactly as God directed." },
+    { promise: "Mercy is kept burning before the people wake.", meaning: "The fire that never goes out shows that God's covenant provision continues." },
+    { promise: "The day opens under an accepted substitute.", meaning: "The morning lamb sets Israel's daily life inside the work of atonement." },
+    { promise: "Holy mercy is served with clean hands.", meaning: "At the laver the priest is cleansed before he serves at the altar or in the tent." },
+    { promise: "Forgiven people are sustained by light and bread.", meaning: "In the Holy Place, grace gives light for the mind and bread for the life." },
+    { promise: "Sweet incense rises with holy fear.", meaning: "The golden altar joins prayer to the mediation God appointed, never to human presumption." },
+    { promise: "The priest meets people before he handles their offerings.", meaning: "The sanctuary was full of real people, who brought tears, fear, gratitude and shame into its court." },
+    { promise: "Pride gives way when a sinner confesses over the substitute.", meaning: "The personal purification offering brings one person's guilt into the process God has provided." },
+    { promise: "Sin is costly, and mercy is costly too.", meaning: "Blood and fat are handled carefully because atonement follows God's word, not human invention." },
+    { promise: "Priestly mediation humbles the one who serves.", meaning: "Eating certain purification offerings is part of the priest's solemn duty in bearing the people's guilt." },
+    { promise: "The priest ends the day tired and still amazed that the Holy One makes room for sinners.", meaning: "The evening lamp and incense keep Israel's life before God." }
   ],
   "priest-atonement": [
-    { promise: "Holy access is mercy, never entitlement.", meaning: "The deaths of Nadab and Abihu stand behind the warning that governs the high priest's approach." },
-    { promise: "The highest priest comes low before God.", meaning: "Bathing and linen garments teach dependence, cleansing, and humility." },
-    { promise: "God's order distinguishes blood atonement from removal.", meaning: "Bull, ram, two goats, and the casting of lots establish the order of Leviticus 16." },
-    { promise: "The mediator himself needs atonement.", meaning: "The bull is offered first because the high priest and his household also need atonement." },
-    { promise: "Incense prepares the way before blood is sprinkled.", meaning: "Incense covers the mercy seat so the high priest may approach and live." },
-    { promise: "The mercy seat is reached only through the covering God Himself provides.", meaning: "Behind the veil, reverent fear and careful obedience belong together." },
-    { promise: "Blood goes where human merit cannot stand.", meaning: "Bull blood is sprinkled for the priestly house." },
-    { promise: "The people's blood ministry cleanses the sanctuary.", meaning: "The blood of the Lord's goat is brought within the veil to make atonement for Israel's impurities and sins." },
+    { promise: "Coming near to God is a mercy, never a right.", meaning: "Behind the warning that governs the high priest's approach stand the deaths of Nadab and Abihu." },
+    { promise: "The highest priest comes low before God.", meaning: "His bathing and the plain linen next to his body teach cleansing, dependence, and humility." },
+    { promise: "God's order keeps blood atonement distinct from removal.", meaning: "The bull, the ram, the two goats and the casting of lots set out the order of Leviticus 16." },
+    { promise: "The mediator himself needs atonement.", meaning: "The bull comes first because the high priest and his household need atonement too." },
+    { promise: "Incense prepares the way before any blood is sprinkled.", meaning: "Incense covers the mercy seat so the high priest may approach and live." },
+    { promise: "The mercy seat is reached only under the covering God Himself provides.", meaning: "Behind the veil, reverent fear and careful obedience go together." },
+    { promise: "The high priest enters by blood and by no merit of his own.", meaning: "The bull's blood is sprinkled for the priestly house." },
+    { promise: "The blood ministry for the people cleanses the sanctuary.", meaning: "The blood of the Lord's goat is brought within the veil to make atonement for Israel's impurities and sins." },
     { promise: "God cleanses His dwelling from the inside outward.", meaning: "From the inner room to the altar, the sanctuary is cleansed according to God's command." },
     { promise: "Only after the sanctuary is cleansed are Israel's sins confessed over the live goat.", meaning: "The live goat carries the confessed sins away; it is never the sacrifice that supplies cleansing blood." },
-    { promise: "As the burden leaves the camp, the high priest returns to the remaining duties of the day.", meaning: "Removal, bathing, changed garments, burnt offerings, and the burning outside the camp bring the ritual to its close." },
-    { promise: "God remains with a cleansed people.", meaning: "The high priest ends the day exhausted and humbled, yet grateful that mercy - not abandonment - has answered Israel's sin." }
+    { promise: "As the burden leaves the camp, the high priest goes on to the rest of the day's duties.", meaning: "The goat's removal, his bathing and change of garments, the burnt offerings and the burning outside the camp close the ritual." },
+    { promise: "God stays with a cleansed people.", meaning: "The high priest ends the day exhausted and humbled, and grateful that mercy has answered Israel's sin and God has not abandoned them." }
   ]
 };

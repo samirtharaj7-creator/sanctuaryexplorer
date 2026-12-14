@@ -72,7 +72,7 @@ export const siteCopy = {
     {
       selector: "#structure .walk-intro",
       value:
-        "In Eden, human beings knew God's presence without fear or distance. Sin broke that fellowship, but God did not abandon His people. At Eden's gate, at the patriarchs' altars, and at last in the sanctuary at the center of Israel's camp, He made a way to meet with them. He said, \"Let them make me a sanctuary; that I may dwell among them.\" The story begins with God's desire to live with us again."
+        "In Eden, human beings knew God's presence without fear or distance. Sin broke that fellowship, and still God stayed with His people. At Eden's gate, at the patriarchs' altars, and at last in the sanctuary at the center of Israel's camp, He made a way to meet with them. He said, \"Let them make me a sanctuary; that I may dwell among them.\" This whole story starts with God wanting to live with us again."
     },
     {
       selector: "#ministry .section-intro > p:last-child",
@@ -82,7 +82,7 @@ export const siteCopy = {
     {
       selector: "#attire .section-intro > p:last-child",
       value:
-        "Scroll to watch the priests dressed for service, one garment at a time, in the order Moses clothed Aaron. Every piece points to the One who now serves for us."
+        "Scroll to watch the priests dressed for service, one garment at a time, in the order Moses clothed Aaron. Each piece points to the One who now serves for us."
     },
     {
       selector: "#calendar .section-intro > p:last-child",
@@ -102,7 +102,7 @@ export const siteCopy = {
     {
       selector: "#chronicles .section-intro > p:last-child",
       value:
-        "Step into the story as a worshiper or priest. See the sanctuary service from the inside: its sorrow over sin, its careful rituals, and its promise of mercy."
+        "Step into the story as a worshiper or a priest and see the sanctuary service from the inside, where sorrow over sin meets careful ritual and the promise of mercy."
     },
     {
       selector: ".mbe-footer-wrap > span:nth-of-type(2)",

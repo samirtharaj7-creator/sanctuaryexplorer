@@ -3,37 +3,37 @@ export const STUDY_PATHS = {
     {
       id: "gate",
       text:
-        "The sinner enters through the one open gate. He cannot climb the fence or devise a private route to God. The entrance welcomes him, while its singleness teaches that God Himself provides the way home."
+        "The sinner enters through the one open gate. There is no climbing the fence and no private route to God. The gate welcomes him, and because there is only one, it teaches that God Himself provides the way home."
     },
     {
       id: "altar",
       text:
-        "The altar is the first thing he meets. An innocent life stands in his place, carrying what he cannot bear. Here mercy is offered freely, but the blood and fire keep anyone from calling it cheap."
+        "The altar is the first thing he meets. An innocent life stands in his place and carries what he cannot bear. Mercy is offered freely here, and the blood and the fire show him what it cost."
     },
     {
       id: "laver",
       text:
-        "Water follows sacrifice. At the laver, forgiveness opens into a cleansed life. God does more than remove guilt; He begins to wash the hands that serve and the feet that walk."
+        "Water follows sacrifice. At the laver, forgiveness leads on into a cleansed life. Having taken away the guilt, God begins to wash the hands that serve and the feet that walk."
     },
     {
       id: "entranceVeil",
       text:
-        "The worshiper cannot force his way into the Holy Place. The priest carries the ministry beyond him, applying blood at the altar and, in appointed offerings, before the veil."
+        "The worshiper may not go into the Holy Place himself. The priest carries the ministry on from where he stops, applying blood at the altar and, in appointed offerings, before the veil."
     },
     {
       id: "lampstand",
       text:
-        "Within the tent, the lamps keep burning. Salvation is more than release from yesterday's guilt. God gives light for the road ahead."
+        "Within the tent, the lamps keep burning. Salvation reaches past yesterday's guilt, and God gives light for the road ahead."
     },
     {
       id: "shewbread",
       text:
-        "Bread remains before the Lord as a sign of covenant fellowship and daily provision. The restored life must be nourished by what God gives, not by its former hunger."
+        "Bread remains before the Lord as a sign of covenant fellowship and daily provision. The restored life is fed, day by day, from what God Himself gives."
     },
     {
       id: "incense",
       text:
-        "Near the veil, incense rises with prayer. The priest stands where the worshiper cannot, showing that confessed sin is carried through mediation rather than pushed aside."
+        "Near the veil, incense rises with prayer. The priest stands where the worshiper cannot, and confessed sin is taken up and carried by a mediator."
     },
     {
       id: "innerVeil",
@@ -98,7 +98,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "He Walks Through the Appointed Way",
         text:
-          "He passes through the woven gate, leaving the open wilderness behind for the ordered court within. The movement makes the lesson physical: access to God is not achieved; it is received through the entrance He provides.",
+          "He passes through the woven gate, leaving the open wilderness behind for the ordered court within. His walk acts out the lesson: access to God is a gift, received through the entrance He provides.",
         scripture: "Exodus 27:16",
         camera: [55, 6.2, 9],
         target: [41, 1.8, 0],
@@ -115,7 +115,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "Hands Rest on the Substitute",
         text:
-          "Beside the altar, the worshiper leans over the lamb and rests his hand on its head. The scene is still and restrained. No violence is needed on screen for the meaning to be felt: guilt has been confessed, and an innocent substitute now stands in the sinner's place.",
+          "Beside the altar, the worshiper leans over the lamb and rests his hand on its head. The scene is still, and nothing violent is shown. Guilt has been confessed, and an innocent substitute now stands in the sinner's place.",
         scripture: "Leviticus 1:4; Isaiah 53:6",
         camera: [37, 6.8, 10.4],
         target: [29.5, 1.5, 3.3],
@@ -131,7 +131,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Receives the Ministry",
         text:
-          "The worshiper himself must take the life of the substitute (Leviticus 4:33); the priest then takes up the blood. The worshiper has confessed, but he cannot carry the service to its end. From here, he must trust the mediator God has appointed.",
+          "The worshiper himself must take the life of the substitute (Leviticus 4:33); the priest then takes up the blood. He has confessed his sin, yet he cannot carry the service to its end. From here he must trust the mediator God has appointed.",
         scripture: "Leviticus 4:32-35; Hebrews 5:1",
         camera: [34, 7.2, -8.8],
         target: [28.6, 1.9, 1.7],
@@ -146,7 +146,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "Blood and Fire Speak of Costly Mercy",
         text:
-          "Smoke rises from the bronze altar as the priest ministers with a basin nearby. The lamb is no longer shown. Blood at the altar and fire on the offering speak together: pardon costs the sinner nothing because God has accepted the cost of a substitute.",
+          "Smoke rises from the bronze altar as the priest ministers with a basin nearby. The lamb is no longer shown. Together the blood at the altar and the fire on the offering tell him his pardon is free, because God has accepted the cost of a substitute.",
         scripture: "Leviticus 1:5; Romans 3:24-25",
         camera: [31, 8.3, 10.2],
         target: [25, 2.4, 0],
@@ -161,7 +161,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Washes for Holy Work",
         text:
-          "The priest washes again before entering the tent. He washed before touching the altar, and he must wash before every holy task. Sacrifice has opened the way; washing prepares him for holy service. The same grace that forgives also cleanses.",
+          "The priest washes again before entering the tent. He washed before touching the altar, and he must wash before every holy task. Sacrifice opened the way, and washing prepares him to serve. The God who forgives at the altar also cleanses at the laver.",
         scripture: "Exodus 30:18-21; Titus 3:5",
         camera: [15, 6.4, 8.6],
         target: [5, 1.7, 0],
@@ -189,7 +189,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Bears the Guilt",
         text:
-          "Inside, the priest tends the lamps of the daily ministry, but this lamb's blood was not carried here. For a leader or a common Israelite, the blood went on the horns of the bronze altar, and the priest ate the flesh, bearing the guilt himself (Leviticus 10:17). Only for the priest's or the whole congregation's sin was blood carried before the veil. Either way, sin was not dismissed; it entered a ministry that moved toward final cleansing.",
+          "Inside, the priest tends the lamps of the daily ministry, but this lamb's blood was not carried here. For a leader or a common Israelite, the blood went on the horns of the bronze altar, and the priest ate the flesh, bearing the guilt himself (Leviticus 10:17). Only for the priest's or the whole congregation's sin was blood carried before the veil. Either way, the confessed sin was taken up into a ministry that moved toward final cleansing.",
         scripture: "Leviticus 4:32-35; 10:17",
         camera: [-18.8, 5.4, 8.4],
         target: [-24, 2.2, 3.15],
@@ -204,7 +204,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "Prayer Rises Where He Cannot Follow",
         text:
-          "Incense rises close to the inner veil. The sinner waiting outside has not been forgotten. Confession, sacrifice, and prayer are gathered into the priest's ministry, and mercy continues where human eyes cannot follow.",
+          "Incense rises close to the inner veil. The sinner waiting outside is remembered here. His confession, his sacrifice and his prayer are gathered into the priest's ministry, and mercy goes on where he cannot see.",
         scripture: "Exodus 30:7-8; Revelation 8:3-4",
         camera: [-26.5, 5.8, 7.4],
         target: [-33.8, 2.6, 0],
@@ -219,7 +219,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Stops Before the Curtain",
         text:
-          "The priest ministers before the inner curtain but does not cross it in the daily service. The closed veil holds two truths together: the worshiper is truly forgiven, and the sanctuary still awaits its appointed cleansing.",
+          "The priest ministers before the inner curtain but does not cross it in the daily service. The closed veil says two things at once: the worshiper is truly forgiven, and the sanctuary still awaits its appointed cleansing.",
         scripture: "Exodus 30:6-8; Hebrews 9:6-7",
         camera: [-28.2, 5.8, 6.8],
         target: [-34.4, 2.5, 0],
@@ -234,7 +234,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "He Leaves Under Promise",
         text:
-          "The worshiper turns back toward the camp with an easier step. He has not seen behind the curtain, but he has seen enough to trust God's promise. Sin has not been minimized; mercy has become larger. He leaves because God has accepted the sacrifice He provided.",
+          "The worshiper turns back toward the camp with an easier step. He has not seen behind the curtain, but he has seen enough to trust God's promise. His sin was real and costly, and the mercy he met was greater. He goes home because God has accepted the sacrifice He provided.",
         scripture: "Leviticus 4:31; 1 John 1:9",
         camera: [51, 7.4, 12.5],
         target: [39, 2.2, 1.2],
@@ -257,7 +257,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Comes Before Dawn",
         text:
-          "Before sunrise, the priest enters the quiet court. He comes not as a hero, but as a servant standing each morning where a needy people depend on mercy.",
+          "Before sunrise, the priest enters the quiet court. He is a servant, and each morning he stands where a needy people depend on mercy.",
         scripture: "Exodus 29:38-39",
         camera: [52, 6.4, 11],
         target: [26, 2, 0],
@@ -270,7 +270,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Continual Fire Is Tended",
         text:
-          "He tends the altar fire and ministers the morning lamb. Blood and flame tell the camp that grace is not an occasional interruption. Before Israel's day has fully begun, God's provision is already there.",
+          "He tends the altar fire and ministers the morning lamb. Blood and flame tell the camp that grace is constant. Before Israel's day has fully begun, God's provision is already in place.",
         scripture: "Exodus 29:38-42; Leviticus 6:12-13",
         camera: [34, 6.8, 8.4],
         target: [25, 2.4, 0],
@@ -284,7 +284,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "Hands and Feet Are Washed",
         text:
-          "At the laver, the priest washes his hands and feet again. Holy work calls for more than eagerness. It asks for clean actions, careful steps, and continuing dependence on God.",
+          "At the laver, the priest washes his hands and feet again. Holy work asks for clean hands and careful steps, and it keeps him leaning on God day after day.",
         scripture: "Exodus 30:20",
         camera: [14, 6.6, 8.6],
         target: [5, 1.8, 0],
@@ -310,7 +310,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Lampstand Is Kept Burning",
         text:
-          "Inside the tent, he trims and tends the lamps. God does not leave His people in the darkness He has forgiven. He keeps light burning before Him.",
+          "Inside the tent, he trims and tends the lamps. Having forgiven His people, God keeps a light burning before Him so they are not left in the dark.",
         scripture: "Exodus 27:20-21; John 8:12",
         camera: [-18.8, 5.4, 8.4],
         target: [-24, 2.2, 3.15],
@@ -323,7 +323,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "Bread Remains Before the Lord",
         text:
-          "He turns toward the table, where the bread remains before the Lord. It is a quiet testimony that Israel lives from God's provision, not its own strength.",
+          "He turns toward the table, where the bread remains before the Lord. It quietly testifies that Israel lives each day on what God provides.",
         scripture: "Leviticus 24:5-9; John 6:35",
         camera: [-19.2, 5.5, 8.2],
         target: [-24, 2, -2.8],
@@ -336,7 +336,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "Incense Rises Near the Veil",
         text:
-          "At the golden altar, incense curls upward near the veil. Prayer does not arrive in God's presence on the strength of human words. It comes wrapped in the fragrance of accepted mediation.",
+          "At the golden altar, incense curls upward near the veil. Prayer reaches God's presence wrapped in that fragrance, carried by a mediation He has already accepted.",
         scripture: "Exodus 30:7-8; Revelation 8:3-4",
         camera: [-26.8, 5.8, 7.2],
         target: [-33.8, 2.6, 0],
@@ -349,7 +349,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "Evening Grace Closes the Day",
         text:
-          "At evening the priest returns to the bronze altar. The second offering closes the day as the first one opened it. Israel lies down with sacrifice on both horizons and mercy around its hours.",
+          "At evening the priest returns to the bronze altar. The second offering closes the day as the first one opened it. Israel goes to sleep with a sacrifice offered at each end of its day.",
         scripture: "Exodus 29:41-42",
         camera: [36, 7, -8.5],
         target: [25, 2.3, 0],
@@ -369,7 +369,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The High Priest Washes and Dresses in Linen",
         text:
-          "The high priest begins by bathing and putting on plain linen. He approaches without display, knowing that before he can represent the camp, he too must stand under God's mercy.",
+          "The high priest begins by bathing and putting on plain linen. He comes without display. Before he can represent the camp, he too must stand under God's mercy.",
         scripture: "Leviticus 16:4",
         camera: [16, 6.4, 8.4],
         target: [5, 1.8, 0],
@@ -385,7 +385,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Bull Is Presented for the Priest",
         text:
-          "The bull is presented for the high priest and his household; it will be slain after the lots are cast. He does not enter as a self-sufficient mediator. He first receives the mercy he is about to carry on behalf of others.",
+          "The bull is presented for the high priest and his household; it will be slain after the lots are cast. He needs mercy himself, and he receives it first, before he carries it on behalf of others.",
         scripture: "Leviticus 16:6, 11",
         camera: [31, 6.8, 8.5],
         target: [25, 2.4, 0],
@@ -400,7 +400,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "Two Goats Are Presented",
         text:
-          "Two goats are presented before the Lord and the lots are cast. One will supply sacrificial blood; the other will later carry the confessed sins away. Together they show that God means not only to forgive sin, but to remove it.",
+          "Two goats are presented before the Lord and the lots are cast. One will supply sacrificial blood; the other will later carry the confessed sins away. Together they show that God means to forgive sin and also to remove it.",
         scripture: "Leviticus 16:7-10",
         camera: [41, 6.2, 9.2],
         target: [31, 1.5, 0],
@@ -442,7 +442,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Lord's Goat Is Given for the People",
         text:
-          "The goat chosen for the Lord is offered for Israel. The camera remains reverent: a basin, the altar, the priest's measured movements. The scene communicates the essential truth without gore - the people's cleansing depends on a life God has provided.",
+          "The goat chosen for the Lord is offered for Israel. The camera stays reverent and shows only a basin, the altar and the priest's measured movements. No gore is needed to make the point: the people's cleansing depends on a life God has provided.",
         scripture: "Leviticus 16:15; Hebrews 9:22",
         camera: [34, 6.8, -8.6],
         target: [25, 2.4, 0],
@@ -472,7 +472,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Holy Place Is Cleansed",
         text:
-          "The ministry now extends from the ark to the Holy Place and the tent itself. Israel's impurities, transgressions, and sins have touched the sanctuary through God's work of forgiveness. The cleansing joins mercy with truthful judgment.",
+          "The ministry now extends from the ark to the Holy Place and the tent itself. Israel's impurities, transgressions, and sins have touched the sanctuary through God's work of forgiveness, and in this cleansing mercy and truthful judgment work together.",
         scripture: "Leviticus 16:16-17; Daniel 8:14",
         camera: [-26.2, 5.9, 7.7],
         target: [-33.8, 2.6, 0],
@@ -536,7 +536,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "A Fit Man Leads the Goat Away",
         text:
-          "An appointed man leads the goat beyond the tents and into the wilderness. The action is simple, almost silent, but the meaning is unmistakable: the confessed sins are carried away from God's dwelling and His people.",
+          "An appointed man leads the goat beyond the tents and into the wilderness. It is a simple, almost silent act, and its meaning is plain: the confessed sins are carried away from God's dwelling and His people.",
         scripture: "Leviticus 16:21-22",
         camera: [61, 7.2, 12],
         target: [50, 2.2, 1.8],
@@ -554,7 +554,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Washes, Changes, and Offers Burnt Offerings",
         text:
-          "After the goat has gone, the high priest bathes, changes garments, and returns to offer burnt offerings. The day closes not with an empty court, but with a people newly devoted to God.",
+          "After the goat has gone, the high priest bathes, changes garments, and returns to offer burnt offerings. The day closes with a people newly devoted to God.",
         scripture: "Leviticus 16:23-25",
         camera: [34, 7, -8.5],
         target: [25, 2.3, 0],
@@ -568,7 +568,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Camp Breathes Under Cleansing",
         text:
-          "At last the camp hears the promise of the day: before the Lord, they are clean from all their sins. Leviticus 16 neither softens evil nor leaves people beneath it. God forgives, cleanses, removes, and restores.",
+          "At last the camp hears the promise of the day: before the Lord, they are clean from all their sins. Leviticus 16 takes evil seriously and lifts the people out from under it. God forgives them, cleanses them, takes their sins away and restores them.",
         scripture: "Leviticus 16:30; Revelation 21:4",
         camera: [58, 7.4, 12.5],
         target: [42, 2.2, 0],

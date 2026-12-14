@@ -2,10 +2,10 @@ export const feasts = [
   {
     id: "passover",
     name: "Passover",
-    season: "Spring feasts - past fulfillment",
+    season: "Spring feasts: past fulfillment",
     date: "Nisan 14",
     accent: "#c66b2d",
-    movement: "Under the blood, a household is spared and begins the journey out of bondage.",
+    movement: "Sheltered under the blood, a household is spared and sets out from bondage.",
     texts: "Exodus 12:1-28; Leviticus 23:4-5; Numbers 28:16; 1 Corinthians 5:7; John 19:36.",
     procedureSteps: [
       {
@@ -16,41 +16,41 @@ export const feasts = [
       {
         icon: "blood",
         title: "Blood Applied",
-        detail: "At twilight, the lamb was killed and its blood placed on the doorposts and lintel. The marked doorway became the sign that the household rested under God's appointed substitute."
+        detail: "At twilight the lamb was killed and its blood put on the doorposts and lintel. The marked doorway was the sign that this household was sheltering under the substitute God had appointed."
       },
       {
         icon: "meal",
         title: "Meal Eaten",
-        detail: "The family ate the roasted lamb with unleavened bread and bitter herbs, tasting both the pain of slavery and the haste of deliverance."
+        detail: "The family ate the roasted lamb with unleavened bread and bitter herbs. The herbs tasted of slavery's pain, the flat bread of a hurried escape."
       },
       {
         icon: "depart",
         title: "Ready to Leave",
-        detail: "They ate dressed for travel. Rescue from Egypt was the start of a journey with God, not simply escape from danger."
+        detail: "They ate dressed for travel. Rescue from Egypt was more than escape from danger. It was the first step of a journey with God."
       }
     ],
     procedure:
-      "Each household selected a lamb, kept it for inspection, killed it at twilight, and marked the doorway with its blood. Inside, the family ate in readiness to leave. The details made deliverance personal: a life had been given, judgment passed over, and a new pilgrimage began.",
+      "Each household picked a lamb, kept it to be inspected, killed it at twilight and marked the doorway with its blood. Inside, the family ate ready to leave. Each detail made deliverance personal. A life was given for the household, judgment passed over the house, and a new pilgrimage began.",
     significance:
-      "Passover remembered the night God brought Israel out of Egypt and formed them as a redeemed people. Family, blood, judgment, freedom, and covenant identity met around one table. Israel's strength did not save them; they trusted the substitute God had appointed and walked out as a liberated people.",
+      "Passover remembered the night God brought Israel out of Egypt and made them a redeemed people. At one table each family met the blood, the judgment and the freedom that made them God's covenant people. They were saved by trusting the substitute God appointed, and they walked out free.",
     fulfillment:
-      "Paul calls Christ our Passover. Jesus died in the Passover setting, and John notes that none of His bones were broken. His blood delivers from condemnation because the spotless Lamb has died in the place of sinners.",
+      "Paul calls Christ our Passover. Jesus died at Passover time, and John notes that none of His bones were broken. His blood delivers from condemnation, because the spotless Lamb died in the place of sinners.",
     scholar: {
       quotes: [
         {
           quote: "The Passover lamb prefigured Christ, the true sacrificial Lamb.",
           source: "Roy E. Gane",
-          insight: "Gane keeps the focus on the lamb. Deliverance is grounded in the death of a substitute, not in a vague idea of protection."
+          insight: "Gane keeps our eyes on the lamb. Deliverance rests on a substitute who actually died in the household's place."
         },
         {
           quote: "Safety from judgment was found beneath the blood of the Passover substitute.",
           source: "Stephen N. Haskell",
-          insight: "Haskell sharpens the point: the household found safety under the blood, not through its own worthiness or spiritual effort."
+          insight: "Haskell sharpens the point. The household was safe under the blood, whatever its own worthiness or spiritual effort."
         },
         {
           quote: "sacrifice of the Passover Lamb at the sanctuary",
           source: "Richard M. Davidson",
-          insight: "Davidson places Passover within the wider sanctuary story. The feast begins with sacrifice and belongs to the larger movement toward priestly ministry, cleansing, and restored communion."
+          insight: "Davidson sets Passover inside the wider sanctuary story. The feast starts with a sacrifice, and the story it opens moves on to priestly ministry, cleansing, and communion restored."
         }
       ],
     }
@@ -58,55 +58,55 @@ export const feasts = [
   {
     id: "unleavened",
     name: "Unleavened Bread",
-    season: "Spring feasts - past fulfillment",
+    season: "Spring feasts: past fulfillment",
     date: "Nisan 15-21",
     accent: "#b9822d",
-    movement: "The household saved by blood clears out the old leaven and begins to live as a free people.",
+    movement: "The household saved by the blood clears out the old leaven and starts living as a free people.",
     texts: "Exodus 12:15-20; Leviticus 23:6-8; Numbers 28:17-25; 1 Corinthians 5:8.",
     procedureSteps: [
       {
         icon: "purge",
         title: "Leaven Removed",
-        detail: "Israel removed leaven from the home, bringing the memory of redemption into kitchens, cupboards, and ordinary family life."
+        detail: "Israel cleared leaven out of every home, so the memory of redemption reached into the kitchen cupboard and daily family life."
       },
       {
         icon: "meal",
         title: "Bread Eaten",
-        detail: "For seven days they ate unleavened bread, remembering how quickly they had left Egypt and how completely the old life was to be left behind."
+        detail: "For seven days they ate unleavened bread. It reminded them how quickly they had left Egypt, and that the old life was to be left behind for good."
       },
       {
         icon: "assembly",
         title: "Holy Convocations",
-        detail: "Holy assemblies on the first and seventh days placed worship around the whole week."
+        detail: "Holy assemblies on the first and seventh days set the whole week inside worship."
       },
       {
         icon: "offering",
         title: "Daily Offerings",
-        detail: "Daily offerings accompanied the feast. A new life apart from corruption still depended on God's continuing grace."
+        detail: "Offerings were made each day of the feast. Even a new life free of corruption still depended on God's grace day by day."
       }
     ],
     procedure:
-      "For a week, Israel searched out leaven and ate bread made without it. Worship framed the first and last days, and sacrifices continued throughout the feast. The rescued household was asked to live as though Egypt had truly been left behind.",
+      "For a week Israel hunted out leaven and ate bread made without it. The first and last days were days of worship, and sacrifices went on all through the feast. God asked the rescued household to live as people who had truly left Egypt behind.",
     significance:
-      "The feast recalled the haste of the Exodus and used leaven as a sign of what could quietly spread through a household. Passover delivered Israel from judgment; Unleavened Bread called the redeemed community to remove the old patterns of bondage.",
+      "The feast recalled how hurriedly Israel left Egypt, and it used leaven as a picture of something that spreads quietly through a household. At Passover God delivered Israel from judgment. At Unleavened Bread He called the redeemed community to get rid of the old habits of bondage.",
     fulfillment:
-      "Jesus, the sinless One, lay in the tomb during this feast. Paul draws its moral meaning into Christian life by calling believers to sincerity and truth rather than malice and wickedness. Rescue is meant to reshape the household.",
+      "Jesus, the sinless One, lay in the tomb during this feast. Paul applies its moral meaning to Christian life when he calls believers away from malice and wickedness to sincerity and truth. Those God rescues, He also changes.",
     scholar: {
       quotes: [
         {
           quote: "Unleavened bread represented freedom from malice and wickedness.",
           source: "Stephen N. Haskell",
-          insight: "Haskell reads the unleavened bread as a picture of moral freedom. A home delivered from Egypt should no longer make room for its hidden corruption."
+          insight: "Haskell reads the unleavened bread as a picture of moral freedom. A home brought out of Egypt has no room left for the corruption it once hid."
         },
         {
           quote: "the absolute sinless nature of Jesus",
           source: "Richard M. Davidson",
-          insight: "Davidson directs the feast toward the Messiah. The sinless life and burial of Jesus give the ancient bread a clear Christian center."
+          insight: "Davidson points the feast toward the Messiah. In the sinless life and the burial of Jesus, the ancient bread finds its Christian meaning."
         },
         {
           quote: "The bread Jesus used was unleavened Passover bread",
           source: "Roy E. Gane",
-          insight: "Gane's observation connects the feast with the Lord's Supper, where unleavened Passover bread is taken up into the new-covenant remembrance of Christ."
+          insight: "Gane links the feast with the Lord's Supper, where the unleavened Passover bread became part of the new-covenant remembrance of Christ."
         }
       ],
     }
@@ -114,7 +114,7 @@ export const feasts = [
   {
     id: "firstfruits",
     name: "Firstfruits",
-    season: "Spring feasts - past fulfillment",
+    season: "Spring feasts: past fulfillment",
     date: "Nisan 16, the day after the first ceremonial sabbath of Unleavened Bread",
     accent: "#d09a2f",
     movement: "The first sheaf is presented to God as a pledge that the rest of the harvest will follow.",
@@ -123,7 +123,7 @@ export const feasts = [
       {
         icon: "harvest",
         title: "Harvest Begins",
-        detail: "The first ripe barley announced that harvest had begun and that God was again providing from the land."
+        detail: "When the first barley ripened, harvest had begun and God was once more providing from the land."
       },
       {
         icon: "offering",
@@ -133,31 +133,31 @@ export const feasts = [
       {
         icon: "offering",
         title: "Sacrifices Added",
-        detail: "A burnt offering, grain offering, and drink offering accompanied the sheaf, placing the start of harvest within worship."
+        detail: "A burnt offering, a grain offering and a drink offering went with the sheaf, so the harvest began with worship."
       },
       {
         icon: "cleansing",
         title: "Whole Field Pledged",
-        detail: "The first portion stood for the field still to be gathered. Israel thanked God before the whole harvest was safely stored."
+        detail: "The first portion stood for the field still waiting to be gathered. Israel gave thanks before the harvest was safely in."
       }
     ],
     procedure:
-      "The priest presented the first barley sheaf with burnt, grain, and drink offerings. Only after this act could Israel eat from the new crop. By giving the beginning of the harvest to God, the people acknowledged His ownership of the land and trusted Him for what was still ripening.",
+      "The priest presented the first barley sheaf with burnt, grain and drink offerings. Until then Israel could not eat from the new crop. When they gave God the beginning of the harvest, they owned that the land was His and trusted Him for the grain still ripening.",
     significance:
-      "Firstfruits was gratitude offered early. Israel brought the first sign of abundance before the full harvest was secure. The sheaf became a pledge that the God who had begun the harvest would carry it through.",
+      "At Firstfruits Israel said thank you early, bringing the first sign of plenty before the full harvest was secure. The sheaf was a pledge that the God who had started the harvest would finish it.",
     fulfillment:
-      "Paul calls the risen Christ the firstfruits of those who sleep. His resurrection is the beginning and guarantee of a greater harvest. Because He came out of the grave, all who belong to Him will rise.",
+      "Paul calls the risen Christ the firstfruits of those who sleep. His resurrection begins a greater harvest and guarantees it. Because He came out of the grave, all who belong to Him will rise.",
     scholar: {
       quotes: [
         {
           quote: "The first sheaf was presented on the third day after the Passover sacrifice.",
           source: "Stephen N. Haskell",
-          insight: "Haskell draws attention to the sequence: Passover is followed by the firstfruits, just as the cross is followed by the resurrection."
+          insight: "Haskell notices the order. The firstfruits come after Passover, as the resurrection comes after the cross."
         },
         {
           quote: "Jesus arose as the firstfruits of them that sleep",
           source: "Richard M. Davidson",
-          insight: "Davidson connects the agricultural rite to Christian hope. The first sheaf becomes a promise of a whole people raised from death."
+          insight: "Davidson ties the farming rite to Christian hope. The first sheaf promises that a whole people will be raised from death."
         }
       ],
     }
@@ -165,10 +165,10 @@ export const feasts = [
   {
     id: "weeks",
     name: "Weeks / Pentecost",
-    season: "Spring feasts - church empowerment",
+    season: "Spring feasts: church empowerment",
     date: "Fifty days after Firstfruits",
     accent: "#4fae86",
-    movement: "Fifty days later, the ripened harvest is gathered and presented before God.",
+    movement: "Fifty days on, the ripe harvest is gathered and presented before God.",
     texts: "Leviticus 23:15-22; Numbers 28:26; Deuteronomy 16:9-12; Acts 2:1-41; Ephesians 2:14-22.",
     procedureSteps: [
       {
@@ -184,36 +184,36 @@ export const feasts = [
       {
         icon: "offering",
         title: "Offerings Joined",
-        detail: "Burnt, grain, purification, and peace offerings surrounded the presentation with dedication, atonement, and fellowship."
+        detail: "Burnt, grain, purification and peace offerings went with the loaves, for dedication, for atonement and for fellowship."
       },
       {
         icon: "assembly",
         title: "Mercy in the Field",
-        detail: "The same passage ordered landowners to leave the field edges for the poor and the foreigner. Harvest worship had to make room for mercy."
+        detail: "The same passage told landowners to leave the edges of their fields for the poor and the foreigner. Those who worshiped at harvest were to share it."
       }
     ],
     procedure:
-      "After seven weeks, Israel brought two leavened loaves and a full range of sacrifices. The feast celebrated the wheat harvest, while the law of gleaning made generosity part of the celebration. Worship, joy, and responsibility toward the vulnerable belonged together.",
+      "After seven weeks Israel brought two leavened loaves and a full set of sacrifices. The feast celebrated the wheat harvest, and the gleaning law made generosity to the poor part of the celebration. A joyful worshiper was expected to remember the vulnerable.",
     significance:
-      "Weeks marked a harvest gathered, baked, and offered back to God. The two loaves came from ordinary grain and contained leaven. The leavened loaves, waved with the lambs, show that even Spirit-filled offerings are accepted only through the Lamb. The feast shows God receiving the fruit of His provision through sacrifice and covenant grace.",
+      "Weeks marked a harvest that had been gathered, baked and offered back to God. The two loaves were made of ordinary grain, with leaven in them. They were waved together with the lambs, which shows that even offerings filled with the Spirit are accepted only through the Lamb. God received the fruit of His own provision by way of sacrifice and covenant grace.",
     fulfillment:
-      "Acts 2 takes place on Pentecost. Ascended to heaven, Christ is inaugurated as Priest-King in the heavenly sanctuary, and the Spirit poured out on earth is the sign of it (Acts 2:33). The Spirit is poured out, the gospel is heard across languages, and thousands are gathered. The harvest festival becomes the setting for the first great ingathering of the risen Christ's mission.",
+      "Acts 2 takes place on Pentecost. Christ has ascended and is inaugurated as Priest-King in the heavenly sanctuary, and the Spirit poured out on earth is the sign of it (Acts 2:33). The Spirit comes, people hear the gospel in their own languages, and thousands are gathered. So the harvest festival saw the first great ingathering of the risen Christ's mission.",
     scholar: {
       quotes: [
         {
           quote: "The antitype of the first-fruits was three thousand souls",
           source: "Stephen N. Haskell",
-          insight: "Haskell sees the three thousand baptized at Pentecost as the first visible harvest of gospel mission."
+          insight: "Haskell sees the three thousand baptized at Pentecost as the first harvest of the gospel mission that anyone could see."
         },
         {
           quote: "only the earthly sign that Jesus had been inaugurated as Priest-King in the heavenly sanctuary",
           source: "Richard M. Davidson",
-          insight: "Davidson finds the deepest meaning of Pentecost in heaven. Acts 2:33 makes the outpouring of the Spirit the sign that Christ had begun His ministry as Priest-King, and that Spirit then empowers witness and gathers people from the nations."
+          insight: "For Davidson, what matters most about Pentecost happened in heaven. Acts 2:33 makes the outpouring of the Spirit the sign that Christ had begun His ministry as Priest-King. That same Spirit then empowers witness and gathers people from the nations."
         },
         {
           quote: "two wave loaves baked with leaven presented at Pentecost",
           source: "M. L. Andreasen",
-          insight: "Andreasen's attention to the two leavened loaves reminds us that the people God gathers are real human beings who remain dependent on the atonement He provides."
+          insight: "Andreasen draws attention to the two leavened loaves. The people God gathers are ordinary human beings, and they go on depending on the atonement He provides."
         }
       ],
     }
@@ -221,55 +221,55 @@ export const feasts = [
   {
     id: "trumpets",
     name: "Trumpets",
-    season: "Fall feasts - judgment preparation",
+    season: "Fall feasts: judgment preparation",
     date: "Tishri 1",
     accent: "#6e8b67",
-    movement: "Trumpet blasts interrupt the camp and call God's people to attention before the Day of Atonement.",
+    movement: "Trumpet blasts break into camp life and call God's people to attention before the Day of Atonement.",
     texts: "Leviticus 23:23-25; Numbers 29:1-6; Joel 2:1; Revelation 14:6-7.",
     procedureSteps: [
       {
         icon: "days",
         title: "Sacred Rest",
-        detail: "The seventh month began with a day of rest, setting ordinary work aside and marking the time as holy."
+        detail: "The seventh month opened with a day of rest. Ordinary work stopped, and the time was set apart as holy."
       },
       {
         icon: "trumpet",
         title: "Trumpets Sounded",
-        detail: "Trumpet blasts broke into daily life and gathered Israel's attention as the Day of Atonement approached."
+        detail: "Trumpet blasts cut into daily life and caught Israel's attention as the Day of Atonement drew near."
       },
       {
         icon: "offering",
         title: "Offerings Presented",
-        detail: "Special offerings kept the call within worship. The sound was meant to turn the people toward God, not leave them in panic."
+        detail: "Special offerings kept the call inside worship. The sound was meant to turn the people toward God, so it summoned them without leaving them in panic."
       },
       {
         icon: "cleansing",
         title: "Hearts Prepared",
-        detail: "In the sequence of the fall festivals, the day became a natural time for renewed attention, repentance, and readiness."
+        detail: "Coming first among the fall festivals, the day was a natural time to wake up, repent and get ready."
       }
     ],
     procedure:
-      "The seventh month opened with rest, trumpet blasts, and offerings. As a 'memorial of blowing of trumpets,' the day called Israel to prepare for the Day of Atonement. Trumpets sounded so that Israel would be 'remembered before the Lord' (Numbers 10:9-10).",
+      "The seventh month opened with rest, trumpet blasts and offerings. As a 'memorial of blowing of trumpets,' the day called Israel to get ready for the Day of Atonement. The trumpets sounded so that Israel would be 'remembered before the Lord' (Numbers 10:9-10).",
     significance:
-      "Within the festival sequence, Trumpets can be heard as a gracious interruption before cleansing and judgment. God calls people to attention before the most solemn day of the year.",
+      "Placed where it is in the festival year, Trumpets reads as a kind interruption before cleansing and judgment. God calls His people to attention before the most solemn day of the year.",
     fulfillment:
-      "Adventists see its antitype in the judgment-hour warning of Revelation 14:6-7. The pastoral message is clear: God's warning is mercy, giving the world time to turn toward the Creator.",
+      "Adventists see its antitype in the judgment-hour warning of Revelation 14:6-7. God's warning is itself mercy, because it gives the world time to turn to the Creator.",
     scholar: {
       quotes: [
         {
           quote: "The trumpet summons warned that the solemn Day of Atonement was drawing near.",
           source: "Stephen N. Haskell",
-          insight: "Haskell hears the trumpets as advance warning of the Day of Atonement. The point of the alarm is preparation, not fear for its own sake."
+          insight: "Haskell hears the trumpets as advance warning of the Day of Atonement. The alarm was sounded so that people would prepare."
         },
         {
           quote: "The call went through Israel: prepare to meet God with humility and reverence.",
           source: "M. L. Andreasen",
-          insight: "Andreasen gives the day a personal and communal seriousness: Israel is called to meet God awake and prepared."
+          insight: "Andreasen treats the day as serious for each person and for the nation. Israel is called to meet God awake and prepared."
         },
         {
           quote: "Scripture does not directly explain the precise purpose of this particular trumpet signal.",
           source: "Roy E. Gane",
-          insight: "Gane's caution keeps us close to the text. Leviticus does not state the blast's precise meaning, even though the calendar places it just before Atonement."
+          insight: "Gane's caution keeps us close to the text. Leviticus never says exactly what the blast meant, though the calendar puts it just before Atonement."
         }
       ],
     }
@@ -277,7 +277,7 @@ export const feasts = [
   {
     id: "atonement",
     name: "Day of Atonement",
-    season: "Fall feasts - final cleansing",
+    season: "Fall feasts: final cleansing",
     date: "Tishri 10",
     accent: "#874f9e",
     movement: "Sin is brought before God, the sanctuary is cleansed, and the burden is carried away.",
@@ -286,7 +286,7 @@ export const feasts = [
       {
         icon: "assembly",
         title: "Camp Humbled",
-        detail: "Israel stopped work and humbled itself before God. Judgment was met with repentance rather than denial."
+        detail: "Israel stopped work and humbled itself before God. The people met judgment by repenting."
       },
       {
         icon: "priest",
@@ -305,9 +305,9 @@ export const feasts = [
       }
     ],
     procedure:
-      "The high priest first made atonement for himself and the priesthood, then for the people and the sanctuary. One goat was sacrificed for the Lord, and its blood was taken within the veil. The other, the goat for Azazel, was kept alive until, after cleansing, Israel's sins were confessed over it and it was led into the wilderness. The goat for Azazel was not a sacrifice and made no atonement. It was sent away only after atonement for the sanctuary was finished (Lev 16:20). It carried already-atoned sins out of the camp, a picture of their final return on Satan, their instigator — never as a Savior. The nation stopped work and humbled itself before God.",
+      "The high priest first made atonement for himself and the priesthood, then for the people and the sanctuary. One goat was sacrificed for the Lord, and its blood was taken within the veil. The other, the goat for Azazel, was kept alive until, after cleansing, Israel's sins were confessed over it and it was led into the wilderness. The goat for Azazel was not a sacrifice and made no atonement. It was sent away only after atonement for the sanctuary was finished (Lev 16:20). It carried sins already atoned for out of the camp, a picture of their final return on Satan, who instigated them. It never pictures a Savior. The nation stopped work and humbled itself before God.",
     significance:
-      "This was Israel's most solemn day. The daily service had brought forgiveness throughout the year; the yearly service cleansed the sanctuary and dealt with the accumulated history of sin in the camp. Pardon and final resolution were parts of one saving work.",
+      "This was Israel's most solemn day. The daily service had brought forgiveness all year. The yearly service cleansed the sanctuary and dealt with the history of sin that had built up in the camp. Pardon and final resolution belonged to one saving work.",
     fulfillment:
       "Adventists understand the Day of Atonement as a pattern of Christ's closing ministry in heaven: judgment, sanctuary cleansing, the vindication of God's saving justice, and the final removal of sin before restoration is complete.",
     scholar: {
@@ -315,17 +315,17 @@ export const feasts = [
         {
           quote: "Among Israel's festivals, the Day of Atonement carried the greatest solemnity.",
           source: "Stephen N. Haskell",
-          insight: "Haskell preserves the emotional atmosphere of the day. Israel was not passing through an ordinary ritual but standing before God as the sanctuary was cleansed."
+          insight: "Haskell keeps the solemn mood of the day. While the sanctuary was cleansed, all Israel stood before God, and no ordinary ritual compared with it."
         },
         {
           quote: "On the Day of Atonement, release from guilt and the work of healing belong together.",
           source: "Roy E. Gane",
-          insight: "Gane's statement joins judgment to freedom and healing. Exposure is not the goal; cleansing and restored life are."
+          insight: "Gane joins judgment to freedom and healing. The aim of judgment is cleansing and a life made whole again."
         },
         {
           quote: "sin-free blood that is applied by the high priest to the sanctuary to make atonement for the sanctuary",
           source: "Richard M. Davidson",
-          insight: "Davidson keeps the final service anchored in sacrificial blood. Sanctuary cleansing is not an alternative to atonement but the completion of its work within the sanctuary cycle."
+          insight: "Davidson keeps the final service tied to sacrificial blood. Cleansing the sanctuary completes the work of atonement within the sanctuary cycle."
         }
       ],
     }
@@ -333,55 +333,55 @@ export const feasts = [
   {
     id: "tabernacles",
     name: "Tabernacles",
-    season: "Fall feasts - final dwelling",
+    season: "Fall feasts: final dwelling",
     date: "Tishri 15-21, with an eighth-day assembly",
     accent: "#c18a2a",
-    movement: "After the Day of Atonement, the people live in booths and rejoice in God's shelter and provision.",
+    movement: "After the Day of Atonement the people live in booths and rejoice that God shelters and provides for them.",
     texts: "Leviticus 23:33-44; Numbers 29:12-38; Zechariah 14:16; John 7:37-39; Revelation 21:3.",
     procedureSteps: [
       {
         icon: "shelter",
         title: "Booths Built",
-        detail: "For seven days Israel lived in temporary shelters, remembering the wilderness and the care that sustained them there."
+        detail: "For seven days Israel lived in temporary shelters and remembered how God cared for them in the wilderness."
       },
       {
         icon: "harvest",
         title: "Branches Rejoiced",
-        detail: "Branches and harvest produce filled the celebration, expressing joy at God's provision after the long season of work."
+        detail: "Branches and harvest produce filled the celebration. After a long season of work, the people rejoiced in what God had given."
       },
       {
         icon: "offering",
         title: "Offerings Abounded",
-        detail: "Many sacrifices accompanied the feast, turning harvest abundance into thanksgiving before God."
+        detail: "Many sacrifices were offered during the feast, and the harvest's plenty became thanksgiving to God."
       },
       {
         icon: "assembly",
         title: "Eighth-Day Assembly",
-        detail: "An eighth-day assembly gathered the celebration into a final day of sacred rest."
+        detail: "On the eighth day an assembly closed the celebration with a last day of sacred rest."
       }
     ],
     procedure:
-      "Israel lived in booths, rejoiced with branches, and brought abundant offerings. The feast remembered God's care in the wilderness and celebrated the completed harvest. Coming after the Day of Atonement, it was a season of shared joy in God's provision and presence.",
+      "Israel lived in booths, rejoiced with branches and brought many offerings. The feast remembered God's care in the wilderness and celebrated the finished harvest. It came after the Day of Atonement, and the people rejoiced together that God had provided for them and was with them.",
     significance:
-      "Tabernacles looked backward and forward. The temporary shelters recalled dependence in the wilderness; the gathered harvest celebrated present provision; the joy of the feast pointed toward secure life with God. Redemption ends not with bare escape, but with His presence.",
+      "Tabernacles looked back and ahead. The temporary shelters recalled how Israel depended on God in the wilderness. The gathered harvest celebrated what He was providing now, and the joy of the feast pointed to a settled life with Him. Redemption ends in God's presence.",
     fulfillment:
-      "The feast directs Christian hope toward the final ingathering and the day God's dwelling is with humanity. After sacrifice, proclamation, judgment, and cleansing, the goal is a people at home with God.",
+      "The feast points Christian hope to the final ingathering and the day when God's dwelling is with humanity. Sacrifice, proclamation, judgment and cleansing all lead to a people at home with God.",
     scholar: {
       quotes: [
         {
           quote: "all Israel were rejoicing in their acceptance with God",
           source: "Stephen N. Haskell",
-          insight: "Haskell places the joy after cleansing. Tabernacles is the gladness of people who know they have been accepted by God."
+          insight: "Haskell puts the joy after the cleansing. At Tabernacles people are glad because they know God has accepted them."
         },
         {
           quote: "God's people finally are gathered into their harvest home",
           source: "Richard M. Davidson",
-          insight: "Davidson carries the feast toward the new earth, where temporary booths give way to permanent dwelling with God."
+          insight: "Davidson follows the feast forward to the new earth, where people who once lived in booths will live with God for good."
         },
         {
           quote: "celebrates God's goodness at the end of the harvest",
           source: "Roy E. Gane",
-          insight: "Gane roots the feast in gratitude for ordinary gifts: harvest, shelter, memory, and provision. Those daily mercies open naturally into the Bible's final hope."
+          insight: "Gane roots the feast in thanks for ordinary gifts like harvest, shelter, memory and provision. From those daily mercies it is a short step to the Bible's final hope."
         }
       ],
     }
