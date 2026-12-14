@@ -48,7 +48,7 @@ export const STUDY_PATHS = {
   ],
   daily: [
     { id: "altar", text: "Morning and evening, the continual offering kept God's mercy before the camp." },
-    { id: "laver", text: "Before serving, the priest washed, joining holy ministry with a cleansed life." },
+    { id: "laver", text: "Before serving at the altar and before entering the tent, the priest washed, joining holy ministry with a cleansed life." },
     { id: "lampstand", text: "He tended the lampstand so the Holy Place never stood in darkness." },
     { id: "shewbread", text: "Bread remained before the Lord, a quiet sign of covenant fellowship and daily care." },
     { id: "incense", text: "Incense rose at dawn and dusk, carrying the people's prayers into God's presence." },
@@ -131,8 +131,8 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Receives the Ministry",
         text:
-          "The priest comes forward and takes up the ministry. The worshiper has confessed, but he cannot carry the service to its end. From here, he must trust the mediator God has appointed.",
-        scripture: "Leviticus 4:5-7; Hebrews 5:1",
+          "The worshiper himself must take the life of the substitute (Leviticus 4:33); the priest then takes up the blood. The worshiper has confessed, but he cannot carry the service to its end. From here, he must trust the mediator God has appointed.",
+        scripture: "Leviticus 4:32-35; Hebrews 5:1",
         camera: [34, 7.2, -8.8],
         target: [28.6, 1.9, 1.7],
         focusId: "altar",
@@ -161,7 +161,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Washes for Holy Work",
         text:
-          "Before moving toward the tent, the priest stops at the laver. Sacrifice has opened the way; washing prepares him for holy service. The same grace that forgives also cleanses.",
+          "The priest washes again before entering the tent. He washed before touching the altar, and he must wash before every holy task. Sacrifice has opened the way; washing prepares him for holy service. The same grace that forgives also cleanses.",
         scripture: "Exodus 30:18-21; Titus 3:5",
         camera: [15, 6.4, 8.6],
         target: [5, 1.7, 0],
@@ -187,18 +187,18 @@ export const CINEMATIC_PATHS = {
         }
       },
       {
-        title: "Blood Is Brought Before God",
+        title: "The Priest Bears the Guilt",
         text:
-          "In some purification offerings, blood was carried into the Holy Place, sprinkled before the inner veil, and placed on the incense altar. In many personal cases it remained at the bronze altar while the priest bore the worshiper's culpability through the appointed rite. In either form, sin was not dismissed. God placed it within a ministry that moved toward final cleansing.",
-        scripture: "Leviticus 4:6-7; Leviticus 10:17",
-        camera: [-26.2, 5.9, 7.7],
-        target: [-33.8, 2.6, 0],
-        focusId: "incense",
+          "Inside, the priest tends the lamps of the daily ministry, but this lamb's blood was not carried here. For a leader or a common Israelite, the blood went on the horns of the bronze altar, and the priest ate the flesh, bearing the guilt himself (Leviticus 10:17). Only for the priest's or the whole congregation's sin was blood carried before the veil. Either way, sin was not dismissed; it entered a ministry that moved toward final cleansing.",
+        scripture: "Leviticus 4:32-35; 10:17",
+        camera: [-18.8, 5.4, 8.4],
+        target: [-24, 2.2, 3.15],
+        focusId: "lampstand",
         actors: ["sinner", "priestActor"],
         hold: 13200,
         actorStates: {
-          sinner: { position: [34.5, 0, 4.2], lookAt: [-33, 0, 0], pose: "reverent" },
-          priestActor: { position: [-32.1, 0, 1.35], lookAt: [-33.8, 0, 0], pose: "carryBasin" }
+          sinner: { position: [34.5, 0, 4.2], lookAt: [-24, 0, 0], pose: "reverent" },
+          priestActor: { position: [-22.1, 0, 1.9], lookAt: [-24, 0, 3.2], pose: "tend" }
         }
       },
       {
@@ -298,7 +298,7 @@ export const CINEMATIC_PATHS = {
         title: "He Passes the Entrance Veil",
         text:
           "He draws aside the entrance curtain and passes into the Holy Place. The people remain outside, yet his movement assures them that the ministry continues in God's presence.",
-        scripture: "Exodus 28:35; Hebrews 9:6",
+        scripture: "Exodus 30:7-8; Hebrews 9:6",
         camera: [-7, 6.8, 10.5],
         target: [-15, 2.8, 0],
         focusId: "entranceVeil",
@@ -383,16 +383,16 @@ export const CINEMATIC_PATHS = {
         }
       },
       {
-        title: "A Bull Is Offered for the Priest",
+        title: "The Bull Is Presented for the Priest",
         text:
-          "The bull is offered for the high priest and his household. He does not enter as a self-sufficient mediator. He first receives the mercy he is about to carry on behalf of others.",
+          "The bull is presented for the high priest and his household; it will be slain after the lots are cast. He does not enter as a self-sufficient mediator. He first receives the mercy he is about to carry on behalf of others.",
         scripture: "Leviticus 16:6, 11",
         camera: [31, 6.8, 8.5],
         target: [25, 2.4, 0],
         focusId: "altar",
         actors: ["highPriest", "goatA", "liveGoat"],
         actorStates: {
-          highPriest: { position: [20.6, 0, -3.9], lookAt: [25, 0, 0], pose: "carryBasin" },
+          highPriest: { position: [20.6, 0, -3.9], lookAt: [25, 0, 0], pose: "reverent" },
           goatA: { position: [34, 0, -4.1], lookAt: [25, 0, 0], pose: "stand" },
           liveGoat: { position: [36, 0, 4.2], lookAt: [25, 0, 0], pose: "stand" }
         }

@@ -196,17 +196,17 @@ export const faqArticles = [
       {
         heading: "5. Daniel 8 Gives the Sanctuary Cleansing",
         body:
-          "Daniel 8:14 announces that the sanctuary will be restored or cleansed after the 2,300 days. The language reaches back to the Day of Atonement. This is more than political history: worship has been attacked, truth cast down, and sanctuary ministry disrupted. God's answer includes a final work of cleansing."
+          "Daniel 8:14 announces that after the 2,300 days the sanctuary will be set right: restored, cleansed and vindicated. Each sense answers one problem raised in 8:13: the \"daily\" taken away, the transgression, and the trampling of sanctuary and host. The language reaches back to the Day of Atonement. This is more than political history: worship has been attacked, truth cast down, and sanctuary ministry disrupted. God's answer includes a final work of cleansing."
       },
       {
         heading: "6. The Earthly Sanctuary Was Gone by 1844",
         body:
-          "No Levitical sanctuary was functioning in Jerusalem in 1844. Daniel 8:14 therefore cannot refer to an annual ritual in an earthly temple at that time. Hebrews directs our attention upward to the true sanctuary where Christ ministers. The prophecy reaches its fulfillment in the heavenly reality rather than in a revived sacrificial system on earth."
+          "Daniel 8 itself sets the sanctuary in heaven. The little horn reaches up to the host of heaven, against the Prince of the host, and casts down the place of His sanctuary (8:10-12), taking away the \"daily\", Christ's continual ministry. Since the earthly temple had long been destroyed when this power arose, the cleansing in 8:14 belongs to Christ's ministry in the heavenly sanctuary. Hebrews directs our attention upward to the same true sanctuary where Christ ministers. The prophecy reaches its fulfillment in the heavenly reality rather than in a revived sacrificial system on earth."
       },
       {
         heading: "7. Daniel 8 and 9 Give the Timeline",
         body:
-          "Daniel 8 gives the length of the 2,300-day period, but Daniel closes the chapter without understanding its time element. Gabriel returns in chapter 9 and tells him to understand the vision. The seventy weeks are \"determined\" for Daniel's people; Adventists understand them as the opening portion marked off from the longer period. The decree to restore Jerusalem supplies the shared starting point in 457 BC."
+          "Daniel 8 gives the length of the 2,300-day period, but Daniel closes the chapter without understanding its time element. Gabriel returns in chapter 9 and tells him to understand the vision. His first words are that seventy weeks are \"cut off\" (khatak) for Daniel's people: the 490 years are the first section cut from the 2,300 years of the vision he came to explain. The decree to restore Jerusalem supplies the shared starting point in 457 BC."
       },
       {
         heading: "8. Jesus Anchors the Prophecy",
@@ -293,12 +293,12 @@ export const faqArticles = [
       {
         heading: "5. Daniel 8:14 and the Cleansing of the Sanctuary",
         body:
-          "Daniel 8:14 announces that the sanctuary will be cleansed after the 2,300 days, language that naturally recalls Leviticus 16. Because no earthly sanctuary was operating in Jerusalem in 1844, the prophecy cannot describe a restored annual rite there. It concerns the heavenly sanctuary where Christ ministers as High Priest."
+          "Daniel 8:14 announces that the sanctuary will be cleansed after the 2,300 days, language that naturally recalls Leviticus 16. Daniel 8 itself sets this sanctuary in heaven: the little horn reaches up to the host of heaven, against the Prince of the host, and casts down the place of His sanctuary (8:10-12), taking away the \"daily\", Christ's continual ministry. Since the earthly temple had long been destroyed when this power arose, the prophecy concerns the heavenly sanctuary where Christ ministers as High Priest."
       },
       {
         heading: "6. Hebrews and the Heavenly Sanctuary",
         body:
-          "Hebrews identifies Jesus as minister of the sanctuary and the true tabernacle established by the Lord. It also speaks of the heavenly things being cleansed in a way superior to the earthly copies. Heaven is not morally stained like a dirty room; rather, the record, accusations, and consequences of sin must be resolved within God's government before evil is removed forever."
+          "Hebrews identifies Jesus as minister of the sanctuary and the true tabernacle established by the Lord. Hebrews 9:23 states a principle: as the earthly sanctuary needed cleansing, so of necessity do the heavenly things. The principle covers the sanctuary's inauguration and also points ahead to its Day of Atonement cleansing, which Hebrews still saw as future (9:27-28; 10:25-31). The heavenly sanctuary is a real place, though not soiled with physical dirt. Through Christ's blood the record of forgiven sin was carried into it, and that record must be cleared before evil is removed forever."
       },
       {
         heading: "7. Judgment Is Part of Cleansing",
@@ -308,7 +308,7 @@ export const faqArticles = [
       {
         heading: "8. The Live Goat and Final Responsibility",
         body:
-          "After the sanctuary was cleansed, the high priest placed Israel's sins on the live goat and sent it away. Adventists understand this as the final assignment of responsibility to the originator of sin, never as a second source of atonement. Christ alone bears sin redemptively. The live-goat ritual portrays the ultimate removal of sin from God's people and sanctuary."
+          "After the sanctuary was cleansed, the high priest placed Israel's sins on the live goat and sent it away. The goat for Azazel was not slain and came only after atonement for the sanctuary was finished (Lev 16:20). Adventists understand this as the final assignment of responsibility to the originator of sin, never as a second source of atonement. Satan, the accuser (Rev 12:10), is shown to be a false witness; under Deuteronomy 19:19 he bears the penalty for the sins he instigated and falsely charged against those Christ had forgiven, never as a Savior. Christ alone bears sin redemptively. The live-goat ritual portrays the ultimate removal of sin from God's people and sanctuary."
       },
       {
         heading: "9. Why This Is Good News",
@@ -361,7 +361,7 @@ export const faqArticles = [
       {
         heading: "6. The 70 Weeks Are Cut Off",
         body:
-          "The seventy weeks are \"determined\" for Daniel's people and holy city, a term Adventists understand as a period marked off from a larger whole. The seventy weeks therefore function as the opening, explained segment of the 2,300 years, which is why both periods begin from the same event."
+          "The seventy weeks are \"determined\" for Daniel's people and holy city. The rare verb khatak primarily means \"cut off\"; Gabriel uses another word, kharats, when he means \"determined\". So the 490 years are cut off from a longer period: the 2,300 years of the vision he came to explain. The seventy weeks therefore function as the opening, explained segment of the 2,300 years, which is why both periods begin from the same event."
       },
       {
         heading: "7. Daniel 9 Supplies the Starting Point",
@@ -507,7 +507,7 @@ export const faqArticles = [
       {
         heading: "9. Hebrews Expands the Picture to Heaven",
         body:
-          "Hebrews identifies the earthly sanctuary as a copy of heavenly realities and speaks of the heavenly things being cleansed through a better sacrifice. The final cleansing therefore rests not on animal blood, but on the once-for-all offering of Christ ministered in the true sanctuary."
+          "Hebrews identifies the earthly sanctuary as a copy of heavenly realities. Hebrews 9:23 states a principle: as the earthly sanctuary needed cleansing, so of necessity do the heavenly things, cleansed through a better sacrifice. The principle covers the sanctuary's inauguration and also points ahead to its Day of Atonement cleansing, which Hebrews still saw as future (9:27-28; 10:25-31). The final cleansing therefore rests not on animal blood, but on the once-for-all offering of Christ ministered in the true sanctuary."
       },
       {
         heading: "10. The Devotional Meaning",
@@ -905,7 +905,7 @@ export const polishedFaqArticles = [
       {
         heading: "What Is Being Cleansed",
         body:
-          "The heavenly sanctuary is not being cleaned of physical dirt. The issue is the record, claims, and consequences of sin within God's government. Judgment brings the truth into the open and shows that mercy does not compromise righteousness."
+          "The heavenly sanctuary is a real place, though not soiled with physical dirt. Through Christ's blood the record of forgiven sin was carried into it, and that record must be cleared. Judgment brings the truth into the open and shows that mercy does not compromise righteousness."
       },
       {
         heading: "The Believer's Posture",
@@ -943,7 +943,7 @@ export const polishedFaqArticles = [
       {
         heading: "Daniel 8: The Sanctuary Is Cleansed",
         body:
-          "Sanctuary language fills Daniel 8: ram, goat, horn, daily service, sanctuary, truth, and cleansing. The question is how long the trampling will continue. The answer is that after 2,300 days the sanctuary will be restored or cleansed."
+          "Sanctuary language fills Daniel 8: ram, goat, horn, daily service, sanctuary, truth, and cleansing. The question is how long the trampling will continue. The answer is that after 2,300 days the sanctuary will be set right: restored, cleansed and vindicated. Each sense answers one problem raised in 8:13: the \"daily\" taken away, the transgression, and the trampling of sanctuary and host."
       },
       {
         heading: "The Missing Piece in Daniel 8",
@@ -1049,12 +1049,12 @@ export const polishedFaqArticles = [
       {
         heading: "The Day of Atonement Was the Yearly Answer",
         body:
-          "Leviticus 16 cleanses the sanctuary from Israel's impurities, transgressions, and sins. This was not forgiveness repeated, but the annual completion of the system that had carried forgiven sin throughout the year."
+          "Leviticus 16 cleanses the sanctuary from Israel's impurities, transgressions, and sins. This was not forgiveness repeated, but the annual completion of the system that had carried forgiven sin throughout the year. It also brought the people a final cleansing from all their sins before the Lord (Lev 16:30)."
       },
       {
         heading: "Why This Matters Now",
         body:
-          "Daniel 8:14 takes up the same language. Christ's heavenly ministry brings the full sin problem toward judgment, cleansing, vindication, and removal. Confessed sin will not remain forever in God's universe."
+          "Daniel 8:14 takes up the same language, and Daniel 8 sets that sanctuary in heaven, where the little horn rises against the Prince of the host and His continual ministry (8:10-12). Christ's heavenly ministry brings the full sin problem toward judgment, cleansing, vindication, and removal. Confessed sin will not remain forever in God's universe."
       },
       {
         heading: "The Comfort of Cleansing",

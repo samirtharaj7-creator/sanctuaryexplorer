@@ -148,7 +148,7 @@ export const articles = {
   },
   ark: {
     title: "Ark of the Covenant",
-    subtitle: "God's Throne / The Law",
+    subtitle: "God's Throne Room / The Law",
     phase: "Most Holy Place",
     color: "linear-gradient(135deg, #d9ad38, #8d541e)",
     icon: iconSvg.shield,
@@ -156,10 +156,10 @@ export const articles = {
       "In the Most Holy Place, the ark formed the center of the sanctuary's throne room. It was built of acacia wood and covered with gold, a strong and beautiful chest made for the covenant.",
       "The tablets of the testimony were placed inside, along with later memorials of God's provision and His chosen priesthood. God's law was not pushed to the edge of His presence; it lay at the heart of His throne.",
       "A solid-gold cover, the mercy seat, rested above the law. On the Day of Atonement blood was sprinkled there. The arrangement held justice and mercy together: the law remained, yet atonement opened a way for the lawbreaker.",
-      "Cherubim rose over the mercy seat, identifying the ark with God's throne. The sanctuary was the place where Israel's King chose to live among His people, not simply a room for religious instruction."
+      "Cherubim rose over the mercy seat, and God was enthroned above them; Scripture calls the ark the footstool of His throne (1 Chr 28:2; Ps 99:5). The sanctuary was the place where Israel's King chose to live among His people, not simply a room for religious instruction."
     ],
     process: [
-      "Ordinary priests never entered this room. Only the high priest went in, once a year, carrying incense and blood.",
+      "Ordinary priests never entered this room. Of Aaron's line, only the high priest went in, once a year, carrying incense and blood; Moses entered when the sanctuary was inaugurated (Exod 40).",
       "Blood was sprinkled on and before the mercy seat. Sin's final resolution reached the symbolic center of God's government.",
       "The Day of Atonement did not make earlier forgiveness unreal. It brought the sanctuary's yearly ministry to completion by cleansing it from the sins and impurities connected with the people.",
       "At the ark, judgment and mercy belonged to the same throne. God faced sin truthfully while providing a way to save the sinner."
@@ -331,7 +331,7 @@ export const articles = {
       "The inner curtain divided the Holy Place from the Most Holy Place and screened the ark and the manifestation of God's glory.",
       "It was woven of blue, purple, scarlet, and fine linen, with cherubim worked into the fabric. The curtain looked like the boundary of a royal, heavenly throne room.",
       "Its presence did not mean God was unwilling to show mercy. It meant that sinners approached His holiness through the mediation He had provided.",
-      "Only the high priest crossed this curtain, only on the Day of Atonement, and never without incense and blood."
+      "Of Aaron's line, only the high priest crossed this curtain, and only on the Day of Atonement; Moses entered when the sanctuary was inaugurated (Exod 40)."
     ],
     meaning: [
       {
@@ -363,6 +363,7 @@ export const articles = {
     fulfillment: [
       "When Jesus died, the temple curtain was torn. His sacrifice had opened access to God in a decisive new way.",
       "Hebrews takes up this imagery and presents the crucified and risen Jesus as the living way into God's presence.",
+      "Hebrews 6:19-20 pictures Christ entering 'within the veil' to inaugurate the heavenly sanctuary, as Moses did the earthly one.",
       "The torn curtain does not erase the sanctuary's movement. Christ's sacrifice opens the way, His priesthood ministers for us, and His final work brings the conflict with sin to its close.",
       "God did not become less holy when the curtain tore. Christ had answered the barrier sin created."
     ],
@@ -560,7 +561,7 @@ export const phases = [
     label: "Justification",
     title: "Phase I: The Outer Court",
     summary:
-      "Justification is God's gracious verdict for us. Because Christ gave Himself in our place, we are forgiven and accepted as righteous. The altar pictures the sacrifice that makes this possible, while the laver introduces the cleansing life that follows.",
+      "Justification is God's gracious verdict for us. Because Christ gave Himself in our place, we are forgiven and accepted as righteous. The altar pictures the sacrifice that makes this possible, while the laver introduces the cleansing life that follows. These are emphases, not separate compartments: justification, sanctification and glorification are one inseparable work of Christ.",
     articles: ["altar", "laver"]
   },
   {

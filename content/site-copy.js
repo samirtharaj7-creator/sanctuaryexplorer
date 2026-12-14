@@ -72,7 +72,7 @@ export const siteCopy = {
     {
       selector: "#structure .walk-intro",
       value:
-        "In Eden, human beings knew God's presence without fear or distance. Sin broke that fellowship, but God did not abandon His people. He placed the sanctuary at the center of Israel's camp and said, \"Let them make me a sanctuary; that I may dwell among them.\" The story begins with God's desire to live with us again."
+        "In Eden, human beings knew God's presence without fear or distance. Sin broke that fellowship, but God did not abandon His people. At Eden's gate, at the patriarchs' altars, and at last in the sanctuary at the center of Israel's camp, He made a way to meet with them. He said, \"Let them make me a sanctuary; that I may dwell among them.\" The story begins with God's desire to live with us again."
     },
     {
       selector: "#ministry .section-intro > p:last-child",

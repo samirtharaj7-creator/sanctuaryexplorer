@@ -85,8 +85,8 @@ export const chronicleStories = [
       {
         "timeLabel": "Blood ministry",
         "title": "I Go Where He Cannot",
-        "narrative": "I take the blood and follow the command of God. The man remains where he is; he cannot carry his own guilt into holy space. The priest must move for him. As I serve, I remember that I am only a faint outline of the greater Priest who will carry sinners upon His own heart.",
-        "scripture": "KJV: Leviticus 4:30-31; Hebrews 9:11-14."
+        "narrative": "I take the blood and follow the command of God. With my finger I put it on the horns of the altar and pour the rest at its base. Later I will eat the holy portion in the sanctuary court, bearing what he could not bear for himself. The priest must carry it for him. As I serve, I remember that I am only a faint outline of the greater Priest who will carry sinners upon His own heart.",
+        "scripture": "KJV: Leviticus 4:30-31; Leviticus 6:26; Leviticus 10:17; Hebrews 9:11-14."
       },
       {
         "timeLabel": "Assurance",
@@ -189,12 +189,6 @@ export const chronicleStories = [
         "scripture": "KJV: Leviticus 16:7-10; Psalm 103:12."
       },
       {
-        "timeLabel": "For the Lord",
-        "title": "The Goat That Dies",
-        "narrative": "The goat chosen for the Lord is slain, and the watching people become completely still. Even the children seem to sense that this death concerns the whole camp. Its blood will pass within the veil. No excuse can meet judgment there; only the life God accepts.",
-        "scripture": "KJV: Leviticus 16:15; Romans 3:24-26."
-      },
-      {
         "timeLabel": "Incense",
         "title": "A Cloud to Live In",
         "narrative": "I fill the censer with coals and take the incense in both hands. Soon the fragrance rises thick around me, forming the cloud God commanded for my protection. The mercy of that provision steadies my breathing. Even at His throne, the Lord remembers that we are dust.",
@@ -215,8 +209,14 @@ export const chronicleStories = [
       {
         "timeLabel": "Sprinkling",
         "title": "Blood Before the Mercy Seat",
-        "narrative": "I sprinkle the blood exactly as commanded. Each drop seems to declare three things at once: sin is real, God's law is holy, and mercy has made a righteous way through. God is not discovering Israel's history. He is revealing how He can cleanse His people without pretending evil never mattered.",
-        "scripture": "KJV: Leviticus 16:14-16; Daniel 7:9-10."
+        "narrative": "I sprinkle the bull's blood exactly as commanded. Each drop seems to declare three things at once: sin is real, God's law is holy, and mercy has made a righteous way through. God is not discovering Israel's history. He is revealing how He can cleanse His people without pretending evil never mattered.",
+        "scripture": "KJV: Leviticus 16:14; Daniel 7:9-10."
+      },
+      {
+        "timeLabel": "For the Lord",
+        "title": "The Goat That Dies",
+        "narrative": "With the bull's blood now before the mercy seat, I come out and the goat chosen for the Lord is slain. The watching people become completely still. Even the children seem to sense that this death concerns the whole camp. I carry its blood within the veil and sprinkle it as I did the bull's. No excuse can meet judgment there; only the life God accepts.",
+        "scripture": "KJV: Leviticus 16:15-16; Romans 3:24-26."
       },
       {
         "timeLabel": "The record",
@@ -296,14 +296,14 @@ export const chronicleStories = [
       },
       {
         "timeLabel": "The fold",
-        "title": "Not That Lamb",
-        "narrative": "Papa went to the fold and chose a little white lamb that often followed my brother around. \"Please, not that one,\" I said. He knelt until we were eye to eye. \"This is why sin brings sorrow,\" he answered. \"The innocent teaches us what guilt truly costs.\"",
-        "scripture": "KJV: Leviticus 4:27-32; Isaiah 53:6."
+        "title": "Not That Ram",
+        "narrative": "Papa went to the fold and chose a young ram without blemish that often followed my brother around. \"A guilt offering,\" he said, \"because you took what belonged to another.\" \"Please, not that one,\" I said. He knelt until we were eye to eye. \"This is why sin brings sorrow,\" he answered. \"The innocent teaches us what guilt truly costs.\"",
+        "scripture": "KJV: Leviticus 6:1-7; Isaiah 53:6."
       },
       {
         "timeLabel": "The walk",
-        "title": "No One Scolds the Lamb",
-        "narrative": "The lamb pulled against the rope as we walked, stopping once to smell a dry bush. My brother reached out to stroke it, remembered where we were going, and drew his hand back. Nobody could be angry with the lamb. It had done nothing wrong.",
+        "title": "No One Scolds the Ram",
+        "narrative": "The ram pulled against the rope as we walked, stopping once to smell a dry bush. My brother reached out to stroke it, remembered where we were going, and drew his hand back. Nobody could be angry with the ram. It had done nothing wrong.",
         "scripture": "KJV: Leviticus 1:3-4; 1 Peter 1:18-19."
       },
       {
@@ -321,20 +321,20 @@ export const chronicleStories = [
       {
         "timeLabel": "Hands",
         "title": "Telling the Truth",
-        "narrative": "Papa covered my hand with his and helped me rest it on the lamb's head. The wool was warm beneath my fingers. I said aloud what I had done. The words were bitter, but once they were spoken, breath came more freely. Hiding had made my world narrow. Confession brought me to the place where mercy could meet me.",
-        "scripture": "KJV: Leviticus 5:5-6; Psalm 32:5."
+        "narrative": "Papa covered my hand with his and helped me rest it on the ram's head. The wool was warm beneath my fingers. I said aloud what I had done. The words were bitter, but once they were spoken, breath came more freely. Hiding had made my world narrow. Confession brought me to the place where mercy could meet me.",
+        "scripture": "KJV: Numbers 5:6-7; Psalm 32:5."
       },
       {
         "timeLabel": "Transfer",
-        "title": "The Lamb Stood Still",
-        "narrative": "The lamb remained quiet under my hand. It knew nothing of my secret, yet it now bore the sign of my guilt. I cried harder, and Papa let me. \"Do not forget this,\" he whispered. \"The one who stands in your place is innocent. That is why forgiveness can break your heart and heal it at the same time.\"",
-        "scripture": "KJV: Leviticus 4:29; 2 Corinthians 5:21."
+        "title": "The Ram Stood Still",
+        "narrative": "The ram remained quiet under my hand. It knew nothing of my secret, yet it now bore the sign of my guilt. I cried harder, and Papa let me. \"Do not forget this,\" he whispered. \"The one who stands in your place is innocent. That is why forgiveness can break your heart and heal it at the same time.\"",
+        "scripture": "KJV: Leviticus 6:6-7; 2 Corinthians 5:21."
       },
       {
         "timeLabel": "Death",
         "title": "When I Understood a Little",
-        "narrative": "When the knife was raised, I turned away, but I could not close my ears. My legs trembled. Yesterday the bronze pin had seemed so small. Now I understood that no sin remains small when its cost falls on the innocent. The lamb died, and my heart learned what explanations had never taught it.",
-        "scripture": "KJV: Leviticus 4:33; Romans 6:23."
+        "narrative": "When the knife was raised, I turned away, but I could not close my ears. My legs trembled. Yesterday the bronze pin had seemed so small. Now I understood that no sin remains small when its cost falls on the innocent. The ram died, and my heart learned what explanations had never taught it.",
+        "scripture": "KJV: Leviticus 7:2; Romans 6:23."
       },
       {
         "timeLabel": "Blood",
@@ -346,36 +346,36 @@ export const chronicleStories = [
         "timeLabel": "The priest",
         "title": "Someone Went Near for Me",
         "narrative": "The priest took the blood farther than I was allowed to go. I followed him with my eyes until distance stopped me. I remained outside, but the ministry continued for me. Years later I would understand that the whole scene was teaching us to trust a greater Priest who could carry sinners into the very presence of God.",
-        "scripture": "KJV: Leviticus 4:30-31; Hebrews 9:12."
+        "scripture": "KJV: Leviticus 7:1-7; Hebrews 9:12."
       },
       {
         "timeLabel": "Smoke",
         "title": "A Smell I Remembered",
-        "narrative": "Smoke climbed from the altar. I had expected it to smell only of sadness, but to me it also smelled like the end of secrecy. Mama dried my face. \"The offering has been accepted,\" she said. The lamb was gone, and somehow hope had drawn closer.",
-        "scripture": "KJV: Leviticus 4:31; Psalm 51:17."
+        "narrative": "Smoke climbed from the altar. I had expected it to smell only of sadness, but to me it also smelled like the end of secrecy. Mama dried my face. \"The offering has been accepted,\" she said. The ram was gone, and somehow hope had drawn closer.",
+        "scripture": "KJV: Leviticus 7:5; Psalm 51:17."
       },
       {
         "timeLabel": "Forgiven",
         "title": "The Word That Opened My Chest",
         "narrative": "The priest spoke gently: \"The Lord has provided atonement.\" I did not understand every part of his sentence, but I understood the kindness in his face. I was not being driven away as a thief. I was being sent home forgiven - and called to set right what I had damaged.",
-        "scripture": "KJV: Leviticus 4:31; Romans 5:1."
+        "scripture": "KJV: Leviticus 6:7; Romans 5:1."
       },
       {
         "timeLabel": "Restitution",
         "title": "Returning the Pin",
-        "narrative": "We went directly to our neighbor. My hand shook as I returned the pin along with the added payment Papa carried. The neighbor looked at me for a long time before accepting it. Repairing the wrong was painful, but mercy had made me brave enough to do it.",
+        "narrative": "We went directly to our neighbor. My hand shook as I returned the pin, and Papa added a fifth of its worth, as the law required. The neighbor looked at me for a long time before accepting it. Repairing the wrong was painful, but mercy had made me brave enough to do it.",
         "scripture": "KJV: Leviticus 6:1-5; Numbers 5:6-7."
       },
       {
         "timeLabel": "Questions",
         "title": "My Brother Asks Why",
-        "narrative": "On the road home, my brother asked, \"Was the lamb angry with Liora?\" Papa stopped and answered carefully. \"No. It did not choose her wrong. God used its innocence to show that another can carry what the guilty person cannot.\" My brother reached for my hand and held it the rest of the way.",
+        "narrative": "On the road home, my brother asked, \"Was the ram angry with Liora?\" Papa stopped and answered carefully. \"No. It did not choose her wrong. God used its innocence to show that another can carry what the guilty person cannot.\" My brother reached for my hand and held it the rest of the way.",
         "scripture": "KJV: Isaiah 53:7; John 1:29."
       },
       {
         "timeLabel": "Afternoon",
         "title": "The Mat Feels Different",
-        "narrative": "Back in our tent, the empty place beneath my sleeping mat kept drawing my eyes. The secret was no longer there. I still hurt when I remembered the lamb, but the ache was clean now, not poisonous. Guilt had made me afraid of being known. Forgiveness let me sit among my family without hiding.",
+        "narrative": "Back in our tent, the empty place beneath my sleeping mat kept drawing my eyes. The secret was no longer there. I still hurt when I remembered the ram, but the ache was clean now, not poisonous. Guilt had made me afraid of being known. Forgiveness let me sit among my family without hiding.",
         "scripture": "KJV: Psalm 32:1; Romans 8:1."
       },
       {
@@ -387,13 +387,13 @@ export const chronicleStories = [
       {
         "timeLabel": "Night",
         "title": "Safe Enough to Sleep",
-        "narrative": "That night Mama tucked the blanket around me. \"Will I always remember the lamb?\" I asked. She brushed my hair away from my eyes. \"I hope you remember,\" she said, \"but remember most of all why the Lord provided it. He wanted you to come near instead of running away.\"",
+        "narrative": "That night Mama tucked the blanket around me. \"Will I always remember the ram?\" I asked. She brushed my hair away from my eyes. \"I hope you remember,\" she said, \"but remember most of all why the Lord provided it. He wanted you to come near instead of running away.\"",
         "scripture": "KJV: Psalm 4:8; Psalm 103:11-12."
       },
       {
         "timeLabel": "Dreaming",
         "title": "A Better Lamb",
-        "narrative": "As sleep came, I wondered whether God would one day provide a sacrifice so great that no other lamb would ever have to die. I did not know the Savior's name, but the sanctuary had planted the hope in me: God Himself would provide the Lamb.",
+        "narrative": "As sleep came, I wondered whether God would one day provide a sacrifice so great that no other ram or lamb would ever have to die. I did not know the Savior's name, but the sanctuary had planted the hope in me: God Himself would provide the Lamb.",
         "scripture": "KJV: John 1:29; Revelation 5:12."
       },
       {
@@ -566,11 +566,11 @@ export const chronicleCompanionNotes = {
     { promise: "Before the priest can serve sinners, he must confess his own need for mercy.", meaning: "The bull offered for the priest exposed the need and imperfection of every earthly mediator." },
     { promise: "Where human worth cannot speak, the life poured out in blood can.", meaning: "Blood carried the meaning of atonement into the sanctuary's most solemn ministry." },
     { promise: "God's purpose reaches beyond pardon to the complete departure of sin.", meaning: "Together, the two goats portrayed atonement accomplished and sin finally removed." },
-    { promise: "The court of heaven is answered by an accepted life, not by human excuses.", meaning: "The goat chosen for the Lord supplied the sacrificial blood used in sanctuary cleansing." },
     { promise: "God Himself provides the covering cloud for the servant who approaches in weakness.", meaning: "Incense shielded the high priest and portrayed mediation in the presence of the throne." },
     { promise: "The veil inspires fear, yet God has not left His people without an appointed way through.", meaning: "The inner curtain guarded access to the place of God's throne and covenant law." },
     { promise: "At the heart of holiness, the mercy seat rests above the law humanity has broken.", meaning: "Ark and mercy seat hold together God's justice, covenant, and saving presence." },
     { promise: "God opens the truth so that mercy can be recognized as righteous rather than careless.", meaning: "Blood before the mercy seat joined cleansing, judgment, and vindication in one scene." },
+    { promise: "The court of heaven is answered by an accepted life, not by human excuses.", meaning: "The goat chosen for the Lord supplied the sacrificial blood used in sanctuary cleansing." },
     { promise: "Pardon is moving toward a clean conclusion, not the endless storage of sin.", meaning: "The sanctuary carried the record associated with confessed sin until the annual cleansing." },
     { promise: "The high priest's return alive assures the congregation that God has not rejected them.", meaning: "His emergence from the tent gives the waiting people visible reassurance." },
     { promise: "God intends His dwelling with humanity to be free from every trace of sin.", meaning: "The cleansing of the altar showed that the sanctuary's own burden had to be resolved." },
@@ -585,7 +585,7 @@ export const chronicleCompanionNotes = {
     { promise: "The secret that grows heavy in the heart can still be carried to the place where mercy waits.", meaning: "Personal guilt begins to loosen its grip when it moves toward confession and sacrifice." },
     { promise: "God's way home allows sinners to speak the truth without being destroyed by it.", meaning: "Confession restores honesty before God and begins restoring honesty with the person who was harmed." },
     { promise: "The innocent substitute reveals both the grief sin causes and the tenderness of God's provision.", meaning: "The unblemished victim symbolically bore the guilt of the repentant worshiper." },
-    { promise: "The lamb's innocence teaches the conscience what the stolen object never could.", meaning: "The walk to the sanctuary turns the cost of sin from an idea into a personal reality." },
+    { promise: "The ram's innocence teaches the conscience what the stolen object never could.", meaning: "The walk to the sanctuary turns the cost of sin from an idea into a personal reality." },
     { promise: "The open gate announces mercy before the sinner feels deserving of it.", meaning: "The entrance marked the one way God had appointed into the court of atonement." },
     { promise: "At the sanctuary, no guilty person discovers that his family alone needs grace.", meaning: "Many kinds of sorrow and guilt gather within the same gracious court." },
     { promise: "Confession opens a heart that secrecy had cramped and darkened.", meaning: "Resting the hand on the victim while naming the wrong joined repentance to symbolic transfer." },
@@ -599,7 +599,7 @@ export const chronicleCompanionNotes = {
     { promise: "A child's difficult question can become the beginning of understanding substitution.", meaning: "Families help the next generation grasp grace by explaining what the sanctuary rite means." },
     { promise: "When secrecy ends, the home can become a safe place again.", meaning: "Forgiveness restores belonging without pretending the wrong was unimportant." },
     { promise: "The mercy that reaches one child is the same mercy surrounding the entire camp.", meaning: "The evening lamb placed corporate grace around the whole community of Israel." },
-    { promise: "Remembering the lamb protects the heart from treating forgiveness cheaply.", meaning: "After the worshiper returns home, the sacrifice continues shaping conscience and gratitude." },
+    { promise: "Remembering the ram protects the heart from treating forgiveness cheaply.", meaning: "After the worshiper returns home, the sacrifice continues shaping conscience and gratitude." },
     { promise: "God's promise moves toward a greater Lamb who will bring the long age of animal sacrifice to its goal.", meaning: "The continual offering pointed forward to Jesus, the Lamb of God." },
     { promise: "Forgiveness gives ordinary life back as something precious rather than assumed.", meaning: "Atonement returns the worshiper to daily life with peace and assurance." }
   ],

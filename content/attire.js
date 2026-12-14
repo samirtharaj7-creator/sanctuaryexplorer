@@ -14,7 +14,7 @@ export const attireGroups = [
   {
     id: "atonement",
     label: "Day of Atonement Linen",
-    summary: "On the Day of Atonement, the high priest set aside the ornate garments and served in plain, holy linen.",
+    summary: "On the Day of Atonement, the high priest's linen undergarments were plain linen, yet he kept the ephod, breastplate and turban.",
     defaultGarment: "holy-linen-garments"
   }
 ];
@@ -26,7 +26,7 @@ export const priestlyAttire = [
     name: "Linen Tunic",
     zone: "tunic",
     accent: "#efe6cf",
-    scripture: "KJV references: Exodus 28:39-40; Exodus 39:27; Leviticus 8:7.",
+    scripture: "KJV references: Exodus 28:39-40; Exodus 39:27; Leviticus 8:7, 13.",
     shortMeaning: "A clean garment for holy service.",
     description:
       "The ordinary priest's basic garment was a woven linen tunic. It covered him simply and cleanly, without the splendor of the high priest's outer garments.",
@@ -60,7 +60,7 @@ export const priestlyAttire = [
     name: "Sash or Girdle",
     zone: "sash",
     accent: "#b87931",
-    scripture: "KJV references: Exodus 28:39-40; Exodus 39:29; Leviticus 8:7.",
+    scripture: "KJV references: Exodus 28:39-40; Exodus 39:29; Leviticus 8:7, 13.",
     shortMeaning: "Readiness for ordered service.",
     description:
       "The sash secured the tunic and made the priest ready to move and work. It was woven with fine linen and colored thread.",
@@ -99,7 +99,7 @@ export const priestlyAttire = [
     description:
       "The ephod was skillfully woven from gold, blue, purple, scarlet, and fine linen. Shoulder pieces joined it, and a matching band held it in place.",
     meaning:
-      "Worn only by the high priest, it marked his representative office and gave his service royal dignity and beauty.",
+      "This ephod of gold, blue, purple and scarlet was the high priest's alone. It marked his representative office and gave his service royal dignity and beauty.",
     typology:
       "Jesus does not sympathize from a distance. As our High Priest, He has taken responsibility to represent His people before the Father.",
     application:
@@ -148,7 +148,7 @@ export const priestlyAttire = [
     scripture: "KJV references: Exodus 28:30; Numbers 27:21; Deuteronomy 33:8.",
     shortMeaning: "Guidance sought through appointed mediation.",
     description:
-      "The Urim and Thummim were kept in the breastpiece and used when Israel sought God's direction. The Bible does not describe their form; this visualization presents them as two small stones within the breastpiece pouch.",
+      "The Urim and Thummim were kept in the breastpiece and used when Israel sought God's direction. The Bible does not describe their form; this visualization presents them as two small stones within the breastpiece pouch. Ellen White describes them as two stones on the right and left of the breastplate.",
     meaning:
       "Israel was not expected to invent its own course in moments of national decision. Guidance was sought through the priestly means God had appointed.",
     typology:
@@ -210,13 +210,13 @@ export const priestlyAttire = [
   {
     id: "high-priest-sash",
     group: "high",
-    name: "Curious Girdle or Sash",
+    name: "Sash (Girdle)",
     zone: "sash",
     accent: "#a35a2c",
-    scripture: "KJV references: Exodus 28:8; Exodus 39:5.",
+    scripture: "KJV references: Exodus 28:39; Exodus 39:29; Leviticus 8:7.",
     shortMeaning: "Glory bound into active service.",
     description:
-      "A skillfully woven band, made from the same materials as the ephod, held the garment firmly around the high priest.",
+      "A sash of fine linen, worked in needlework of blue, purple and scarlet, was tied around the high priest's linen tunic. Moses girded Aaron with it before putting on the robe.",
     meaning:
       "Its purpose was practical as well as beautiful. The high priest's dignity was bound to active service.",
     typology:
@@ -264,22 +264,22 @@ export const priestlyAttire = [
     name: "Plain Holy Linen Garments",
     zone: "atonement",
     accent: "#f8f2e5",
-    scripture: "KJV references: Leviticus 16:4, 23-24; Hebrews 9:7-14.",
+    scripture: "KJV references: Leviticus 16:4, 23-24; Exodus 28:29; Hebrews 9:7-14.",
     shortMeaning: "Humility in the final work of cleansing.",
     description:
-      "For the Day of Atonement, the high priest set aside the full garments of glory and wore plain, holy linen. After washing, he entered the day's solemn ministry of cleansing.",
+      "On the Day of Atonement the high priest's linen undergarments were of plain linen, like those worn to remove the ashes. Yet the breastplate, ephod and turban stayed on: Israel was to be borne before God \"continually\" (Exod 28:29). After washing, he entered the day's solemn ministry of cleansing.",
     meaning:
-      "The simple linen kept attention on purity, humility, blood, confession, and the removal of sin. Splendor did not dominate the day of judgment.",
+      "The plain linen kept attention on purity, humility, blood, confession, and the removal of sin. The garments that bore Israel's names stayed on, so the people were still carried before God on the day of judgment.",
     typology:
-      "Christ carries out His final priestly work with perfect holiness and on the basis of His own sacrifice.",
+      "In His final work Christ humbles Himself, as it were in the rough linen of the priest who removed the ashes. Yet He still carries His people on His shoulders and over His heart, and works on the basis of His own sacrifice.",
     application:
       "The antitypical Day of Atonement calls us to humility, honest confession, confidence in Christ, and a willingness to let Him remove the sin we are tempted merely to excuse.",
   }
 ];
 
 // The order the Priestly Attire room tells the story in. The high priest is dressed
-// in the order Moses clothed Aaron (Leviticus 8:7-9): coat, girdle, robe, ephod, breastplate,
-// Urim and Thummim, mitre, golden plate.
+// in the order Moses clothed Aaron (Leviticus 8:7-9): coat, sash (the girdle of the coat), robe,
+// ephod, breastplate, Urim and Thummim, mitre, golden plate.
 export const attireStory = [
   {
     id: "ordinary",
@@ -313,7 +313,7 @@ export const attireStory = [
     figure: "atonement",
     label: "Day of Atonement",
     title: "The Day of Atonement",
-    intro: "Once a year the high priest laid all that glory aside and entered the Most Holy Place in plain, holy linen.",
+    intro: "Once a year the high priest changed his fine linen for plain linen. He kept the ephod, breastplate and turban, and entered the Most Holy Place still bearing Israel before God.",
     garments: ["holy-linen-garments"]
   }
 ];

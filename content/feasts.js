@@ -99,7 +99,7 @@ export const feasts = [
           insight: "Haskell reads the unleavened bread as a picture of moral freedom. A home delivered from Egypt should no longer make room for its hidden corruption."
         },
         {
-          quote: "The feast's deepest meaning becomes clear when the unleavened bread is read in relation to the Messiah.",
+          quote: "the absolute sinless nature of Jesus",
           source: "Richard M. Davidson",
           insight: "Davidson directs the feast toward the Messiah. The sinless life and burial of Jesus give the ancient bread a clear Christian center."
         },
@@ -115,10 +115,10 @@ export const feasts = [
     id: "firstfruits",
     name: "Firstfruits",
     season: "Spring feasts - past fulfillment",
-    date: "After the Sabbath during Unleavened Bread",
+    date: "Nisan 16, the day after the first ceremonial sabbath of Unleavened Bread",
     accent: "#d09a2f",
     movement: "The first sheaf is presented to God as a pledge that the rest of the harvest will follow.",
-    texts: "Leviticus 23:9-14; Numbers 28:26; 1 Corinthians 15:20-23; James 1:18.",
+    texts: "Leviticus 23:9-14; 1 Corinthians 15:20-23; James 1:18.",
     procedureSteps: [
       {
         icon: "harvest",
@@ -169,7 +169,7 @@ export const feasts = [
     date: "Fifty days after Firstfruits",
     accent: "#4fae86",
     movement: "Fifty days later, the ripened harvest is gathered and presented before God.",
-    texts: "Leviticus 23:15-22; Deuteronomy 16:9-12; Acts 2:1-41; Ephesians 2:14-22.",
+    texts: "Leviticus 23:15-22; Numbers 28:26; Deuteronomy 16:9-12; Acts 2:1-41; Ephesians 2:14-22.",
     procedureSteps: [
       {
         icon: "days",
@@ -195,9 +195,9 @@ export const feasts = [
     procedure:
       "After seven weeks, Israel brought two leavened loaves and a full range of sacrifices. The feast celebrated the wheat harvest, while the law of gleaning made generosity part of the celebration. Worship, joy, and responsibility toward the vulnerable belonged together.",
     significance:
-      "Weeks marked a harvest gathered, baked, and offered back to God. The two loaves came from ordinary grain and contained leaven, so any Christian symbolism should be held carefully. At minimum, the feast shows God receiving the fruit of His provision through sacrifice and covenant grace.",
+      "Weeks marked a harvest gathered, baked, and offered back to God. The two loaves came from ordinary grain and contained leaven. The leavened loaves, waved with the lambs, show that even Spirit-filled offerings are accepted only through the Lamb. The feast shows God receiving the fruit of His provision through sacrifice and covenant grace.",
     fulfillment:
-      "Acts 2 takes place on Pentecost. The Spirit is poured out, the gospel is heard across languages, and thousands are gathered. The harvest festival becomes the setting for the first great ingathering of the risen Christ's mission.",
+      "Acts 2 takes place on Pentecost. Ascended to heaven, Christ is inaugurated as Priest-King in the heavenly sanctuary, and the Spirit poured out on earth is the sign of it (Acts 2:33). The Spirit is poured out, the gospel is heard across languages, and thousands are gathered. The harvest festival becomes the setting for the first great ingathering of the risen Christ's mission.",
     scholar: {
       quotes: [
         {
@@ -206,9 +206,9 @@ export const feasts = [
           insight: "Haskell sees the three thousand baptized at Pentecost as the first visible harvest of gospel mission."
         },
         {
-          quote: "Pentecost reaches its Christian fulfillment in the outpouring of the Holy Spirit.",
+          quote: "only the earthly sign that Jesus had been inaugurated as Priest-King in the heavenly sanctuary",
           source: "Richard M. Davidson",
-          insight: "Davidson places Pentecost after Christ's victory in the sanctuary pattern: the Spirit empowers witness and gathers people from the nations."
+          insight: "Davidson finds the deepest meaning of Pentecost in heaven. Acts 2:33 makes the outpouring of the Spirit the sign that Christ had begun His ministry as Priest-King, and that Spirit then empowers witness and gathers people from the nations."
         },
         {
           quote: "two wave loaves baked with leaven presented at Pentecost",
@@ -249,11 +249,11 @@ export const feasts = [
       }
     ],
     procedure:
-      "The seventh month opened with rest, trumpet blasts, and offerings. Scripture does not explain the exact message of the sound, but its place before the Day of Atonement gave the day the character of a solemn summons.",
+      "The seventh month opened with rest, trumpet blasts, and offerings. As a 'memorial of blowing of trumpets,' the day called Israel to prepare for the Day of Atonement. Trumpets sounded so that Israel would be 'remembered before the Lord' (Numbers 10:9-10).",
     significance:
       "Within the festival sequence, Trumpets can be heard as a gracious interruption before cleansing and judgment. God calls people to attention before the most solemn day of the year.",
     fulfillment:
-      "Adventists have often connected this feast with the proclamation of the judgment hour in Revelation 14. The connection should be made humbly, but the pastoral message is clear: God's warning is mercy, giving the world time to turn toward the Creator.",
+      "Adventists see its antitype in the judgment-hour warning of Revelation 14:6-7. The pastoral message is clear: God's warning is mercy, giving the world time to turn toward the Creator.",
     scholar: {
       quotes: [
         {
@@ -301,11 +301,11 @@ export const feasts = [
       {
         icon: "cleansing",
         title: "Sin Sent Away",
-        detail: "After the cleansing, the high priest confessed the sins over the live goat, which carried them away from the camp."
+        detail: "After the cleansing, the high priest confessed the sins over the goat for Azazel, which carried them away from the camp."
       }
     ],
     procedure:
-      "The high priest first made atonement for himself and the priesthood, then for the people and the sanctuary. One goat was sacrificed for the Lord, and its blood was taken within the veil. The other was kept alive until, after cleansing, Israel's sins were confessed over it and it was led into the wilderness. The nation stopped work and humbled itself before God.",
+      "The high priest first made atonement for himself and the priesthood, then for the people and the sanctuary. One goat was sacrificed for the Lord, and its blood was taken within the veil. The other, the goat for Azazel, was kept alive until, after cleansing, Israel's sins were confessed over it and it was led into the wilderness. The goat for Azazel was not a sacrifice and made no atonement. It was sent away only after atonement for the sanctuary was finished (Lev 16:20). It carried already-atoned sins out of the camp, a picture of their final return on Satan, their instigator — never as a Savior. The nation stopped work and humbled itself before God.",
     significance:
       "This was Israel's most solemn day. The daily service had brought forgiveness throughout the year; the yearly service cleansed the sanctuary and dealt with the accumulated history of sin in the camp. Pardon and final resolution were parts of one saving work.",
     fulfillment:
@@ -323,7 +323,7 @@ export const feasts = [
           insight: "Gane's statement joins judgment to freedom and healing. Exposure is not the goal; cleansing and restored life are."
         },
         {
-          quote: "Sacrificial blood was applied in the sanctuary's yearly work of cleansing.",
+          quote: "sin-free blood that is applied by the high priest to the sanctuary to make atonement for the sanctuary",
           source: "Richard M. Davidson",
           insight: "Davidson keeps the final service anchored in sacrificial blood. Sanctuary cleansing is not an alternative to atonement but the completion of its work within the sanctuary cycle."
         }
@@ -374,7 +374,7 @@ export const feasts = [
           insight: "Haskell places the joy after cleansing. Tabernacles is the gladness of people who know they have been accepted by God."
         },
         {
-          quote: "The feast also looks ahead to the great celebration of the Messiah's kingdom in the renewed earth.",
+          quote: "God's people finally are gathered into their harvest home",
           source: "Richard M. Davidson",
           insight: "Davidson carries the feast toward the new earth, where temporary booths give way to permanent dwelling with God."
         },

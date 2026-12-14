@@ -114,8 +114,8 @@ export const TOUR_STOPS = [
     pos: [38, 5.4, -10.5],
     look: [25, 2.2, 0],
     pin: [25, 5.6, 0],
-    body: "Acacia wood overlaid with brass, with a horn at each corner. Its fire was never to go out (Leviticus 6:13). Here an innocent victim died in the sinner’s place, pointing to “the Lamb of God, which taketh away the sin of the world” (John 1:29).",
-    stats: [["Size", "5 × 5 × 3 cubits"], ["Metal", "Brass"], ["Place", "The court"]]
+    body: "Acacia wood overlaid with bronze (KJV brass), with a horn at each corner. Its fire was never to go out (Leviticus 6:13). Here an innocent victim died in the sinner’s place, pointing to “the Lamb of God, which taketh away the sin of the world” (John 1:29).",
+    stats: [["Size", "5 × 5 × 3 cubits"], ["Metal", "Bronze"], ["Place", "The court"]]
   },
   {
     short: "The Laver",
@@ -125,8 +125,8 @@ export const TOUR_STOPS = [
     pos: [20, 4.3, 7.8],
     look: [12, 2.3, 0],
     pin: [12, 4.4, 0],
-    body: "A basin of brass, made from the mirrors of the women who served at the door. The priests washed their hands and feet here before they ministered, a picture of the cleansing God gives (Titus 3:5).",
-    stats: [["Metal", "Brass"], ["Use", "Washing"], ["Place", "Before the door"]]
+    body: "A basin of bronze, made from the mirrors of the women who served at the door. The priests washed their hands and feet here before they ministered, a picture of the cleansing God gives (Titus 3:5).",
+    stats: [["Metal", "Bronze"], ["Use", "Washing"], ["Place", "Before the door"]]
   },
   {
     short: "The Tent",
@@ -136,7 +136,7 @@ export const TOUR_STOPS = [
     pos: [18, 6.2, 17],
     look: [-9, 5, 0],
     pin: [0.6, 12, 0],
-    body: "Forty-eight boards of acacia overlaid with gold, under four coverings: fine linen with cherubim, goats’ hair, rams’ skins dyed red, and badgers’ skins. Moses built it after the pattern shown him in the mount.",
+    body: "Forty-eight boards of acacia overlaid with gold, under four coverings: fine linen with cherubim, goats’ hair, rams’ skins dyed red, and an outer covering of fine leather (KJV badgers’ skins). Moses built it after the pattern shown him in the mount.",
     stats: [["Size", "30 × 10 × 10 cubits"], ["Rooms", "2"], ["Coverings", "4"]]
   },
   {
@@ -158,7 +158,7 @@ export const TOUR_STOPS = [
     pos: [-5.4, 3.9, 2.7],
     look: [-11, 1.6, -3.2],
     pin: [-11, 2.7, -3.2],
-    body: "Twelve loaves in two rows, renewed every Sabbath and set “before the LORD continually.” Jesus said, “I am the bread of life” (John 6:35).",
+    body: "Twelve loaves in two stacks of six, one for each tribe, renewed every Sabbath and set “before the LORD continually.” Jesus said, “I am the bread of life” (John 6:35).",
     stats: [["Size", "2 × 1 × 1½ cubits"], ["Loaves", "12"], ["Side", "North"]]
   },
   {

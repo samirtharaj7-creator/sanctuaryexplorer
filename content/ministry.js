@@ -22,7 +22,8 @@ export const offerings = [
     sourceInsights: [
       {
         author: "Davidson",
-        quote: "An innocent victim gives its blood in the worshiper's place.",
+        quote: "The blood of an innocent victim is shed instead of theirs",
+        page: 128,
         text: "Davidson's point makes substitution concrete. The worshiper was not rescued by admiring the victim, but because an innocent life was given in the worshiper's place."
       },
       {
@@ -50,7 +51,7 @@ export const offerings = [
       "The grain offering was a tribute drawn from the worshiper's food and labor. By bringing it to the altar, the Israelite acknowledged that harvest, skill, and daily bread came from God.",
     columns: [
       ["Practical Procedure", "The gift could be fine flour with oil and frankincense, or bread prepared in several forms. The priest burned a memorial portion and received the rest. Salt was required, while leaven and honey were not placed on the altar."],
-      ["Sanctuary Meaning", "The grain offering did not take the place of a blood sacrifice. It was the grateful gift of a person already approaching God through atonement. Its ingredients spoke of a life and livelihood set apart for Him."],
+      ["Sanctuary Meaning", "Ordinarily the grain offering did not atone for sin. The one exception was the poor person's sin offering of flour (Lev 5:11-13). Otherwise it was the grateful gift of a person already approaching God through atonement. Its ingredients spoke of a life and livelihood set apart for Him."],
       ["Fulfillment in Christ", "Christ fulfilled the devotion this offering expressed. His ordinary human life, work, obedience, and dependence on the Spirit were all given to the Father without corruption."],
       ["Devotional Response", "This offering brings worship into the kitchen, field, workshop, and budget. Ordinary work and resources can be returned to God with gratitude, without turning them into a display of self."]
     ],
@@ -62,7 +63,8 @@ export const offerings = [
     sourceInsights: [
       {
         author: "Davidson",
-        quote: "An ordinary grain offering was not offered to make atonement for sin.",
+        quote: "The normal grain offering did not bring atonement for sin",
+        page: 245,
         text: "Davidson's distinction is important. Grain did not replace sacrificial blood; it showed how a forgiven person returned work and provision to God."
       },
       {
@@ -102,7 +104,8 @@ export const offerings = [
     sourceInsights: [
       {
         author: "Davidson",
-        quote: "Biblical peace reaches beyond the end of conflict to wholeness, well-being, and restored relationship.",
+        quote: "not just absence of war, but connotes total 'well-being'",
+        page: 246,
         text: "Davidson's explanation of shalom widens the picture. Peace is not simply the end of conflict, but wholeness and well-being in restored covenant relationship."
       },
       {
@@ -122,27 +125,28 @@ export const offerings = [
   {
     id: "sin",
     tab: "The Sin Offering",
-    badge: "Purification",
+    badge: "Ransom",
     title: "The Sin Offering",
     text: "Leviticus 4; 6:24-30",
     icon: "○",
     summary:
-      "The so-called sin offering was chiefly a purification offering. It dealt with moral faults and ritual impurities that disrupted the relationship between people, community, and God's dwelling.",
+      "The sin offering (khatta't, sometimes called the purification offering) ransomed the repentant sinner through a substitute. Its blood, or the priest's eating of its flesh, carried the confessed sin into the sanctuary, where it waited for the Day of Atonement.",
     columns: [
-      ["Practical Procedure", "The required animal depended on the offender's role. After the hand was laid on the victim and it was slaughtered, the priest applied blood at the location required for that case and burned selected fat on the altar."],
+      ["Practical Procedure", "The required animal depended on the offender's role. After the hand was laid on the victim and it was slaughtered, the priest applied blood at the location required for that case and burned selected fat on the altar. When the blood was carried into the Holy Place, for a priest or the whole congregation, the flesh was burned outside the camp. When the blood went only on the altar of burnt offering, for a leader or a commoner, the priest ate the meat in a holy place (Lev 6:26, 30; 10:17)."],
       ["Sanctuary Meaning", "Sin was not treated as a private feeling. It damaged covenant life and affected the sanctuary system through which God remained among His people. The ritual brought forgiveness and placed the confessed wrong within God's appointed process for final cleansing."],
       ["Fulfillment in Christ", "Jesus bears sin and cleanses His people from unrighteousness. His blood answers both personal guilt and the wider defilement sin has brought into God's creation."],
       ["Devotional Response", "Confession can be honest because God has provided a remedy. The worshiper brings the wrong into the light and trusts God to forgive, cleanse, and deal with its consequences."]
     ],
     ritualForm: [
-      ["Purification", "The central concern is purification. Blood is applied to altar or sanctuary because sin and impurity disturb worship and covenant relationship, not simply because punishment must be transferred."],
+      ["Ransom and Transfer", "The central concern is the ransom of the sinner. The substitute bore the sinner's sin, and that sin was then transferred to the sanctuary, through the blood or the priest's eating of the flesh, to await the Day of Atonement."],
       ["Ranked Responsibility", "The ritual changed with the offender's responsibility. A priest's or the congregation's failure had wider effects, reminding us that influence increases accountability."],
       ["Daily to Yearly", "The daily ministry gave real forgiveness, but the sanctuary's annual cycle still moved toward the Day of Atonement. Individual pardon and final cleansing belonged to one larger work."]
     ],
     sourceInsights: [
       {
         author: "Davidson",
-        quote: "During the year, confessed sins passed from the repentant worshiper into the sanctuary process God had appointed.",
+        quote: "confessed sins were transferred from the sinner to the sanctuary throughout the year",
+        page: 249,
         text: "Davidson highlights the movement from daily forgiveness to yearly cleansing. Confessed sin was dealt with immediately, yet the sanctuary service still awaited its annual resolution."
       },
       {
@@ -157,7 +161,7 @@ export const offerings = [
       }
     ],
     scholar:
-      "The familiar \"sin offering\" is more accurately understood as a purification offering. It dealt with guilt and contamination together, helping explain why forgiveness during the year led to sanctuary cleansing on the Day of Atonement."
+      "During the year the sin offering's work was, in Davidson's words, \"not to cleanse the sanctuary, but to ransom the sinner\" (p. 293). Its blood also carried the confessed sin into the sanctuary, which explains why forgiveness during the year led to sanctuary cleansing on the Day of Atonement."
   },
   {
     id: "guilt",
@@ -182,8 +186,9 @@ export const offerings = [
     sourceInsights: [
       {
         author: "Davidson",
-        quote: "dealing with particular offenses",
-        text: "Davidson's description helps separate this rite from a general offering for sin. It addressed identifiable wrongs that called for identifiable repair."
+        quote: "dealing with sins for which there is some compensation/restitution needed",
+        page: 302,
+        text: "Davidson treats this rite as a kind of sin offering set apart by restitution. It addressed identifiable wrongs that called for identifiable repair."
       },
       {
         author: "Andreasen",
@@ -436,7 +441,7 @@ export const serviceStudies = [
       ["Morning and Evening Burnt Offering", "Every morning and evening a lamb was offered with grain and drink offerings. The altar fire was kept alive, so each day began and ended under the sign of substitution, acceptance, and renewed dedication."],
       ["Individual Sin and Guilt Offerings", "During the year, individuals brought purification and reparation offerings for particular wrongs. Confession, hand-laying, sacrifice, and the priest's handling of the blood removed guilt from the worshiper and placed the matter within God's sanctuary ministry."],
       ["Holy Place Ministry", "Priests tended the lamps, supplied the oil, renewed the bread at its appointed time, and burned incense morning and evening. Light, nourishment, and prayer marked the ordinary life of the sanctuary."],
-      ["Transfer of Sin", "The daily rite brought genuine forgiveness, yet the sanctuary cycle still moved toward an annual cleansing. God did not forget the sins He forgave; He took responsibility for resolving them completely."]
+      ["Transfer of Sin", "Through hand-laying, sin passed to the substitute. For a priest's or the congregation's sin, the blood was carried into the Holy Place. For a leader's or a commoner's sin, the priest ate the meat and so bore the guilt (Lev 10:17). Either way the confessed sin, as a record, was transferred to the sanctuary to await the Day of Atonement."]
     ],
     typology: [
       ["Christ's Continual Intercession", "The continual sacrifices and rising incense help us understand Christ's ongoing priesthood. We do not pray as though heaven were reluctant to receive us. Jesus already stands before the Father, and His sacrifice is fully sufficient."],

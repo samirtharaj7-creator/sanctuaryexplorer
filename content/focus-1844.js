@@ -6,7 +6,7 @@ export const focusTimeline = [
     title: "The Decree Supplies the Missing Start Date",
     scripture: "KJV references: Ezra 7; Daniel 9:25.",
     explanation:
-      "Daniel 8 gives the length of the prophecy, 2,300 evenings-mornings, but no starting date. In Daniel 9 Gabriel returns to the unfinished explanation and points to the decree to restore Jerusalem. Adventist interpretation understands the seventy weeks as the opening portion of the longer period, so both begin with Artaxerxes' decree in 457 BC.",
+      "Daniel 8 gives the length of the prophecy, 2,300 evenings-mornings, but no starting date. In Daniel 9 Gabriel returns to explain the part of the vision Daniel did not understand, the time. His first words, 'Seventy weeks are cut off' (khatak), mark the 490 years as the first section cut from the 2,300. Gabriel could have used kharats if he meant only \"determined.\" He points to the decree to restore Jerusalem, so both periods begin with Artaxerxes' decree in 457 BC.",
     meaning:
       "That link places the prophecy on a historical line rather than leaving it as a free-floating calculation. Daniel 9's messianic dates can be tested in the life of Jesus, giving confidence in the longer period that reaches 1844."
   },
@@ -28,7 +28,7 @@ export const focusTimeline = [
     title: "Messiah Is Cut Off in the Middle of the Week",
     scripture: "KJV references: Daniel 9:26-27; John 19:30; Hebrews 10:10-12.",
     explanation:
-      "Daniel says the Messiah would be cut off and would bring sacrifice and offering to their goal in the middle of the final week. Adventists understand this as Christ's death in AD 31, when the sanctuary sacrifices met their fulfillment at the cross.",
+      "Daniel says the Messiah would be cut off and would cause sacrifice and offering to cease, their types having met their antitype at the cross, in the middle of the final week. Adventists understand this as Christ's death in AD 31, when the sanctuary sacrifices met their fulfillment at the cross.",
     meaning:
       "Calvary remains the center of the entire prophecy. Christ's later priestly ministry does not add to His sacrifice; it ministers the benefits of the victory already won."
   },
@@ -50,7 +50,7 @@ export const focusTimeline = [
     title: "The Antitypical Day of Atonement Begins",
     scripture: "KJV reference: Daniel 8:14 - 'then shall the sanctuary be cleansed.'",
     explanation:
-      "Starting in 457 BC, the 2,300 prophetic years reach 1844. Daniel says the sanctuary would then be cleansed. Because no earthly sanctuary was functioning at that time, Adventists understand the verse as pointing to a new phase in Christ's ministry in the heavenly sanctuary, corresponding to the Day of Atonement.",
+      "Starting in 457 BC, the 2,300 prophetic years reach 1844. Daniel says the sanctuary would then be made right: restored, cleansed and vindicated. Daniel 8 itself places the conflict in heaven: the little horn rises against the 'Prince of the host' and casts down 'the place of His sanctuary' (8:10-11). The earthly temple had long been destroyed when this power arose, and Hebrews 8-9 shows Christ ministering in the heavenly sanctuary. Adventists therefore understand the verse as pointing to a new phase in Christ's ministry in the heavenly sanctuary, corresponding to the Day of Atonement.",
     meaning:
       "Nothing in 1844 made God newly willing to forgive. Forgiveness rests entirely on Christ's sacrifice. The date marks the beginning of the closing work of judgment and cleansing, in which sin's history is resolved and God's saving justice is brought into the open."
   },
@@ -101,7 +101,7 @@ export const focusStudyCards = [
     kicker: "Plain English",
     title: "Daniel 8:14 Directs Us to the Heavenly Sanctuary",
     text:
-      "By 1844 the temple in Jerusalem had long been gone, and no Levitical priesthood was carrying out Leviticus 16. Hebrews points instead to Jesus in the true sanctuary in heaven. Daniel 8:14 therefore directs attention to the heavenly Day-of-Atonement ministry."
+      "Daniel 8 itself places the conflict in heaven: the little horn rises against the 'Prince of the host' and casts down 'the place of His sanctuary' (8:10-11). The earthly temple had long been destroyed when this power arose, and Hebrews 8-9 shows Christ ministering in the heavenly sanctuary. Daniel 8:14 therefore directs attention to the heavenly Day-of-Atonement ministry."
   },
   {
     kicker: "How the years are counted",
@@ -168,7 +168,7 @@ export const focusDanielLinkSteps = [
     reference: "Daniel 8:14",
     title: "Daniel 8 Gives the 2,300 Days",
     text:
-      "The vision's final question asks how long the assault on the sanctuary and its worship will continue. The answer gives 2,300 days, followed by the vindication or cleansing of the sanctuary."
+      "The question asks how long the whole vision runs, from Persia to the little horn's attack on the sanctuary. The answer is 2,300 evening-mornings; then the sanctuary will be 'made right': restored, cleansed and vindicated."
   },
   {
     reference: "Daniel 8:16",
@@ -186,7 +186,7 @@ export const focusDanielLinkSteps = [
     reference: "Daniel 9:21-25",
     title: "Gabriel Returns with the Starting Point",
     text:
-      "In Daniel 9 Gabriel returns and tells the prophet to consider the vision. He then gives the seventy weeks and identifies the decree to restore Jerusalem as the event from which the messianic timetable begins."
+      "Gabriel returns to explain the part of the vision Daniel did not understand, the time. His first words, 'Seventy weeks are cut off' (khatak), mark the 490 years as the first section cut from the 2,300. He then identifies the decree to restore Jerusalem as the event from which the messianic timetable begins."
   }
 ];
 
@@ -200,7 +200,7 @@ export const focusChartSegments = [
   },
   {
     label: "70 weeks / 490 years",
-    range: "the opening 490 years set apart from the longer period",
+    range: "the opening 490 years cut off from the longer period",
     left: "0%",
     width: "28%",
     fill: "linear-gradient(135deg, #eeb85c, #c56f27)"
@@ -219,7 +219,7 @@ export const focusAssuranceCards = [
     icon: "shield",
     title: "What Is Being Cleansed?",
     text:
-      "The heavenly sanctuary is cleansed in relation to the record of confessed sin. The judgment also concerns God's people, openly showing who has trusted Christ and how God can save sinners without calling sin harmless."
+      "The heavenly sanctuary is set right: cleansed of the record of confessed sin, its true ministry restored, and God and His people vindicated. The judgment also concerns God's people, openly showing who has trusted Christ and how God can save sinners without calling sin harmless."
   },
   {
     icon: "priest",
