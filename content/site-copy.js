@@ -36,8 +36,7 @@ export const siteCopy = {
     { selector: ".mbe-library-item[href='https://lastdayevents.mybibleexplorer.com/index.html'] .mbe-library-name", value: "Last Day Events" },
     { selector: ".mbe-library-item[href='https://lastdayevents.mybibleexplorer.com/index.html'] .mbe-library-desc", value: "Earth's final chapter" },
     { selector: "#structure-title", value: "The Path to Restoration" },
-    { selector: ".hint-pill", value: "Choose an article to see why each part of the sanctuary matters" },
-    { selector: "#map-title", value: "Interactive 3D Sanctuary" },
+    { selector: "#map-title", value: "Explore the Sanctuary in 3D" },
     { selector: "#reset-scene", value: "Reset" },
     { selector: "#fullscreen-scene", value: "Fullscreen" },
     { selector: ".scene-chip[data-scene-view='side']", value: "Side Cutaway" },
@@ -58,7 +57,7 @@ export const siteCopy = {
     { selector: ".scene-chip[data-scene-path='stop']", value: "Stop" },
     { selector: "#ministry .eyebrow", value: "Offerings, rites, and priestly service" },
     { selector: "#ministry-title", value: "Sanctuary Ministry" },
-    { selector: "#attire .eyebrow", value: "Exodus 28-29" },
+    { selector: "#attire .eyebrow", value: "Exodus 28–29 · Leviticus 8" },
     { selector: "#attire-title", value: "Priestly Attire" },
     { selector: "#calendar .eyebrow", value: "Leviticus 23" },
     { selector: "#calendar-title", value: "Festival Calendar" },
@@ -70,15 +69,11 @@ export const siteCopy = {
     { selector: ".mbe-footer-wrap > span:first-of-type", value: "Know the Word. Live the Word." }
   ],
   html: [
-    { selector: ".brand-word", value: "Sanctuary <strong>Explorer</strong>" },
     {
-      selector: "#structure .hero-copy p",
+      selector: "#structure .walk-intro",
       value:
         "In Eden, human beings knew God's presence without fear or distance. Sin broke that fellowship, but God did not abandon His people. He placed the sanctuary at the center of Israel's camp and said, \"Let them make me a sanctuary; that I may dwell among them.\" The story begins with God's desire to live with us again."
     },
-    { selector: "#map .control-help span:nth-child(1)", value: "<strong>Desktop:</strong> Drag to rotate · Right-drag to pan · Scroll to zoom · Arrow keys to orbit the view" },
-    { selector: "#map .control-help span:nth-child(2)", value: "<strong>Explore:</strong> Select the furniture, priest, veils, coverings, gate, or posts to learn more" },
-    { selector: "#map .control-help span:nth-child(3)", value: "<strong>Mobile:</strong> 1-finger rotate · 2-finger pan · Pinch to zoom" },
     {
       selector: "#ministry .section-intro > p:last-child",
       value:
@@ -87,7 +82,7 @@ export const siteCopy = {
     {
       selector: "#attire .section-intro > p:last-child",
       value:
-        "See what each priestly garment revealed about holiness, service, representation, judgment, and the privilege of approaching God."
+        "Scroll to watch the priests dressed for service, one garment at a time, in the order Moses clothed Aaron. Every piece points to the One who now serves for us."
     },
     {
       selector: "#calendar .section-intro > p:last-child",
@@ -120,12 +115,12 @@ export const siteCopy = {
     }
   ],
   buttonLabels: [
-    { selector: ".nav-tab[data-view='structure']", value: "Structure" },
-    { selector: ".nav-tab[data-view='map']", value: "3D View" },
+    { selector: ".nav-tab[data-view='structure']", value: "The Walk" },
+    { selector: ".nav-tab[data-view='map']", value: "Explore 3D" },
     { selector: ".nav-tab[data-view='ministry']", value: "Ministry" },
     { selector: ".nav-tab[data-view='attire']", value: "Priestly Attire" },
-    { selector: ".nav-tab[data-view='calendar']", value: "Festival Calendar" },
-    { selector: ".nav-tab[data-view='focus1844']", value: "1844 Focus" },
+    { selector: ".nav-tab[data-view='calendar']", value: "Feasts" },
+    { selector: ".nav-tab[data-view='focus1844']", value: "1844" },
     { selector: ".nav-tab[data-view='faq']", value: "FAQ" },
     { selector: ".nav-tab[data-view='chronicles']", value: "Chronicles" }
   ]

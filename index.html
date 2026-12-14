@@ -10,6 +10,7 @@
     <title>Sanctuary Explorer</title>
     <style>
       html[data-initial-view] .view-panel { display: none !important; }
+      html[data-initial-view]:not([data-initial-view="map"]) .stage { display: none !important; }
       html[data-initial-view="map"] #map,
       html[data-initial-view="ministry"] #ministry,
       html[data-initial-view="attire"] #attire,
@@ -34,9 +35,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@400;500;600;700&family=Literata:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=startup-4" />
+    <meta name="theme-color" content="#14100d" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=walk-2" />
     <link rel="stylesheet" href="/global-shell.css?v=mbe-20260911-1" />
-    <link rel="stylesheet" href="soft-blue.css?v=2" />
+    <link rel="stylesheet" href="shell-theme.css?v=1" />
     <script defer src="/mbe-unified.js?v=shell-links-2"></script>
   </head>
   <body>
@@ -68,143 +71,115 @@
         </nav>
       </div>
     </header>
-<div class="app-shell">
+    <div class="app-shell">
       <header class="site-header">
         <a class="brand" href="#structure" aria-label="Sanctuary Explorer home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg class="tabernacle-mark" viewBox="0 0 32 32" focusable="false">
-              <path d="M4 12 9 6h14l5 6Z" fill="currentColor" fill-opacity=".18" />
-              <path d="M6 12v14h20V12M3 26h26" />
-              <path d="M16 12c0 6-2 10-6 14M16 12c0 6 2 10 6 14" />
-            </svg>
-            </svg>
-          </span>
-          <span class="brand-word">
-            <span>Sanctuary</span>
-            <strong>Explorer</strong>
-          </span>
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <path d="M5 18h22" />
+            <rect x="7" y="18" width="18" height="8" rx=".6" fill="currentColor" fill-opacity=".18" />
+            <path d="M9.5 26v2M22.5 26v2" />
+            <path d="M9 18c-1.2-4.6.6-9.4 5-11.4M23 18c1.2-4.6-.6-9.4-5-11.4" />
+            <path d="M11.5 18c-.4-2.6.4-5 2.2-6.4M20.5 18c.4-2.6-.4-5-2.2-6.4" />
+            <path d="M16 9.6l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" fill="currentColor" stroke-width=".9" />
+          </svg>
+          <span class="brand-word">Sanctuary <strong>Explorer</strong></span>
         </a>
 
         <nav class="tab-nav" aria-label="Primary sections">
-          <button class="nav-tab active" type="button" data-view="structure" aria-pressed="true">
-            <span class="icon stack-icon" aria-hidden="true"></span>
-            Structure
-          </button>
-          <button class="nav-tab" type="button" data-view="map" aria-pressed="false">
-            <span class="icon cube-icon" aria-hidden="true"></span>
-            3D View
-          </button>
-          <button class="nav-tab" type="button" data-view="ministry" aria-pressed="false">
-            <span class="icon target-icon" aria-hidden="true"></span>
-            Ministry
-          </button>
-          <button class="nav-tab" type="button" data-view="attire" aria-pressed="false">
-            <span class="icon attire-icon" aria-hidden="true"></span>
-            Priestly Attire
-          </button>
-          <button class="nav-tab" type="button" data-view="calendar" aria-pressed="false">
-            <span class="icon calendar-icon" aria-hidden="true"></span>
-            Festival Calendar
-          </button>
-          <button class="nav-tab" type="button" data-view="focus1844" aria-pressed="false">
-            <span class="icon clock-icon" aria-hidden="true"></span>
-            1844 Focus
-          </button>
-          <button class="nav-tab" type="button" data-view="faq" aria-pressed="false">
-            <span class="icon book-icon" aria-hidden="true"></span>
-            FAQ
-          </button>
-          <button class="nav-tab" type="button" data-view="chronicles" aria-pressed="false">
-            <span class="icon book-icon" aria-hidden="true"></span>
-            Chronicles
-          </button>
-          <button class="nav-tab" type="button" data-view="ai" aria-pressed="false">
-            <span class="icon chat-icon" aria-hidden="true"></span>
-            Ask AI
-          </button>
+          <button class="nav-tab active" type="button" data-view="structure" aria-pressed="true">The Walk</button>
+          <button class="nav-tab" type="button" data-view="map" aria-pressed="false">Explore 3D</button>
+          <button class="nav-tab" type="button" data-view="ministry" aria-pressed="false">Ministry</button>
+          <button class="nav-tab" type="button" data-view="attire" aria-pressed="false">Priestly Attire</button>
+          <button class="nav-tab" type="button" data-view="calendar" aria-pressed="false">Feasts</button>
+          <button class="nav-tab" type="button" data-view="focus1844" aria-pressed="false">1844</button>
+          <button class="nav-tab" type="button" data-view="faq" aria-pressed="false">FAQ</button>
+          <button class="nav-tab" type="button" data-view="chronicles" aria-pressed="false">Chronicles</button>
+          <button class="nav-tab" type="button" data-view="ai" aria-pressed="false">Ask AI</button>
         </nav>
       </header>
 
+      <!-- The 3D sanctuary. One scene serves both the Walk (as a backdrop moved by scrolling) and Explore 3D (full controls). -->
+      <div class="stage" id="stage">
+        <div class="scene-frame">
+          <img class="scene-poster" src="assets/scene-poster.jpg" alt="" width="1600" height="1000" decoding="async" />
+          <div class="scene-toolbar scene-toolbar--primary" aria-label="3D scene controls">
+            <button id="reset-scene" class="tool-button" type="button" title="Reset view">Reset</button>
+            <button id="fullscreen-scene" class="tool-button" type="button" title="Fullscreen" aria-pressed="false">Fullscreen</button>
+          </div>
+          <div class="scene-orbit-pad" aria-label="Orbit and zoom the 3D view">
+            <button class="scene-orbit-button" type="button" data-scene-control="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+            <button class="scene-orbit-button" type="button" data-scene-control="orbitUp" aria-label="Orbit upward" title="Orbit upward">↑</button>
+            <button class="scene-orbit-button" type="button" data-scene-control="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+            <button class="scene-orbit-button" type="button" data-scene-control="orbitLeft" aria-label="Orbit left" title="Orbit left">←</button>
+            <span class="scene-orbit-center" aria-hidden="true">Orbit</span>
+            <button class="scene-orbit-button" type="button" data-scene-control="orbitRight" aria-label="Orbit right" title="Orbit right">→</button>
+            <span aria-hidden="true"></span>
+            <button class="scene-orbit-button" type="button" data-scene-control="orbitDown" aria-label="Orbit downward" title="Orbit downward">↓</button>
+            <span aria-hidden="true"></span>
+          </div>
+          <p id="sanctuary-canvas-description" class="visually-hidden">The 3D model is a visual companion. Use the labeled view, layer, orbit, and guided-path controls to explore it. The same sanctuary studies are available as text in The Walk.</p>
+          <p id="scene-loading-status" class="scene-loading-status" role="status" aria-live="polite" hidden>Loading the interactive 3D sanctuary…</p>
+          <canvas id="sanctuary-canvas" width="1280" height="760" role="img" aria-label="Visual 3D model of the biblical sanctuary" aria-describedby="sanctuary-canvas-description"></canvas>
+          <div id="scene-tooltip" class="scene-tooltip" hidden></div>
+        </div>
+        <div id="scene-path-caption" class="scene-path-caption" aria-live="polite" aria-atomic="true" hidden></div>
+        <div class="scene-control-dock" aria-label="3D study controls">
+          <div class="scene-control-group" aria-label="View presets">
+            <span class="dock-label" aria-hidden="true">View</span>
+            <button class="scene-chip active" type="button" data-scene-view="side" aria-pressed="true">Side Cutaway</button>
+            <button class="scene-chip" type="button" data-scene-view="top" aria-pressed="false">Top View</button>
+            <button class="scene-chip" type="button" data-scene-view="walk" aria-pressed="false">Walkthrough</button>
+            <button class="scene-chip" type="button" data-scene-view="holy" aria-pressed="false">Holy Place</button>
+            <button class="scene-chip" type="button" data-scene-view="mostHoly" aria-pressed="false">Most Holy</button>
+          </div>
+          <div class="scene-control-group scene-control-group--layers" aria-label="Layer toggles">
+            <span class="dock-label" aria-hidden="true">Show</span>
+            <button class="scene-chip active" type="button" data-scene-layer="court" aria-pressed="true">Court</button>
+            <button class="scene-chip active" type="button" data-scene-layer="furniture" aria-pressed="true">Furniture</button>
+            <button class="scene-chip active" type="button" data-scene-layer="priest" aria-pressed="true">Priest</button>
+            <button class="scene-chip active" type="button" data-scene-layer="veils" aria-pressed="true">Veils</button>
+            <button class="scene-chip active" type="button" data-scene-layer="coverings" aria-pressed="true">Coverings</button>
+            <button class="scene-chip active" type="button" data-scene-layer="camp" aria-pressed="true">Camp</button>
+          </div>
+          <div class="scene-control-group scene-control-group--paths" aria-label="Guided study paths">
+            <span class="dock-label" aria-hidden="true">Watch</span>
+            <button class="scene-chip scene-chip--path" type="button" data-scene-path="sinner" aria-pressed="false">Path of the Sinner</button>
+            <button class="scene-chip scene-chip--path" type="button" data-scene-path="daily" aria-pressed="false">Daily Service</button>
+            <button class="scene-chip scene-chip--path" type="button" data-scene-path="atonement" aria-pressed="false">Day of Atonement</button>
+            <button class="scene-chip scene-chip--path" type="button" data-scene-path="christ" aria-pressed="false">Christ in Every Article</button>
+            <button class="scene-chip scene-chip--stop" type="button" data-scene-path="stop">Stop</button>
+          </div>
+        </div>
+      </div>
+
       <main>
         <section id="structure" class="view-panel active" aria-labelledby="structure-title">
-          <div class="hero-copy">
-            <h1 id="structure-title">The Path to Restoration</h1>
-            <p>
-              Before sin, humanity enjoyed open, face-to-face communion with the Creator in Eden.
-              When sin severed that direct connection, God did not abandon us. He gave the sanctuary
-              as a living blueprint of salvation, declaring, "Let them make me a sanctuary; that I may
-              dwell among them."
-            </p>
-            <button class="hint-pill" data-scroll-to="phase-outer">
-              <span class="target-icon" aria-hidden="true"></span>
-              Click any article below to explore its significance
-            </button>
+          <div class="walk" id="walk">
+            <section class="walk-stop walk-stop--hero" id="walk-0" data-stop="0">
+              <div class="walk-card">
+                <h1 id="structure-title" class="walk-title" tabindex="-1">The Path to Restoration</h1>
+                <p class="walk-intro">In Eden, human beings knew God's presence without fear or distance. Sin broke that fellowship, but God did not abandon His people. He placed the sanctuary at the center of Israel's camp and said, "Let them make me a sanctuary; that I may dwell among them."</p>
+                <div class="walk-actions">
+                  <a class="btn btn--solid" href="#walk-1" data-walk-jump="1">Walk in <span aria-hidden="true">↓</span></a>
+                  <button class="btn" type="button" data-go="map">Explore freely in 3D</button>
+                </div>
+              </div>
+            </section>
+            <!-- The other stops, phase interludes and rooms are added by app.js from the tour data. -->
           </div>
-          <div id="phase-list" class="phase-list"></div>
+          <nav class="walk-rail" id="walk-rail" aria-label="Your place in the sanctuary"></nav>
         </section>
 
         <section id="map" class="view-panel" aria-labelledby="map-title">
-          <div class="map-hero">
-            <h1 id="map-title">Interactive 3D Sanctuary</h1>
-            <div class="control-help">
-              <span><strong>Desktop:</strong> Drag to rotate · Right-drag to pan · Scroll to zoom · Arrow keys to orbit the view</span>
-              <span><strong>Explore:</strong> Click the furniture, priest, veils, coverings, gate, or posts for explanations</span>
-              <span><strong>Mobile:</strong> 1-finger rotate · 2-finger pan · Pinch to zoom</span>
-            </div>
-          </div>
-          <div class="map-stage">
-            <div class="map-scene-column">
-              <div class="scene-frame">
-                <div class="scene-toolbar scene-toolbar--primary" aria-label="3D scene controls">
-                  <button id="reset-scene" class="tool-button" type="button" title="Reset view">Reset</button>
-                  <button id="fullscreen-scene" class="tool-button" type="button" title="Fullscreen" aria-pressed="false">Fullscreen</button>
-                </div>
-                <div class="scene-orbit-pad" aria-label="Orbit and zoom the 3D view">
-                  <button class="scene-orbit-button" type="button" data-scene-control="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
-                  <button class="scene-orbit-button" type="button" data-scene-control="orbitUp" aria-label="Orbit upward" title="Orbit upward">↑</button>
-                  <button class="scene-orbit-button" type="button" data-scene-control="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
-                  <button class="scene-orbit-button" type="button" data-scene-control="orbitLeft" aria-label="Orbit left" title="Orbit left">←</button>
-                  <span class="scene-orbit-center" aria-hidden="true">Orbit</span>
-                  <button class="scene-orbit-button" type="button" data-scene-control="orbitRight" aria-label="Orbit right" title="Orbit right">→</button>
-                  <span aria-hidden="true"></span>
-                  <button class="scene-orbit-button" type="button" data-scene-control="orbitDown" aria-label="Orbit downward" title="Orbit downward">↓</button>
-                  <span aria-hidden="true"></span>
-                </div>
-                <p id="sanctuary-canvas-description" class="visually-hidden">The 3D model is a visual companion. Use the labeled view, layer, orbit, and guided-path controls to explore it. The same sanctuary articles are available from the Structure section.</p>
-                <p id="scene-loading-status" class="scene-loading-status" role="status" aria-live="polite">Loading the interactive 3D sanctuary…</p>
-                <canvas id="sanctuary-canvas" width="1280" height="760" role="img" aria-label="Visual 3D model of the biblical sanctuary" aria-describedby="sanctuary-canvas-description"></canvas>
-                <div id="scene-tooltip" class="scene-tooltip" hidden></div>
-              </div>
-              <div id="scene-path-caption" class="scene-path-caption" aria-live="polite" aria-atomic="true" hidden></div>
-            </div>
-            <div class="scene-control-dock" aria-label="3D study controls">
-              <div class="scene-control-group" aria-label="View presets">
-                <button class="scene-chip active" type="button" data-scene-view="side" aria-pressed="true">Side Cutaway</button>
-                <button class="scene-chip" type="button" data-scene-view="top" aria-pressed="false">Top View</button>
-                <button class="scene-chip" type="button" data-scene-view="walk" aria-pressed="false">Walkthrough</button>
-                <button class="scene-chip" type="button" data-scene-view="holy" aria-pressed="false">Holy Place</button>
-                <button class="scene-chip" type="button" data-scene-view="mostHoly" aria-pressed="false">Most Holy</button>
-              </div>
-              <div class="scene-control-group scene-control-group--layers" aria-label="Layer toggles">
-                <button class="scene-chip active" type="button" data-scene-layer="court" aria-pressed="true">Court</button>
-                <button class="scene-chip active" type="button" data-scene-layer="furniture" aria-pressed="true">Furniture</button>
-                <button class="scene-chip active" type="button" data-scene-layer="priest" aria-pressed="true">Priest</button>
-                <button class="scene-chip active" type="button" data-scene-layer="veils" aria-pressed="true">Veils</button>
-                <button class="scene-chip active" type="button" data-scene-layer="coverings" aria-pressed="true">Coverings</button>
-                <button class="scene-chip active" type="button" data-scene-layer="camp" aria-pressed="true">Camp</button>
-              </div>
-              <div class="scene-control-group scene-control-group--paths" aria-label="Guided study paths">
-                <button class="scene-chip scene-chip--path" type="button" data-scene-path="sinner" aria-pressed="false">Path of the Sinner</button>
-                <button class="scene-chip scene-chip--path" type="button" data-scene-path="daily" aria-pressed="false">Daily Service</button>
-                <button class="scene-chip scene-chip--path" type="button" data-scene-path="atonement" aria-pressed="false">Day of Atonement</button>
-                <button class="scene-chip scene-chip--path" type="button" data-scene-path="christ" aria-pressed="false">Christ in Every Article</button>
-                <button class="scene-chip scene-chip--stop" type="button" data-scene-path="stop">Stop</button>
-              </div>
+          <div class="explore-bar">
+            <button class="btn btn--glass" type="button" data-go="structure"><span aria-hidden="true">←</span> Back to the walk</button>
+            <div>
+              <h1 id="map-title" class="explore-title">Explore the Sanctuary in 3D</h1>
+              <p class="explore-help">Drag to rotate · Right-drag or two fingers to pan · Scroll or pinch to zoom · Click any piece to read about it</p>
             </div>
           </div>
         </section>
-
-        <section id="ministry" class="view-panel" aria-labelledby="ministry-title">
+        <section id="ministry" class="view-panel room" aria-labelledby="ministry-title">
           <div class="section-intro">
             <p class="eyebrow">Offerings, rites, and priestly service</p>
             <h1 id="ministry-title">Sanctuary Ministry</h1>
@@ -213,16 +188,16 @@
           <div id="ministry-content" class="ministry-hub"></div>
         </section>
 
-        <section id="attire" class="view-panel" aria-labelledby="attire-title">
+        <section id="attire" class="view-panel room" aria-labelledby="attire-title">
           <div class="section-intro">
-            <p class="eyebrow">Exodus 28-29</p>
+            <p class="eyebrow">Exodus 28–29 · Leviticus 8</p>
             <h1 id="attire-title">Priestly Attire</h1>
-            <p>Explore the garments of mediation, holiness, representation, judgment, beauty, service, and access to God through an appointed priest.</p>
+            <p>Scroll to watch the priests dressed for service, one garment at a time, in the order Moses clothed Aaron. Every piece points to the One who now serves for us.</p>
           </div>
           <div id="attire-content" class="attire-module"></div>
         </section>
 
-        <section id="calendar" class="view-panel" aria-labelledby="calendar-title">
+        <section id="calendar" class="view-panel room" aria-labelledby="calendar-title">
           <div class="section-intro">
             <p class="eyebrow">Leviticus 23</p>
             <h1 id="calendar-title">Festival Calendar</h1>
@@ -232,7 +207,7 @@
           <article id="feast-detail" class="feast-detail"></article>
         </section>
 
-        <section id="focus1844" class="view-panel" aria-labelledby="focus-title">
+        <section id="focus1844" class="view-panel room" aria-labelledby="focus-title">
           <div class="section-intro">
             <h1 id="focus-title">1844 Focus</h1>
             <p>A beginner-friendly study path for the 2,300 years, the cleansing of the sanctuary, and Christ's final priestly ministry.</p>
@@ -240,7 +215,7 @@
           <div id="focus-content" class="focus-study"></div>
         </section>
 
-        <section id="faq" class="view-panel" aria-labelledby="faq-title">
+        <section id="faq" class="view-panel room" aria-labelledby="faq-title">
           <div class="section-intro">
             <p class="eyebrow">Common sanctuary questions</p>
             <h1 id="faq-title">FAQ Study Hub</h1>
@@ -249,7 +224,7 @@
           <div id="faq-root" class="faq-hub"></div>
         </section>
 
-        <section id="chronicles" class="view-panel" aria-labelledby="chronicles-title">
+        <section id="chronicles" class="view-panel room" aria-labelledby="chronicles-title">
           <div class="section-intro">
             <h1 id="chronicles-title">Sanctuary Chronicles</h1>
             <p>Choose a path and walk through the sanctuary service as a priest or worshiper, feeling the weight of sin and the wonder of mercy.</p>
@@ -257,7 +232,7 @@
           <div id="chronicles-root" class="chronicles-shell"></div>
         </section>
 
-        <section id="ai" class="view-panel" aria-labelledby="ai-title">
+        <section id="ai" class="view-panel room" aria-labelledby="ai-title">
           <div class="section-intro">
             <h1 id="ai-title">Ask a Question</h1>
             <p>Ask about the sanctuary, Christ's ministry, and prophecy.</p>
@@ -268,7 +243,7 @@
       </main>
 
       <button class="ai-chat-launcher" type="button" data-ai-launcher aria-label="Open Ask AI">
-        <span class="icon chat-icon" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12.5c0 4-3.6 7-8 7-1.2 0-2.3-.2-3.3-.6L4 20l1.2-3.6C4.4 15.2 4 13.9 4 12.5c0-4 3.6-7 8-7s8 3 8 7Z"/><path d="M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01"/></svg>
       </button>
     </div>
 
@@ -285,7 +260,7 @@
         }
       }
     </script>
-    <script type="module" src="app.js?v=article-scroll-1"></script>
+    <script type="module" src="app.js?v=walk-4"></script>
     <footer class="mbe-global-footer" data-tool="sanctuary">
       <div class="mbe-shell-wrap mbe-footer-wrap">
         <a class="mbe-footer-brand" href="https://mybibleexplorer.com" aria-label="My Bible Explorer home"><img class="mbe-footer-logo" src="https://mybibleexplorer.com/assets/my-bible-explorer-logo.png?v=mbe-20260715-1" alt="My Bible Explorer" width="107" height="34"></a>

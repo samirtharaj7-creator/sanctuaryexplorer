@@ -86,8 +86,8 @@ export const STEP_EXTRAS = {
 // the walk-through tour that opens the 3D view
 export const TOUR_STOPS = [
   {
-    short: "The camp",
-    name: "The camp of Israel",
+    short: "The Camp",
+    name: "The Camp of Israel",
     ref: "Exodus 25:8 · Numbers 2",
     pos: [168, 58, 128],
     look: [-80, 6, -14],
@@ -96,8 +96,8 @@ export const TOUR_STOPS = [
     stats: [["Court", "100 × 50 cubits"], ["Tribes", "12, in 4 camps"], ["Faces", "East"]]
   },
   {
-    short: "The gate",
-    name: "The gate of the court",
+    short: "The Gate",
+    name: "The Gate of the Court",
     ref: "Exodus 27:9–19",
     article: "gate",
     pos: [76, 4.4, 16],
@@ -107,8 +107,8 @@ export const TOUR_STOPS = [
     stats: [["Width", "20 cubits"], ["Height", "5 cubits"], ["Side", "East"]]
   },
   {
-    short: "The altar",
-    name: "The altar of burnt offering",
+    short: "The Altar",
+    name: "The Altar of Burnt Offering",
     ref: "Exodus 27:1–8",
     article: "altar",
     pos: [38, 5.4, -10.5],
@@ -118,8 +118,8 @@ export const TOUR_STOPS = [
     stats: [["Size", "5 × 5 × 3 cubits"], ["Metal", "Brass"], ["Place", "The court"]]
   },
   {
-    short: "The laver",
-    name: "The laver",
+    short: "The Laver",
+    name: "The Laver",
     ref: "Exodus 30:17–21; 38:8",
     article: "laver",
     pos: [20, 4.3, 7.8],
@@ -129,8 +129,8 @@ export const TOUR_STOPS = [
     stats: [["Metal", "Brass"], ["Use", "Washing"], ["Place", "Before the door"]]
   },
   {
-    short: "The tent",
-    name: "The tabernacle",
+    short: "The Tent",
+    name: "The Tabernacle",
     ref: "Exodus 26; Hebrews 8:5",
     article: "coverings",
     pos: [18, 6.2, 17],
@@ -140,8 +140,8 @@ export const TOUR_STOPS = [
     stats: [["Size", "30 × 10 × 10 cubits"], ["Rooms", "2"], ["Coverings", "4"]]
   },
   {
-    short: "The lampstand",
-    name: "The golden candlestick",
+    short: "The Lampstand",
+    name: "The Golden Candlestick",
     ref: "Exodus 25:31–40",
     article: "lampstand",
     pos: [-5.4, 3.9, -2.6],
@@ -151,8 +151,8 @@ export const TOUR_STOPS = [
     stats: [["Gold", "1 talent"], ["Lamps", "7"], ["Side", "South"]]
   },
   {
-    short: "The table",
-    name: "The table of shewbread",
+    short: "The Table",
+    name: "The Table of Shewbread",
     ref: "Exodus 25:23–30; Leviticus 24:5–9",
     article: "shewbread",
     pos: [-5.4, 3.9, 2.7],
@@ -163,7 +163,7 @@ export const TOUR_STOPS = [
   },
   {
     short: "Incense",
-    name: "The altar of incense",
+    name: "The Altar of Incense",
     ref: "Exodus 30:1–10",
     article: "incense",
     pos: [-9.6, 4, 1.7],
@@ -173,8 +173,8 @@ export const TOUR_STOPS = [
     stats: [["Size", "1 × 1 × 2 cubits"], ["Overlay", "Gold"], ["Place", "Before the veil"]]
   },
   {
-    short: "The ark",
-    name: "The ark of the covenant",
+    short: "The Ark",
+    name: "The Ark of the Covenant",
     ref: "Exodus 25:10–22; Hebrews 9:3–5",
     article: "ark",
     pos: [-20.95, 3.9, 4.0],

@@ -1,12 +1,13 @@
 import { iconSvg, feastProcedureIcons } from "./content/icons.js";
 import { articles, articleEnhancements, phases } from "./content/articles.js";
 import { offerings, specialCeremonies, serviceStudies, ministryViews } from "./content/ministry.js";
-import { attireGroups, priestlyAttire } from "./content/attire.js";
+import { attireLayerOf, attireStory, priestlyAttire } from "./content/attire.js?v=dress-2";
 import { feasts } from "./content/feasts.js";
 import { chroniclePerspectiveInfo, chronicleStories, chronicleCompanionNotes, documentChronicleStories, documentChronicleCompanionNotes } from "./content/chronicles.js";
 import { focusTimeline, focusStudyCards, focusHeroChain, focusLogicSteps, focusDanielLinkSteps, focusChartSegments, focusAssuranceCards } from "./content/focus-1844.js";
 import { faqArticles, polishedFaqArticles } from "./content/faq.js";
-import { siteCopy } from "./content/site-copy.js";
+import { siteCopy } from "./content/site-copy.js?v=walk-2";
+import { TOUR_STOPS } from "./content/scene-staging.js";
 import { explorerAiEndpoint } from "./content/ai-config.js?v=render-api-1";
 import { appendExplorerAiHistory, createExplorerAiPayload } from "./content/ai-request.js?v=gemini-history-1";
 import { renderAssistantMarkdown, renderUserMessage } from "./content/ai-markdown.js?v=secure-gfm-1";
@@ -45,42 +46,6 @@ Object.assign(chronicleCompanionNotes, documentChronicleCompanionNotes);
 
 const faqArticleMap = Object.fromEntries(polishedFaqArticles.map(article => [article.id, article]));
 
-const CUBIT_MODEL = {
-  court: { length: 100, width: 50, fenceHeight: 5, gateWidth: 20 },
-  tabernacle: { length: 30, width: 10, height: 10, holyPlaceLength: 20, mostHolyLength: 10 },
-  altar: { length: 5, width: 5, height: 3 },
-  ark: { length: 2.5, width: 1.5, height: 1.5 },
-  table: { length: 2, width: 1, height: 1.5 },
-  incense: { length: 1, width: 1, height: 2 },
-  laver: { diameter: 2.2, height: 1.2, approximate: true },
-  lampstand: { width: 1.4, depth: 1.1, height: 2.8, approximate: true }
-};
-
-const courtBounds = {
-  west: -CUBIT_MODEL.court.length / 2,
-  east: CUBIT_MODEL.court.length / 2,
-  north: -CUBIT_MODEL.court.width / 2,
-  south: CUBIT_MODEL.court.width / 2
-};
-
-const tabernacleBounds = {
-  west: courtBounds.west + 5,
-  east: courtBounds.west + 5 + CUBIT_MODEL.tabernacle.length,
-  north: -CUBIT_MODEL.tabernacle.width / 2,
-  south: CUBIT_MODEL.tabernacle.width / 2
-};
-tabernacleBounds.veil = tabernacleBounds.west + CUBIT_MODEL.tabernacle.mostHolyLength;
-
-const sceneObjects = [
-  { id: "gate", label: "The Courtyard Gate", x: courtBounds.east, z: 0, w: 0.8, d: CUBIT_MODEL.court.gateWidth, h: CUBIT_MODEL.court.fenceHeight, color: "#d98f34", gate: true, exact: true },
-  { id: "posts", label: "Courtyard Posts and Linen Fence", x: 0, z: courtBounds.south, w: CUBIT_MODEL.court.length, d: 0.5, h: CUBIT_MODEL.court.fenceHeight, color: "#e8e3d5", hidden: true, exact: true },
-  { id: "altar", label: "Altar of Burnt Offering", x: 25, z: 0, w: CUBIT_MODEL.altar.length, d: CUBIT_MODEL.altar.width, h: CUBIT_MODEL.altar.height, color: "#9f5a25", fire: true, exact: true },
-  { id: "laver", label: "The Laver", x: 5, z: 0, w: CUBIT_MODEL.laver.diameter, d: CUBIT_MODEL.laver.diameter, h: CUBIT_MODEL.laver.height, color: "#87b8cf", round: true, approximate: true },
-  { id: "lampstand", label: "Golden Lampstand", x: -24, z: 2.8, w: CUBIT_MODEL.lampstand.width, d: CUBIT_MODEL.lampstand.depth, h: CUBIT_MODEL.lampstand.height, color: "#e2b83b", approximate: true },
-  { id: "shewbread", label: "Table of Shewbread", x: -24, z: -2.8, w: CUBIT_MODEL.table.length, d: CUBIT_MODEL.table.width, h: CUBIT_MODEL.table.height, color: "#c38b37", exact: true },
-  { id: "incense", label: "Altar of Incense", x: tabernacleBounds.veil + 1.1, z: 0, w: CUBIT_MODEL.incense.length, d: CUBIT_MODEL.incense.width, h: CUBIT_MODEL.incense.height, color: "#d4a543", exact: true },
-  { id: "ark", label: "Ark of the Covenant", x: tabernacleBounds.west + CUBIT_MODEL.tabernacle.mostHolyLength / 2, z: 0, w: CUBIT_MODEL.ark.length, d: CUBIT_MODEL.ark.width, h: CUBIT_MODEL.ark.height, color: "#d6ad39", exact: true }
-];
 
 let currentView = "structure";
 let scene;
@@ -89,10 +54,10 @@ const ministryLegacyViews = new Set(ministryViews.map(view => view.id));
 let ministryState = {
   active: "sacrifices"
 };
-let attireState = {
-  group: "high",
-  garmentId: "breastplate"
-};
+// Priestly Attire: which figure and garment the reader has scrolled to, and the 3D stage once loaded.
+let attireState = { figure: "ordinary", garment: "whole", dressed: [] };
+let attireStage;
+let attireStageLoad;
 let chronicleState = {
   perspective: null,
   storyId: null,
@@ -140,14 +105,16 @@ function ensureSanctuaryScene() {
     status.textContent = "Loading the interactive 3D sanctuary…";
   }
 
-  sceneLoadPromise = import("./sanctuary-scene.js?v=tour-1")
+  sceneLoadPromise = import("./sanctuary-scene.js?v=tour-2")
     .then(({ SanctuaryThreeScene }) => {
       scene = new SanctuaryThreeScene(canvas, {
         openArticle,
-        isActive: () => currentView === "map"
+        isActive: () => currentView === "map" || currentView === "structure"
       });
       canvas?.removeAttribute("aria-busy");
       if (status) status.hidden = true;
+      document.body.classList.add("scene-ready");
+      if (currentView === "structure") scene.goTourStop(walkState.stop, true);
       return scene;
     })
     .catch(error => {
@@ -219,7 +186,7 @@ function renderExplorerAi() {
     : html`
         <div class="ai-empty-state">
           <div class="ai-welcome">
-            <h2>Where would you like to begin?</h2>
+            <h2>Where Would You Like to Begin?</h2>
           </div>
           <div class="ai-example-bubbles" aria-label="Example questions">
             <span class="ai-example-bubbles-label">Try asking</span>
@@ -385,36 +352,6 @@ function applySiteCopy() {
   refreshDynamicFooterText();
 }
 
-function renderPhases() {
-  qs("#phase-list").innerHTML = phases
-    .map(
-      phase => html`
-        <section class="phase-section" id="${phase.id}">
-          <p class="eyebrow">${phase.label}</p>
-          <h2>${phase.title}</h2>
-          <p class="phase-summary">${phase.summary}</p>
-          <div class="article-card-grid article-card-grid--${phase.layout}">
-            ${phase.articles
-              .map(id => {
-                const article = articles[id];
-                return html`
-                  <button class="article-card" type="button" data-open-article="${id}">
-                    <span class="card-symbol" style="--symbol-bg: ${article.color}">${article.icon}</span>
-                    <span>
-                      <h3>${article.title}</h3>
-                      <p>${article.subtitle}</p>
-                    </span>
-                  </button>
-                `;
-              })
-              .join("")}
-          </div>
-        </section>
-      `
-    )
-    .join("");
-}
-
 function renderRitualStudyDetail(targetSelector, item) {
   qs(targetSelector).innerHTML = html`
     <header>
@@ -567,177 +504,131 @@ function renderServices(activeId = serviceStudies[0].id || "daily") {
   `;
 }
 
-function renderAttireFigure(group, items, activeGarment) {
-  return html`
-    <div
-      class="attire-figure attire-figure--${group.id} attire-figure--active-${activeGarment.zone}"
-      style="--active-garment-accent: ${activeGarment.accent};"
-      aria-label="${group.label} garment silhouette"
-    >
-      <div class="attire-selected-chip">
-        <span>Selected garment</span>
-        <strong>${activeGarment.name}</strong>
-      </div>
-      <div class="attire-person" aria-hidden="true">
-        <span class="attire-person__halo"></span>
-        <span class="attire-person__turban"></span>
-        <span class="attire-person__plate"></span>
-        <span class="attire-person__head"></span>
-        <span class="attire-person__face"></span>
-        <span class="attire-person__beard"></span>
-        <span class="attire-person__neck"></span>
-        <span class="attire-person__shoulders"></span>
-        <span class="attire-person__arm attire-person__arm--left"></span>
-        <span class="attire-person__arm attire-person__arm--right"></span>
-        <span class="attire-person__hand attire-person__hand--left"></span>
-        <span class="attire-person__hand attire-person__hand--right"></span>
-        <span class="attire-person__inner-tunic"></span>
-        <span class="attire-person__robe"></span>
-        <span class="attire-person__ephod"></span>
-        <span class="attire-person__ephod-strap attire-person__ephod-strap--left"></span>
-        <span class="attire-person__ephod-strap attire-person__ephod-strap--right"></span>
-        <span class="attire-person__shoulder-stone attire-person__shoulder-stone--left"></span>
-        <span class="attire-person__shoulder-stone attire-person__shoulder-stone--right"></span>
-        <span class="attire-person__breastplate"></span>
-        <span class="attire-person__urim-thummim"></span>
-        <span class="attire-person__breastplate-cords"></span>
-        <span class="attire-person__sash"></span>
-        <span class="attire-person__hem"></span>
-        <span class="attire-person__legs"></span>
-        <span class="attire-person__feet"></span>
-      </div>
-      <div class="attire-hotspot-layer">
-        ${items
-          .map(
-            garment => html`
-              <button
-                type="button"
-                class="attire-hotspot attire-hotspot--${garment.zone} ${garment.id === activeGarment.id ? "active" : ""}"
-                data-attire-garment="${garment.id}"
-                style="--garment-accent: ${garment.accent};"
-                aria-label="Select ${garment.name}"
-              >
-                <span>${garment.name}</span>
-              </button>
-            `
-          )
-          .join("")}
-      </div>
-      <p class="attire-figure-hint">Hover or click the garment itself, or use the study list.</p>
-    </div>
-  `;
-}
-
-function renderAttireDetail(garment, group) {
-  const detailSections = [
-    ["What It Was", garment.description],
-    ["What It Meant", garment.meaning],
-    ["How It Points to Christ", garment.typology],
-    ["Application for Us", garment.application]
-  ];
-
-  return html`
-    <aside class="attire-detail-panel" aria-live="polite">
-      <header>
-        <span class="offering-badge">${group.label}</span>
-        <h2>${garment.name}</h2>
-        <p>${garment.shortMeaning}</p>
-      </header>
-      <div class="attire-detail-grid">
-        ${detailSections
-          .map(
-            ([title, text]) => html`
-              <article>
-                <h3>${title}</h3>
-                <p>${text}</p>
-              </article>
-            `
-          )
-          .join("")}
-      </div>
-      <section class="attire-source-note">
-        <h3>Scripture References</h3>
-        <p class="source-line">${garment.scripture}</p>
-      </section>
-    </aside>
-  `;
-}
-
-function renderPriestlyAttire(groupId = attireState.group, garmentId = attireState.garmentId) {
-  const group = attireGroups.find(item => item.id === groupId) || attireGroups.find(item => item.id === "high") || attireGroups[0];
-  const items = priestlyAttire.filter(item => item.group === group.id);
-  const activeGarment = items.find(item => item.id === garmentId) || attireById[group.defaultGarment] || items[0];
-  attireState = {
-    group: group.id,
-    garmentId: activeGarment.id
+function renderPriestlyAttire() {
+  const total = attireStory.reduce((sum, chapter) => sum + chapter.garments.length, 0);
+  let count = 0;
+  const step = (chapter, id, index) => {
+    const garment = attireById[id];
+    count += 1;
+    const dressed = chapter.id === "high" ? chapter.garments.slice(0, index + 1).join(" ") : "";
+    return html`
+      <article class="dress-step" data-figure="${chapter.figure}" data-garment="${id}" data-dressed="${dressed}" data-count="${count}">
+        <div class="dress-card">
+          <p class="dress-num">${pad2(count)}<span>${chapter.label}</span></p>
+          <h3>${garment.name}</h3>
+          <p class="dress-short">${garment.shortMeaning}</p>
+          <p class="dress-body">${garment.description}</p>
+          <p class="dress-ref">${garment.scripture.replace(/^KJV references:\s*/, "")}</p>
+          <details class="dress-more">
+            <summary>What it means</summary>
+            <div class="dress-more-body">
+              <div><h4>What It Meant</h4><p>${garment.meaning}</p></div>
+              <div><h4>How It Points to Christ</h4><p>${garment.typology}</p></div>
+              <div><h4>For Us</h4><p>${garment.application}</p></div>
+            </div>
+          </details>
+        </div>
+      </article>
+    `;
   };
 
   qs("#attire-content").innerHTML = html`
-    <article class="attire-intro-card">
-      <div>
-        <span class="offering-badge">Why clothing matters</span>
-        <h2>Garments were theology, not costume.</h2>
+    <div class="dress">
+      <div class="dress-stage">
+        <div class="dress-studio">
+          <canvas id="attire-canvas" role="img" aria-label="Three-dimensional figure of the priest, dressed in the garments you are reading about"></canvas>
+        </div>
+        <p class="dress-count" aria-hidden="true"><strong id="dress-count"></strong><span id="dress-count-of"></span></p>
       </div>
-      <p>
-        Priestly clothing taught Israel how a holy God could be approached: through appointed
-        mediation, cleansing, representation, judgment, beauty, service, and consecrated access.
-        The garments helped worshipers see that priestly ministry was not casual performance; it was
-        a visible sermon about the work Christ would fulfill.
-      </p>
-    </article>
-
-    <div class="attire-toggle-row" role="group" aria-label="Priestly attire groups">
-      ${attireGroups
-        .map(
-          item => html`
-            <button
-              type="button"
-              class="${item.id === group.id ? "active" : ""}"
-              data-attire-group="${item.id}"
-              aria-pressed="${item.id === group.id ? "true" : "false"}"
-            >
-              <strong>${item.label}</strong>
-              <span>${item.summary}</span>
-            </button>
-          `
-        )
-        .join("")}
-    </div>
-
-    <div class="attire-layout">
-      <section class="attire-wardrobe-card">
-        <div class="attire-wardrobe-heading">
-          <span>${group.label}</span>
-          <h2>Interactive wardrobe</h2>
-          <p>Click a garment zone or choose from the list below.</p>
-        </div>
-        <div class="attire-wardrobe-body">
-          ${renderAttireFigure(group, items, activeGarment)}
-          <div class="attire-garment-list" role="list" aria-label="${group.label} garments">
-            ${items
-              .map(
-                garment => html`
-                  <button
-                    type="button"
-                    class="${garment.id === activeGarment.id ? "active" : ""}"
-                    data-attire-garment="${garment.id}"
-                    role="listitem"
-                    style="--garment-accent: ${garment.accent};"
-                  >
-                    <span></span>
-                    <strong>${garment.name}</strong>
-                    <small>${garment.shortMeaning}</small>
-                  </button>
-                `
-              )
-              .join("")}
-          </div>
-        </div>
-      </section>
-
-      ${renderAttireDetail(activeGarment, group)}
+      <div class="dress-steps">
+        ${attireStory
+          .map(
+            chapter => html`
+              <section class="dress-chapter" data-figure="${chapter.figure}" data-garment="whole" aria-labelledby="dress-${chapter.id}">
+                <p class="dress-kicker">${chapter.label}</p>
+                <h2 id="dress-${chapter.id}">${chapter.title}</h2>
+                <p>${chapter.intro}</p>
+              </section>
+              ${chapter.garments.map((id, index) => step(chapter, id, index)).join("")}
+            `
+          )
+          .join("")}
+      </div>
     </div>
   `;
+  qs("#dress-count-of").dataset.total = pad2(total);
+}
+
+// Show the reader's current place on the 3D figure.
+function applyAttireState(instant = false) {
+  if (!attireStage) return;
+  attireStage.setFigure(attireState.figure);
+  if (attireState.figure === "high") {
+    attireStage.dressUpTo([...new Set(attireState.dressed.map(id => attireLayerOf[id]).filter(Boolean))]);
+  }
+  attireStage.focus(attireState.garment, { instant });
+}
+
+function ensureAttireStage() {
+  if (attireStage) return Promise.resolve(attireStage);
+  if (attireStageLoad) return attireStageLoad;
+  const canvas = qs("#attire-canvas");
+  attireStageLoad = import("./attire-stage.js?v=5")
+    .then(({ createStage }) => {
+      const narrow = window.matchMedia("(max-width: 860px)");
+      attireStage = createStage(canvas, {
+        isActive: () => currentView === "attire",
+        // on a phone the cards rise over the lower half of the figure, so the garment sits high
+        offsetY: () => (narrow.matches ? (attireState.garment === "whole" ? 0.15 : 0.42) : 0)
+      });
+      document.body.classList.add("attire-ready");
+      applyAttireState(true);
+      return attireStage;
+    })
+    .catch(error => {
+      attireStageLoad = undefined;
+      console.error("Priestly attire figure failed to load", error);
+      throw error;
+    });
+  return attireStageLoad;
+}
+
+function bindAttire() {
+  const countEl = qs("#dress-count");
+  const countOf = qs("#dress-count-of");
+  const narrow = window.matchMedia("(max-width: 860px)");
+  const arrive = target => {
+    qsa(".dress-step.is-here").forEach(item => item.classList.remove("is-here"));
+    target.classList.add("is-here");
+    attireState = {
+      figure: target.dataset.figure,
+      garment: target.dataset.garment,
+      dressed: target.dataset.dressed ? target.dataset.dressed.split(" ") : []
+    };
+    const number = target.dataset.count;
+    countEl.textContent = number ? pad2(number) : "";
+    countOf.textContent = number ? ` of ${countOf.dataset.total}` : "";
+    applyAttireState();
+  };
+  // The "here" line sits where the reader's eye is: mid-screen beside the figure, low on a phone
+  // under it. Whichever chapter or card crosses that line is the reader's place.
+  const items = qsa("#attire .dress-chapter, #attire .dress-step");
+  let current = null;
+  const check = () => {
+    const line = window.innerHeight * (narrow.matches ? 0.74 : 0.5);
+    const here = items.find(item => {
+      const box = item.getBoundingClientRect();
+      return box.top <= line && box.bottom > line;
+    });
+    if (here && here !== current) {
+      current = here;
+      arrive(here);
+    }
+  };
+  // observing each item's edges tells us when to look again, without a scroll listener
+  const thresholds = Array.from({ length: 21 }, (_, index) => index / 20);
+  const observer = new IntersectionObserver(check, { threshold: thresholds });
+  items.forEach(item => observer.observe(item));
 }
 
 function renderFeastTabs(activeId = feasts[0].id) {
@@ -938,7 +829,7 @@ function renderFaqArticle(article) {
         article.quickAnswer
           ? html`
               <section class="faq-at-glance" aria-label="At a glance">
-                <h3>At a glance</h3>
+                <h3>At a Glance</h3>
                 <div>
                 ${article.quickAnswer
                   .map(
@@ -1061,7 +952,7 @@ function renderChronicleServiceChoice(root) {
       </button>
       <div class="chronicle-opening-copy">
         <span class="offering-badge">${perspective.label}</span>
-        <h2>Choose the service</h2>
+        <h2>Choose the Service</h2>
         <p>${perspective.text}</p>
       </div>
       <div class="chronicle-choice-grid chronicle-choice-grid--services">
@@ -1193,7 +1084,7 @@ function renderFocusLogicFlow() {
     <section class="focus-logic-section" aria-labelledby="focus-logic-title">
       <div class="focus-section-heading">
         <span class="offering-badge">Sanctuary logic flow</span>
-        <h3 id="focus-logic-title">Why a sanctuary needs cleansing</h3>
+        <h3 id="focus-logic-title">Why a Sanctuary Needs Cleansing</h3>
         <p>
           The daily service solved the sinner's guilt, but it also taught that sin leaves a record
           that God must finally remove. Daniel 8:14 uses that Day-of-Atonement logic and lifts it
@@ -1223,7 +1114,7 @@ function renderFocusDanielLink() {
     <section class="focus-daniel-link-section" aria-labelledby="focus-daniel-link-title">
       <div class="focus-section-heading">
         <span class="offering-badge">Daniel 8 and Daniel 9</span>
-        <h3 id="focus-daniel-link-title">Why both prophecies begin in 457 BC</h3>
+        <h3 id="focus-daniel-link-title">Why Both Prophecies Begin in 457 BC</h3>
         <p>
           Daniel 8 gives the problem and the long time period. Daniel 9 gives the missing starting
           point. Read together, they form one explanation: the 70 weeks are the first portion cut
@@ -1234,7 +1125,7 @@ function renderFocusDanielLink() {
       <div class="focus-daniel-bridge" aria-label="Daniel 8 to Daniel 9 explanation bridge">
         <article>
           <span>Daniel 8</span>
-          <h4>Vision given, time unresolved</h4>
+          <h4>Vision Given, Time Unresolved</h4>
           <p>
             Daniel hears about 2,300 days and the cleansing of the sanctuary, but he ends the chapter
             saying he still does not understand the vision.
@@ -1246,7 +1137,7 @@ function renderFocusDanielLink() {
         </div>
         <article>
           <span>Daniel 9</span>
-          <h4>Starting point supplied</h4>
+          <h4>Starting Point Supplied</h4>
           <p>
             Gabriel tells Daniel to consider the vision, then gives the 70 weeks and names the decree
             to restore Jerusalem as the beginning marker.
@@ -1271,7 +1162,7 @@ function renderFocusDanielLink() {
 
       <article class="focus-shared-start-card">
         <span>Same starting date</span>
-        <h4>The 70 weeks are the first explained portion of the 2,300 years</h4>
+        <h4>The 70 Weeks Are the First Explained Portion of the 2,300 Years</h4>
         <p>
           Daniel 9:24 says the 70 weeks are determined for Daniel's people. In this Adventist reading,
           "determined" carries the idea of being cut off or allotted from the larger time vision.
@@ -1288,7 +1179,7 @@ function renderFocusProphecyChart(activeMilestone) {
     <section class="focus-timeline-section" aria-labelledby="focus-timeline-title">
       <div class="focus-section-heading">
         <span class="offering-badge">Prophecy date chart</span>
-        <h3 id="focus-timeline-title">From 457 BC to Christ's final ministry</h3>
+        <h3 id="focus-timeline-title">From 457 BC to Christ's Final Ministry</h3>
         <p>
           Daniel 8 gives the 2,300 years. Daniel 9 gives the shared starting point. Jesus confirms
           the 70-week portion, giving confidence that the full timeline reaches 1844.
@@ -1348,7 +1239,7 @@ function renderFocusAssuranceDashboard() {
     <section class="focus-assurance-section" aria-labelledby="focus-assurance-title">
       <div class="focus-section-heading">
         <span class="offering-badge">Assurance dashboard</span>
-        <h3 id="focus-assurance-title">The judgment is serious, but it is good news in Christ</h3>
+        <h3 id="focus-assurance-title">The Judgment Is Serious, but It Is Good News in Christ</h3>
         <p>
           The sanctuary message does not ask beginners to stare at themselves until they are afraid.
           It invites them to look at Jesus, the Lamb who died and the Priest who lives for them.
@@ -1380,7 +1271,7 @@ function renderFocus1844(activeId = "1844") {
     <div class="focus-study-hero focus-study-hero--visual">
       <div class="focus-hero-copy">
         <span class="offering-badge">Beginner study</span>
-        <h2>Daniel 8:14 in plain language</h2>
+        <h2>Daniel 8:14 in Plain Language</h2>
         <p>
           "Then shall the sanctuary be cleansed" means that Jesus is not finished with the sin
           problem at forgiveness alone. The cross provides the sacrifice; His heavenly ministry
@@ -1601,6 +1492,234 @@ function openFaqArticle(id) {
   renderFaq(id);
 }
 
+// ---------- The Walk ----------
+// The home page: the reader scrolls from the camp to the ark while the 3D camera
+// follows the same tour stops the scene already defines (content/scene-staging.js).
+
+const VIEW_IDS = new Set(["structure", "map", "ministry", "attire", "calendar", "focus1844", "faq", "chronicles", "ai"]);
+
+const walkState = {
+  stop: 0,
+  place: "0"
+};
+
+// Where each tour stop sits in the path to restoration.
+const walkPhaseForStop = index => {
+  if (index <= 1) return "The approach";
+  if (index <= 3) return "Phase I · Justification";
+  if (index <= 7) return "Phase II · Sanctification";
+  return "Phase III · Glorification";
+};
+
+// A phase interlude is shown just before the first stop of each phase.
+const walkInterludes = {
+  2: phases[0],
+  4: phases[1],
+  8: phases[2]
+};
+
+// Studies elsewhere on the site that belong with a stop.
+const walkLinks = {
+  altar: [
+    { label: "Passover", where: "Feasts", attrs: 'data-feast-link="passover"' },
+    { label: "Walk It as a Worshiper", where: "Chronicles", attrs: 'data-view="chronicles"' }
+  ],
+  laver: [{ label: "The Daily Service", where: "Ministry", attrs: 'data-view="services"' }],
+  coverings: [{ label: "The Garments of the Priest", where: "Priestly Attire", attrs: 'data-view="attire"' }],
+  lampstand: [{ label: "Pentecost", where: "Feasts", attrs: 'data-feast-link="weeks"' }],
+  incense: [{ label: "Christ Our Intercessor", where: "Ministry", attrs: 'data-view="services"' }],
+  ark: [
+    { label: "Day of Atonement", where: "Feasts", attrs: 'data-feast-link="atonement"' },
+    { label: "1844 and the Cleansing", where: "1844", attrs: 'data-view="focus1844"' }
+  ]
+};
+
+const walkRooms = [
+  { view: "ministry", kicker: "Service", title: "Ministry", text: "Offerings, special rites, and the daily and yearly work of the priests." },
+  { view: "attire", kicker: "Garments", title: "Priestly Attire", text: "What the priests wore, piece by piece, and what each garment meant." },
+  { view: "calendar", kicker: "Leviticus 23", title: "The Seven Feasts", text: "Passover to Tabernacles: Israel's year as a map of redemption." },
+  { view: "focus1844", kicker: "Prophecy", title: "1844", text: "Daniel 8:14, the 2,300 years, and the cleansing of the sanctuary." },
+  { view: "chronicles", kicker: "Stories", title: "Chronicles", text: "Live through the service as a worshiper or as a priest." },
+  { view: "faq", kicker: "Questions", title: "FAQ", text: "Plain answers to common questions about the sanctuary." },
+  { view: "ai", kicker: "Ask", title: "Ask AI", text: "Ask anything about the sanctuary and Christ's ministry." }
+];
+
+const pad2 = number => String(number).padStart(2, "0");
+
+function renderWalkStop(stop, index) {
+  const article = stop.article ? articles[stop.article] : null;
+  const meaning = article?.subtitle ? article.subtitle.replace(/\s*\/\s*/g, " · ") : "";
+  const links = walkLinks[stop.article] || [];
+  const stats = stop.stats?.length
+    ? html`<dl class="walk-stats">${stop.stats.map(([term, value]) => html`<div><dt>${term}</dt><dd>${value}</dd></div>`).join("")}</dl>`
+    : "";
+  return html`
+    <section class="walk-stop" id="walk-${index}" data-stop="${index}" aria-labelledby="walk-${index}-title">
+      <div class="walk-card">
+        <p class="walk-kicker"><span class="walk-num">${pad2(index)}</span>${walkPhaseForStop(index)}</p>
+        <h2 class="walk-name" id="walk-${index}-title" tabindex="-1">${stop.name}</h2>
+        ${meaning ? html`<p class="walk-meaning">${meaning}</p>` : ""}
+        <p class="walk-body">${stop.body}</p>
+        ${stats}
+        <p class="walk-ref">${stop.ref}</p>
+        <div class="walk-actions">
+          ${article ? html`<button class="btn btn--solid" type="button" data-open-article="${stop.article}">Read the full study</button>` : ""}
+          ${links.map(link => html`<button class="walk-link" type="button" ${link.attrs}><span>${link.label}</span><small>${link.where}</small></button>`).join("")}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderWalkInterlude(phase, nextStop) {
+  return html`
+    <section class="walk-interlude" id="${phase.id}" data-stop="${nextStop}" aria-labelledby="${phase.id}-title">
+      <div class="walk-interlude-inner">
+        <p class="walk-kicker">${phase.title.split(":")[0]}</p>
+        <h2 class="walk-phase" id="${phase.id}-title" tabindex="-1">${phase.label}</h2>
+        <p class="walk-phase-place">${phase.title.split(":")[1]?.trim() || ""}</p>
+        <p class="walk-phase-summary">${phase.summary}</p>
+      </div>
+    </section>
+  `;
+}
+
+function renderWalkRooms() {
+  return html`
+    <section class="walk-rooms" id="walk-rooms" data-stop="rooms" aria-labelledby="walk-rooms-title">
+      <div class="walk-rooms-inner">
+        <p class="walk-kicker">Keep studying</p>
+        <h2 class="walk-rooms-title" id="walk-rooms-title" tabindex="-1">Step into Another Room</h2>
+        <p class="walk-rooms-lede">The walk shows the sanctuary. These rooms go deeper into its service, its calendar, and what it reveals about Christ.</p>
+        <div class="room-grid">
+          ${walkRooms
+            .map(
+              room => html`
+                <button class="room-door" type="button" data-view="${room.view}">
+                  <span class="room-door-kicker">${room.kicker}</span>
+                  <strong>${room.title}</strong>
+                  <span class="room-door-text">${room.text}</span>
+                </button>
+              `
+            )
+            .join("")}
+          <button class="room-door room-door--scene" type="button" data-go="map">
+            <span class="room-door-kicker">3D</span>
+            <strong>Explore freely</strong>
+            <span class="room-door-text">Turn the model, open the walls, and watch the guided services.</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderWalk() {
+  const walk = qs("#walk");
+  if (!walk) return;
+  const parts = TOUR_STOPS.slice(1).map((stop, offset) => {
+    const index = offset + 1;
+    const interlude = walkInterludes[index];
+    return (interlude ? renderWalkInterlude(interlude, index) : "") + renderWalkStop(stop, index);
+  });
+  walk.insertAdjacentHTML("beforeend", parts.join("") + renderWalkRooms());
+
+  qs("#walk-rail").innerHTML = html`
+    <ol>
+      ${TOUR_STOPS.map(
+        (stop, index) => html`
+          <li><a href="#walk-${index}" data-walk-jump="${index}"${index === 0 ? ' aria-current="step"' : ""}><span>${stop.short}</span></a></li>
+        `
+      ).join("")}
+      <li><a href="#walk-rooms" data-walk-jump="rooms"><span>Keep studying</span></a></li>
+    </ol>
+  `;
+}
+
+function setWalkPlace(place) {
+  if (place === walkState.place) return;
+  walkState.place = place;
+  document.body.dataset.walkPlace = place;
+  qsa("#walk-rail a").forEach(link => {
+    if (link.dataset.walkJump === place) link.setAttribute("aria-current", "step");
+    else link.removeAttribute("aria-current");
+  });
+  if (place === "rooms") return;
+  walkState.stop = Number(place);
+  if (scene && currentView === "structure") scene.goTourStop(walkState.stop);
+}
+
+function bindWalk() {
+  document.body.dataset.walkPlace = walkState.place;
+
+  // Explore 3D sizes the scene to the space left under the shared menu and the site header.
+  const shell = qs(".mbe-global-shell");
+  const header = qs(".site-header");
+  const measureChrome = () => {
+    document.documentElement.style.setProperty("--shell-h", `${shell?.offsetHeight || 0}px`);
+    document.documentElement.style.setProperty("--header-h", `${header?.offsetHeight || 64}px`);
+  };
+  measureChrome();
+  if ("ResizeObserver" in window) {
+    const chromeObserver = new ResizeObserver(measureChrome);
+    if (shell) chromeObserver.observe(shell);
+    if (header) chromeObserver.observe(header);
+  } else {
+    window.addEventListener("resize", measureChrome);
+  }
+
+  // A section counts as "here" once it crosses the middle of the screen.
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting || currentView !== "structure") return;
+          entry.target.classList.add("is-here");
+          setWalkPlace(entry.target.dataset.stop);
+        });
+      },
+      { rootMargin: "-48% 0px -48% 0px" }
+    );
+    qsa("#walk [data-stop]").forEach(section => observer.observe(section));
+  }
+
+  // During the walk, arrow keys scroll the page instead of steering the 3D view.
+  document.addEventListener(
+    "keydown",
+    event => {
+      if (currentView === "structure" && event.key.startsWith("Arrow")) event.stopPropagation();
+    },
+    true
+  );
+
+  document.addEventListener("click", event => {
+    const jump = event.target.closest("[data-walk-jump]");
+    if (jump) {
+      event.preventDefault();
+      const id = jump.dataset.walkJump === "rooms" ? "walk-rooms" : `walk-${jump.dataset.walkJump}`;
+      const target = document.getElementById(id);
+      target?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+      target?.querySelector("h1, h2")?.focus({ preventScroll: true });
+      return;
+    }
+
+    const go = event.target.closest("[data-go]");
+    if (go) {
+      const view = go.dataset.go;
+      setView(view);
+      if (view === "map") {
+        ensureSanctuaryScene()
+          .then(activeScene => activeScene.setFree())
+          .catch(() => {});
+      }
+    }
+  });
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
 function normalizeViewRequest(view) {
   if (ministryLegacyViews.has(view)) {
     return { view: "ministry", ministryView: view };
@@ -1613,7 +1732,8 @@ function normalizeViewRequest(view) {
 
 function setView(requestedView) {
   const { view, ministryView } = normalizeViewRequest(requestedView);
-  if (!qs(`#${view}`)) return;
+  if (!VIEW_IDS.has(view) || !qs(`#${view}`)) return;
+  const previousView = currentView;
 
   if (view === "ministry") {
     renderMinistry(ministryView);
@@ -1623,6 +1743,7 @@ function setView(requestedView) {
   }
 
   currentView = view;
+  document.body.dataset.view = view;
   qsa(".view-panel").forEach(panel => {
     const active = panel.id === view;
     panel.classList.toggle("active", active);
@@ -1649,6 +1770,29 @@ function setView(requestedView) {
       .then(activeScene => requestAnimationFrame(() => activeScene.resize()))
       .catch(() => {});
   }
+  if (view === "attire") {
+    ensureAttireStage()
+      .then(stage => requestAnimationFrame(() => { stage.resize(); stage.wake(); }))
+      .catch(() => {});
+  }
+  if (view === "structure") {
+    // Coming back to the walk returns the reader to where they left it.
+    if (previousView !== "structure" && walkState.place !== "0") {
+      const id = walkState.place === "rooms" ? "walk-rooms" : `walk-${walkState.place}`;
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
+    }
+    // The walk loads the 3D engine once the page has painted, so first paint stays light.
+    const loadScene = () =>
+      ensureSanctuaryScene()
+        .then(activeScene => {
+          activeScene.goTourStop(walkState.stop);
+          requestAnimationFrame(() => activeScene.resize());
+        })
+        .catch(() => {});
+    if (scene) loadScene();
+    else if ("requestIdleCallback" in window) requestIdleCallback(loadScene, { timeout: 1200 });
+    else setTimeout(loadScene, 300);
+  }
 }
 
 function syncViewFromHash() {
@@ -1657,7 +1801,7 @@ function syncViewFromHash() {
     setView(hashView);
     return;
   }
-  if (hashView && qs(`#${hashView}`) && hashView !== currentView) {
+  if (hashView && VIEW_IDS.has(hashView) && hashView !== currentView) {
     setView(hashView);
   }
 }
@@ -1880,23 +2024,6 @@ function bindUi() {
       return;
     }
 
-    const attireGroupTrigger = event.target.closest("[data-attire-group]");
-    if (attireGroupTrigger) {
-      const groupId = attireGroupTrigger.dataset.attireGroup;
-      const group = attireGroups.find(item => item.id === groupId);
-      renderPriestlyAttire(group?.id, group?.defaultGarment);
-      focusAfterRender(`[data-attire-group="${groupId}"]`);
-      return;
-    }
-
-    const attireGarmentTrigger = event.target.closest("[data-attire-garment]");
-    if (attireGarmentTrigger) {
-      const garmentId = attireGarmentTrigger.dataset.attireGarment;
-      renderPriestlyAttire(attireState.group, garmentId);
-      focusAfterRender(`[data-attire-garment="${garmentId}"]`);
-      return;
-    }
-
     const feastTrigger = event.target.closest("[data-feast]");
     if (feastTrigger) {
       qsa("#feast-tabs button").forEach(button => {
@@ -1926,1083 +2053,9 @@ function bindUi() {
   syncViewFromHash();
 }
 
-function mixColor(hex, amount) {
-  const value = hex.replace("#", "");
-  const num = parseInt(value, 16);
-  const r = Math.max(0, Math.min(255, (num >> 16) + amount));
-  const g = Math.max(0, Math.min(255, ((num >> 8) & 255) + amount));
-  const b = Math.max(0, Math.min(255, (num & 255) + amount));
-  return `rgb(${r}, ${g}, ${b})`;
-}
-
-class SanctuaryScene {
-  constructor(canvas) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext("2d");
-    this.tooltip = qs("#scene-tooltip");
-    this.setSideView();
-    this.pointerMode = null;
-    this.pointers = new Map();
-    this.hovered = null;
-    this.hitRegions = [];
-    this.needsDraw = true;
-    this.bind();
-    this.resize();
-    this.animate();
-  }
-
-  setSideView() {
-    this.yaw = -0.48;
-    this.pitch = 0.72;
-    this.zoom = 9.1;
-    this.panX = 14;
-    this.panY = 88;
-  }
-
-  minPitch() {
-    return 0.14;
-  }
-
-  maxPitch() {
-    return Math.PI / 2;
-  }
-
-  minZoom() {
-    return 4.6;
-  }
-
-  maxZoom() {
-    return 72;
-  }
-
-  clampPitch(value) {
-    return Math.max(this.minPitch(), Math.min(this.maxPitch(), value));
-  }
-
-  clampZoom(value) {
-    return Math.max(this.minZoom(), Math.min(this.maxZoom(), value));
-  }
-
-  bind() {
-    window.addEventListener("resize", () => this.resize());
-    this.canvas.addEventListener("contextmenu", event => event.preventDefault());
-    this.canvas.addEventListener("pointerdown", event => this.pointerDown(event));
-    this.canvas.addEventListener("pointermove", event => this.pointerMove(event));
-    this.canvas.addEventListener("pointerup", event => this.pointerUp(event));
-    this.canvas.addEventListener("pointercancel", event => this.pointerUp(event));
-    this.canvas.addEventListener("wheel", event => this.wheel(event), { passive: false });
-    this.canvas.addEventListener("click", event => this.click(event));
-    window.addEventListener("keydown", event => this.key(event));
-    qs("#reset-scene").addEventListener("click", () => this.reset());
-    qs("#fullscreen-scene").addEventListener("click", () => qs(".scene-frame").requestFullscreen?.());
-  }
-
-  resize() {
-    const rect = this.canvas.getBoundingClientRect();
-    const ratio = window.devicePixelRatio || 1;
-    this.canvas.width = Math.max(1, Math.round(rect.width * ratio));
-    this.canvas.height = Math.max(1, Math.round(rect.height * ratio));
-    this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    this.needsDraw = true;
-  }
-
-  reset() {
-    this.setSideView();
-    this.needsDraw = true;
-  }
-
-  pointerDown(event) {
-    this.canvas.setPointerCapture(event.pointerId);
-    this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    this.pointerMode = event.button === 2 || event.shiftKey ? "pan" : "rotate";
-  }
-
-  pointerMove(event) {
-    const rect = this.canvas.getBoundingClientRect();
-    const local = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-
-    if (this.pointers.has(event.pointerId)) {
-      const previous = this.pointers.get(event.pointerId);
-      this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-
-      if (this.pointers.size === 2) {
-        const points = [...this.pointers.values()];
-        const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
-        if (this.lastPinchDistance) {
-          const delta = distance - this.lastPinchDistance;
-          this.zoom = this.clampZoom(this.zoom + delta * 0.055);
-          if (delta > 0 && this.zoom > 18) this.pitch = this.clampPitch(this.pitch - delta * 0.0009);
-        }
-        this.lastPinchDistance = distance;
-      } else if (this.pointerMode === "pan") {
-        this.panX += event.clientX - previous.x;
-        this.panY += event.clientY - previous.y;
-      } else {
-        this.yaw += (event.clientX - previous.x) * 0.008;
-        this.pitch = this.clampPitch(this.pitch + (event.clientY - previous.y) * 0.004);
-      }
-      this.needsDraw = true;
-    }
-
-    this.updateHover(local.x, local.y);
-  }
-
-  pointerUp(event) {
-    this.pointers.delete(event.pointerId);
-    this.lastPinchDistance = null;
-    if (this.pointers.size === 0) this.pointerMode = null;
-  }
-
-  wheel(event) {
-    event.preventDefault();
-    const previousZoom = this.zoom;
-    this.zoom = this.clampZoom(this.zoom - event.deltaY * 0.022);
-    if (this.zoom > 18 && this.zoom > previousZoom) {
-      const zoomGain = this.zoom - previousZoom;
-      this.pitch = this.clampPitch(this.pitch - zoomGain * 0.012);
-      this.panY += zoomGain * 1.6;
-    }
-    this.needsDraw = true;
-  }
-
-  key(event) {
-    if (currentView !== "map") return;
-    const step = 18;
-    const moves = {
-      ArrowUp: [0, step],
-      ArrowDown: [0, -step],
-      ArrowLeft: [step, 0],
-      ArrowRight: [-step, 0]
-    };
-    const move = moves[event.key];
-    if (!move) return;
-    event.preventDefault();
-    this.panX += move[0] || 0;
-    this.panY += move[1] || 0;
-    this.needsDraw = true;
-  }
-
-  click(event) {
-    const rect = this.canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    const region = this.hitRegionAt(x, y);
-    if (region) {
-      openArticle(region.id);
-      return;
-    }
-
-    const priest = this.priestPickRegion;
-    if (priest && x >= priest.x && x <= priest.x + priest.w && y >= priest.y && y <= priest.y + priest.h) {
-      openArticle("priest");
-    }
-  }
-
-  updateHover(x, y) {
-    const hit = this.hitRegionAt(x, y);
-    const priestHit =
-      !hit &&
-      this.priestPickRegion &&
-      x >= this.priestPickRegion.x &&
-      x <= this.priestPickRegion.x + this.priestPickRegion.w &&
-      y >= this.priestPickRegion.y &&
-      y <= this.priestPickRegion.y + this.priestPickRegion.h;
-    this.hovered = hit?.id || (priestHit ? "priest" : null);
-    if (hit || priestHit) {
-      this.tooltip.hidden = true;
-      this.canvas.style.cursor = "pointer";
-    } else {
-      this.tooltip.hidden = true;
-      this.canvas.style.cursor = this.pointerMode ? "grabbing" : "grab";
-    }
-    this.needsDraw = true;
-  }
-
-  project(point) {
-    const rect = this.canvas.getBoundingClientRect();
-    const cos = Math.cos(this.yaw);
-    const sin = Math.sin(this.yaw);
-    const x = point.x * cos - point.z * sin;
-    const z = point.x * sin + point.z * cos;
-    const y = point.y || 0;
-    const heightScale = 0.34 + (1 - Math.sin(this.pitch)) * 0.68;
-    return {
-      x: rect.width / 2 + this.panX + x * this.zoom,
-      y: rect.height / 2 + this.panY + (z * Math.sin(this.pitch) - y * heightScale) * this.zoom,
-      depth: z + y * 0.5
-    };
-  }
-
-  polygon(points, fill, stroke = null, width = 1) {
-    const ctx = this.ctx;
-    ctx.beginPath();
-    points.forEach((p, index) => {
-      if (index === 0) ctx.moveTo(p.x, p.y);
-      else ctx.lineTo(p.x, p.y);
-    });
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    if (stroke) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
-  }
-
-  cuboid({ x, z, y = 0, w, d, h, color, id, label }) {
-    const x0 = x - w / 2;
-    const x1 = x + w / 2;
-    const z0 = z - d / 2;
-    const z1 = z + d / 2;
-    const p = {
-      b1: this.project({ x: x0, y, z: z0 }),
-      b2: this.project({ x: x1, y, z: z0 }),
-      b3: this.project({ x: x1, y, z: z1 }),
-      b4: this.project({ x: x0, y, z: z1 }),
-      t1: this.project({ x: x0, y: y + h, z: z0 }),
-      t2: this.project({ x: x1, y: y + h, z: z0 }),
-      t3: this.project({ x: x1, y: y + h, z: z1 }),
-      t4: this.project({ x: x0, y: y + h, z: z1 })
-    };
-    this.polygon([p.b1, p.b2, p.t2, p.t1], mixColor(color, -42));
-    this.polygon([p.b2, p.b3, p.t3, p.t2], mixColor(color, -18));
-    this.polygon([p.b3, p.b4, p.t4, p.t3], mixColor(color, -32));
-    this.polygon([p.b4, p.b1, p.t1, p.t4], mixColor(color, -56));
-    this.polygon([p.t1, p.t2, p.t3, p.t4], mixColor(color, 24), "rgba(255,255,255,.25)", 0.75);
-
-    if (id) {
-      const pts = [p.t1, p.t2, p.t3, p.t4, p.b1, p.b2, p.b3, p.b4];
-      const minX = Math.min(...pts.map(item => item.x));
-      const maxX = Math.max(...pts.map(item => item.x));
-      const minY = Math.min(...pts.map(item => item.y));
-      const maxY = Math.max(...pts.map(item => item.y));
-      this.hitRegions.push({ id, label, x: minX - 10, y: minY - 10, w: maxX - minX + 20, h: maxY - minY + 20, cx: (minX + maxX) / 2 });
-    }
-  }
-
-  addFlatHitRegion(id, label, corners, pad = 8) {
-    const points = corners.map(point => this.project(point));
-    const minX = Math.min(...points.map(point => point.x));
-    const maxX = Math.max(...points.map(point => point.x));
-    const minY = Math.min(...points.map(point => point.y));
-    const maxY = Math.max(...points.map(point => point.y));
-    this.hitRegions.push({
-      id,
-      label,
-      x: minX - pad,
-      y: minY - pad,
-      w: maxX - minX + pad * 2,
-      h: maxY - minY + pad * 2,
-      cx: (minX + maxX) / 2
-    });
-  }
-
-  addPolygonHitRegion(id, label, corners) {
-    const points = corners.map(point => this.project(point));
-    const minX = Math.min(...points.map(point => point.x));
-    const maxX = Math.max(...points.map(point => point.x));
-    const minY = Math.min(...points.map(point => point.y));
-    const maxY = Math.max(...points.map(point => point.y));
-    this.hitRegions.push({
-      id,
-      label,
-      points,
-      x: minX,
-      y: minY,
-      w: maxX - minX,
-      h: maxY - minY,
-      cx: (minX + maxX) / 2
-    });
-  }
-
-  pointInPolygon(x, y, points) {
-    let inside = false;
-    for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-      const pi = points[i];
-      const pj = points[j];
-      const intersects = pi.y > y !== pj.y > y && x < ((pj.x - pi.x) * (y - pi.y)) / (pj.y - pi.y) + pi.x;
-      if (intersects) inside = !inside;
-    }
-    return inside;
-  }
-
-  containsHit(hit, x, y) {
-    if (x < hit.x || x > hit.x + hit.w || y < hit.y || y > hit.y + hit.h) return false;
-    return hit.points ? this.pointInPolygon(x, y, hit.points) : true;
-  }
-
-  hitRegionAt(x, y) {
-    return [...this.hitRegions].reverse().find(hit => this.containsHit(hit, x, y));
-  }
-
-  addObjectHitRegion({ id, label, x, z, y = 0, w, d, h = 0 }, pad = 10) {
-    const x0 = x - w / 2;
-    const x1 = x + w / 2;
-    const z0 = z - d / 2;
-    const z1 = z + d / 2;
-    this.addFlatHitRegion(
-      id,
-      label,
-      [
-        { x: x0, y, z: z0 },
-        { x: x1, y, z: z0 },
-        { x: x1, y: y + h, z: z1 },
-        { x: x0, y: y + h, z: z1 }
-      ],
-      pad
-    );
-  }
-
-  drawGround() {
-    const ctx = this.ctx;
-    const rect = this.canvas.getBoundingClientRect();
-    const sky = ctx.createLinearGradient(0, 0, 0, rect.height);
-    sky.addColorStop(0, "#cba273");
-    sky.addColorStop(0.45, "#e2c393");
-    sky.addColorStop(1, "#f5e4bb");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, rect.width, rect.height);
-
-    const horizon = ctx.createLinearGradient(0, rect.height * 0.14, 0, rect.height * 0.55);
-    horizon.addColorStop(0, "rgba(255,255,255,.22)");
-    horizon.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = horizon;
-    ctx.fillRect(0, 0, rect.width, rect.height);
-
-    const corners = [
-      this.project({ x: courtBounds.west, y: 0, z: courtBounds.north }),
-      this.project({ x: courtBounds.east, y: 0, z: courtBounds.north }),
-      this.project({ x: courtBounds.east, y: 0, z: courtBounds.south }),
-      this.project({ x: courtBounds.west, y: 0, z: courtBounds.south })
-    ];
-    this.polygon(corners, "rgba(239, 205, 143, .24)", "rgba(137, 95, 46, .16)", 0.7);
-  }
-
-  drawTent(x, z, scale = 1) {
-    const base = [
-      this.project({ x: x - 1.3 * scale, y: 0, z: z - 0.9 * scale }),
-      this.project({ x: x + 1.3 * scale, y: 0, z: z - 0.9 * scale }),
-      this.project({ x: x + 1.3 * scale, y: 0, z: z + 0.9 * scale }),
-      this.project({ x: x - 1.3 * scale, y: 0, z: z + 0.9 * scale })
-    ];
-    const peak = this.project({ x, y: 1.25 * scale, z });
-    this.polygon([base[0], base[1], peak], "rgba(255,255,255,.62)");
-    this.polygon([base[1], base[2], peak], "rgba(241,232,211,.72)");
-    this.polygon([base[2], base[3], peak], "rgba(226,214,190,.55)");
-  }
-
-  drawCampTents() {
-    const scale = 0.74;
-    for (let row = 0; row < 8; row++) {
-      for (let col = 0; col < 10; col++) {
-        this.drawTent(-36 + col * 4.1, -52 - row * 3.1, scale);
-        this.drawTent(-36 + col * 4.1, 52 + row * 3.1, scale);
-      }
-    }
-    for (let row = 0; row < 10; row++) {
-      for (let col = 0; col < 5; col++) {
-        this.drawTent(-74 - col * 3.6, -18 + row * 4, scale);
-        this.drawTent(74 + col * 3.6, -18 + row * 4, scale);
-      }
-    }
-  }
-
-  drawFencePanel(a, b, low = 0.2, high = CUBIT_MODEL.court.fenceHeight) {
-    const panel = [
-      this.project({ x: a.x, y: low, z: a.z }),
-      this.project({ x: b.x, y: low, z: b.z }),
-      this.project({ x: b.x, y: high, z: b.z }),
-      this.project({ x: a.x, y: high, z: a.z })
-    ];
-    this.polygon(panel, "rgba(255,255,255,.08)", "rgba(248,239,218,.26)", 0.65);
-
-    for (let i = 0; i < 5; i++) {
-      const y = 0.9 + i * 0.82;
-      const p1 = this.project({ x: a.x, y, z: a.z });
-      const p2 = this.project({ x: b.x, y, z: b.z });
-      this.ctx.save();
-      this.ctx.strokeStyle = "rgba(255,255,255,.72)";
-      this.ctx.lineWidth = 1.15;
-      this.ctx.lineCap = "round";
-      this.ctx.beginPath();
-      this.ctx.moveTo(p1.x, p1.y);
-      this.ctx.lineTo(p2.x, p2.y);
-      this.ctx.stroke();
-      this.ctx.restore();
-    }
-
-  }
-
-  drawCourtyard() {
-    const court = { left: courtBounds.west, right: courtBounds.east, top: courtBounds.north, bottom: courtBounds.south };
-    const gateHalf = CUBIT_MODEL.court.gateWidth / 2;
-    const posts = [];
-    const addPost = (x, z) => {
-      const key = `${x.toFixed(3)}:${z.toFixed(3)}`;
-      if (!posts.some(post => post.key === key)) posts.push({ key, x, z });
-    };
-    const addLinePosts = (start, end, count, mapPoint) => {
-      for (let index = 0; index < count; index++) {
-        const t = count === 1 ? 0 : index / (count - 1);
-        const value = start + (end - start) * t;
-        const point = mapPoint(value);
-        addPost(point.x, point.z);
-      }
-    };
-
-    // Pillar counts follow Exodus 27: twenty on each long side, ten on the west, and three/four/three around the gate.
-    addLinePosts(court.left, court.right, 20, x => ({ x, z: court.top }));
-    addLinePosts(court.left, court.right, 20, x => ({ x, z: court.bottom }));
-    addLinePosts(court.top, court.bottom, 10, z => ({ x: court.left, z }));
-    addLinePosts(court.top, -gateHalf, 3, z => ({ x: court.right, z }));
-    addLinePosts(-gateHalf, gateHalf, 4, z => ({ x: court.right, z }));
-    addLinePosts(gateHalf, court.bottom, 3, z => ({ x: court.right, z }));
-    posts.forEach(post => {
-      this.cuboid({
-        x: post.x,
-        z: post.z,
-        w: 0.2,
-        d: 0.2,
-        h: CUBIT_MODEL.court.fenceHeight,
-        color: "#b87836",
-        id: "posts",
-        label: "Courtyard Posts and Linen Fence"
-      });
-      this.cuboid({ x: post.x, z: post.z, y: CUBIT_MODEL.court.fenceHeight, w: 0.38, d: 0.38, h: 0.2, color: "#d2d1c8" });
-    });
-
-    [
-      [{ x: court.left, z: court.top }, { x: court.right, z: court.top }],
-      [{ x: court.right, z: court.bottom }, { x: court.left, z: court.bottom }],
-      [{ x: court.left, z: court.bottom }, { x: court.left, z: court.top }],
-      [{ x: court.right, z: court.top }, { x: court.right, z: -gateHalf }],
-      [{ x: court.right, z: gateHalf }, { x: court.right, z: court.bottom }]
-    ].forEach(([a, b]) => this.drawFencePanel(a, b));
-
-    [
-      { x: court.right, z: -gateHalf },
-      { x: court.right, z: gateHalf }
-    ].forEach(post => {
-      this.cuboid({ x: post.x, z: post.z, w: 0.28, d: 0.28, h: CUBIT_MODEL.court.fenceHeight, color: "#c17a35" });
-      this.cuboid({ x: post.x, z: post.z, y: CUBIT_MODEL.court.fenceHeight, w: 0.44, d: 0.44, h: 0.22, color: "#d9d7ce" });
-    });
-
-    this.drawGate(court.right, gateHalf);
-  }
-
-  drawGate(x, gateHalf) {
-    const stripes = [
-      { z0: -gateHalf, z1: -gateHalf * 0.33, color: "rgba(70, 105, 190, .72)" },
-      { z0: -gateHalf * 0.33, z1: gateHalf * 0.33, color: "rgba(154, 78, 138, .72)" },
-      { z0: gateHalf * 0.33, z1: gateHalf, color: "rgba(197, 75, 52, .72)" }
-    ];
-    stripes.forEach(stripe => {
-      const panel = [
-        this.project({ x, y: 0.05, z: stripe.z0 }),
-        this.project({ x, y: CUBIT_MODEL.court.fenceHeight, z: stripe.z0 }),
-        this.project({ x, y: CUBIT_MODEL.court.fenceHeight, z: stripe.z1 }),
-        this.project({ x, y: 0.05, z: stripe.z1 })
-      ];
-      this.polygon(panel, stripe.color, "rgba(255,255,255,.35)", 0.75);
-    });
-    [-gateHalf, gateHalf].forEach(z => this.cuboid({ x, z, w: 0.2, d: 0.2, h: CUBIT_MODEL.court.fenceHeight, color: "#eadfcf" }));
-    this.addFlatHitRegion("gate", "The Courtyard Gate", [
-      { x, y: 0, z: -gateHalf },
-      { x, y: CUBIT_MODEL.court.fenceHeight, z: -gateHalf },
-      { x, y: CUBIT_MODEL.court.fenceHeight, z: gateHalf },
-      { x, y: 0, z: gateHalf }
-    ], 18);
-  }
-
-  drawTabernacle() {
-    const tent = {
-      left: tabernacleBounds.west,
-      right: tabernacleBounds.east,
-      top: tabernacleBounds.north,
-      bottom: tabernacleBounds.south,
-      veil: tabernacleBounds.veil
-    };
-    const height = CUBIT_MODEL.tabernacle.height;
-    const centerX = (tent.left + tent.right) / 2;
-
-    this.cuboid({ x: centerX, z: 0, w: CUBIT_MODEL.tabernacle.length, d: CUBIT_MODEL.tabernacle.width, h: 0.22, color: "#c7a86a" });
-
-    const farWall = { z: tent.top + 0.12, d: 0.24 };
-    this.cuboid({ x: centerX, z: farWall.z, w: CUBIT_MODEL.tabernacle.length, d: farWall.d, h: height, color: "#d2a33a" });
-    this.cuboid({ x: tent.left, z: 0, w: 0.24, d: CUBIT_MODEL.tabernacle.width, h: height, color: "#b98131" });
-
-    for (let x = tent.left + 0.7; x < tent.right; x += 1.45) {
-      this.drawModelLine(
-        [
-          { x, y: 0.35, z: tent.top + 0.02 },
-          { x, y: height - 0.15, z: tent.top + 0.02 }
-        ],
-        "rgba(120, 75, 23, .34)",
-        0.9
-      );
-    }
-
-    const coveringBack = [
-      { x: tent.left - 1.0, y: height + 0.55, z: tent.top - 0.95 },
-      { x: tent.right + 1.0, y: height + 0.55, z: tent.top - 0.95 },
-      { x: tent.right + 1.0, y: 0.25, z: tent.top - 1.2 },
-      { x: tent.left - 1.0, y: 0.25, z: tent.top - 1.2 }
-    ];
-    this.polygon(coveringBack.map(point => this.project(point)), "rgba(69, 45, 35, .76)", "rgba(38, 26, 22, .35)", 1);
-    this.addPolygonHitRegion("coverings", "Tabernacle Coverings", coveringBack);
-
-    const redLayer = [
-      { x: tent.left - 0.7, y: height + 0.45, z: tent.top - 0.45 },
-      { x: tent.right + 0.7, y: height + 0.45, z: tent.top - 0.45 },
-      { x: tent.right + 0.7, y: 1.0, z: tent.top - 0.5 },
-      { x: tent.left - 0.7, y: 1.0, z: tent.top - 0.5 }
-    ];
-    this.polygon(redLayer.map(point => this.project(point)), "rgba(150, 59, 50, .8)", "rgba(255,255,255,.16)", 0.8);
-    this.addPolygonHitRegion("coverings", "Tabernacle Coverings", redLayer);
-
-    const linenRoof = [
-      { x: tent.left - 0.65, y: height + 0.8, z: tent.top - 0.15 },
-      { x: tent.right + 0.65, y: height + 0.8, z: tent.top - 0.15 },
-      { x: tent.right + 0.55, y: height + 0.25, z: tent.bottom - 1.2 },
-      { x: tent.left - 0.55, y: height + 0.25, z: tent.bottom - 1.2 }
-    ];
-    this.polygon(linenRoof.map(point => this.project(point)), "rgba(245, 224, 185, .9)", "rgba(92, 55, 30, .2)", 0.9);
-    this.addPolygonHitRegion("coverings", "Tabernacle Coverings", linenRoof);
-
-    const blueTrim = [
-      { x: tent.left - 0.55, y: height + 0.42, z: tent.bottom - 1.0 },
-      { x: tent.right + 0.55, y: height + 0.42, z: tent.bottom - 1.0 },
-      { x: tent.right + 0.45, y: height - 0.05, z: tent.bottom - 0.72 },
-      { x: tent.left - 0.45, y: height - 0.05, z: tent.bottom - 0.72 }
-    ];
-    this.polygon(blueTrim.map(point => this.project(point)), "rgba(54, 105, 181, .82)", "rgba(255,255,255,.18)", 0.7);
-    this.addPolygonHitRegion("coverings", "Tabernacle Coverings", blueTrim);
-
-    this.drawModelLine(
-      [
-        { x: tent.left, y: 0.3, z: tent.bottom },
-        { x: tent.right, y: 0.3, z: tent.bottom }
-      ],
-      "rgba(139, 92, 39, .75)",
-      2
-    );
-
-    for (let x = tent.left + 2; x < tent.right; x += 2) {
-      this.cuboid({ x, z: tent.bottom, w: 0.16, d: 0.16, h: height, color: "#d6a33d" });
-    }
-
-    const veilStripes = [
-      { z0: tent.top, z1: -1.65, color: "rgba(49, 93, 178, .65)" },
-      { z0: -1.65, z1: 1.65, color: "rgba(124, 68, 138, .7)" },
-      { z0: 1.65, z1: tent.bottom, color: "rgba(181, 72, 50, .68)" }
-    ];
-    veilStripes.forEach(stripe => {
-      const panel = [
-        { x: tent.veil, y: 0.15, z: stripe.z0 },
-        { x: tent.veil, y: height - 0.2, z: stripe.z0 },
-        { x: tent.veil, y: height - 0.2, z: stripe.z1 },
-        { x: tent.veil, y: 0.15, z: stripe.z1 }
-      ];
-      this.polygon(panel.map(point => this.project(point)), stripe.color, "rgba(255,255,255,.2)", 0.5);
-    });
-    this.addPolygonHitRegion("innerVeil", "The Inner Veil", [
-      { x: tent.veil, y: 0.15, z: tent.top },
-      { x: tent.veil, y: height - 0.2, z: tent.top },
-      { x: tent.veil, y: height - 0.2, z: tent.bottom },
-      { x: tent.veil, y: 0.15, z: tent.bottom }
-    ]);
-
-    const entranceStripes = [
-      { z0: tent.top, z1: -1.65, color: "rgba(55, 103, 184, .72)" },
-      { z0: -1.65, z1: 1.65, color: "rgba(146, 82, 139, .75)" },
-      { z0: 1.65, z1: tent.bottom, color: "rgba(201, 82, 54, .74)" }
-    ];
-    entranceStripes.forEach(stripe => {
-      const panel = [
-        { x: tent.right + 0.1, y: 0, z: stripe.z0 },
-        { x: tent.right + 0.1, y: height, z: stripe.z0 },
-        { x: tent.right + 0.1, y: height, z: stripe.z1 },
-        { x: tent.right + 0.1, y: 0, z: stripe.z1 }
-      ];
-      this.polygon(panel.map(point => this.project(point)), stripe.color, "rgba(255,255,255,.22)", 0.65);
-    });
-    this.addPolygonHitRegion("entranceVeil", "The Entrance Veil", [
-      { x: tent.right + 0.1, y: 0, z: tent.top },
-      { x: tent.right + 0.1, y: height, z: tent.top },
-      { x: tent.right + 0.1, y: height, z: tent.bottom },
-      { x: tent.right + 0.1, y: 0, z: tent.bottom }
-    ]);
-
-    [-4, -2, 0, 2, 4].forEach(z => this.cuboid({ x: tent.right + 0.08, z, w: 0.2, d: 0.2, h: height, color: "#c89036" }));
-    [-3.5, -1.2, 1.2, 3.5].forEach(z => this.cuboid({ x: tent.veil, z, w: 0.18, d: 0.18, h: height, color: "#c89036" }));
-  }
-
-  drawSmoke(x, z, baseY, drift = 0) {
-    const ctx = this.ctx;
-    ctx.save();
-    for (let i = 0; i < 9; i++) {
-      const p = this.project({ x: x + drift * i * 0.18, y: baseY + i * 1.6, z: z - i * 0.3 });
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, 11 + i * 2.6, 7 + i * 1.8, -0.35, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(238, 232, 216, ${0.24 - i * 0.018})`;
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  drawFire(x, z) {
-    const center = this.project({ x, y: 2.0, z });
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(center.x - 12, center.y + 12);
-    ctx.quadraticCurveTo(center.x - 4, center.y - 26, center.x + 4, center.y - 5);
-    ctx.quadraticCurveTo(center.x + 15, center.y - 28, center.x + 12, center.y + 12);
-    ctx.closePath();
-    ctx.fillStyle = "rgba(239, 111, 32, .88)";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(center.x - 5, center.y + 9);
-    ctx.quadraticCurveTo(center.x, center.y - 18, center.x + 7, center.y + 9);
-    ctx.closePath();
-    ctx.fillStyle = "rgba(255, 218, 82, .95)";
-    ctx.fill();
-    ctx.restore();
-  }
-
-  drawModelLine(points, color, width = 2.4) {
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    points.map(point => this.project(point)).forEach((point, index) => {
-      if (index === 0) ctx.moveTo(point.x, point.y);
-      else ctx.lineTo(point.x, point.y);
-    });
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  drawProjectedEllipse(point, rx, ry, fill, stroke = null, width = 1) {
-    const center = this.project(point);
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(center.x, center.y, rx, ry, -this.yaw, 0, Math.PI * 2);
-    ctx.fillStyle = fill;
-    ctx.fill();
-    if (stroke) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  drawObjectFocusGlow(obj) {
-    if (this.hovered !== obj.id) return;
-
-    const baseY = Math.max(0.04, obj.y || 0);
-    const topY = baseY + (obj.h || 1.5) + 0.45;
-    const center = this.project({ x: obj.x, y: baseY, z: obj.z });
-    const top = this.project({ x: obj.x, y: topY, z: obj.z });
-    const footprint = Math.max(obj.w || 1, obj.d || 1);
-    const floorRx = Math.max(18, this.zoom * footprint * 0.72);
-    const floorRy = Math.max(7, this.zoom * Math.max(obj.d || 1, 0.9) * 0.28);
-    const bloomRadius = Math.max(22, floorRx * 0.8);
-    const ctx = this.ctx;
-
-    ctx.save();
-    ctx.globalCompositeOperation = "screen";
-    ctx.shadowColor = "rgba(255, 201, 96, 0.34)";
-    ctx.shadowBlur = Math.max(16, floorRx * 0.28);
-    ctx.beginPath();
-    ctx.ellipse(center.x, center.y, floorRx, floorRy, -this.yaw, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255, 216, 128, 0.18)";
-    ctx.fill();
-
-    const bloom = ctx.createRadialGradient(top.x, top.y, 2, top.x, top.y, bloomRadius);
-    bloom.addColorStop(0, "rgba(255, 239, 178, 0.2)");
-    bloom.addColorStop(0.5, "rgba(255, 204, 103, 0.08)");
-    bloom.addColorStop(1, "rgba(255, 204, 103, 0)");
-    ctx.shadowBlur = 0;
-    ctx.beginPath();
-    ctx.ellipse(top.x, top.y, bloomRadius * 0.85, bloomRadius * 0.55, -0.12, 0, Math.PI * 2);
-    ctx.fillStyle = bloom;
-    ctx.fill();
-    ctx.restore();
-  }
-
-  drawAltar(obj) {
-    this.cuboid({ ...obj, color: "#9d542a", id: obj.id, label: obj.label });
-    const inset = 0.75;
-    const top = [
-      this.project({ x: obj.x - obj.w / 2 + inset, y: obj.h + 0.06, z: obj.z - obj.d / 2 + inset }),
-      this.project({ x: obj.x + obj.w / 2 - inset, y: obj.h + 0.06, z: obj.z - obj.d / 2 + inset }),
-      this.project({ x: obj.x + obj.w / 2 - inset, y: obj.h + 0.06, z: obj.z + obj.d / 2 - inset }),
-      this.project({ x: obj.x - obj.w / 2 + inset, y: obj.h + 0.06, z: obj.z + obj.d / 2 - inset })
-    ];
-    this.polygon(top, "rgba(67, 34, 21, .84)", "rgba(246, 177, 75, .7)", 1.1);
-    [-1, 1].forEach(dx => {
-      [-1, 1].forEach(dz => {
-        this.cuboid({
-          x: obj.x + dx * (obj.w / 2 - 0.35),
-          z: obj.z + dz * (obj.d / 2 - 0.35),
-          y: obj.h,
-          w: 0.42,
-          d: 0.42,
-          h: 0.55,
-          color: "#c97634"
-        });
-      });
-    });
-    this.drawFire(obj.x, obj.z);
-  }
-
-  drawLaver(obj) {
-    this.addObjectHitRegion({ ...obj, w: 2.7, d: 2.7, h: 1.6 }, 12);
-    this.drawProjectedEllipse(
-      { x: obj.x, y: 0.1, z: obj.z },
-      Math.max(7, this.zoom * 0.62),
-      Math.max(3, this.zoom * 0.26),
-      "#8f622f",
-      "rgba(255, 230, 166, .46)",
-      1
-    );
-    this.cuboid({ x: obj.x, z: obj.z, y: 0.12, w: 0.42, d: 0.42, h: 0.76, color: "#a66a2e" });
-
-    const ctx = this.ctx;
-    const top = this.project({ x: obj.x, y: 1.34, z: obj.z });
-    const bottom = this.project({ x: obj.x, y: 0.72, z: obj.z });
-    const rxTop = Math.max(15, this.zoom * obj.w * 0.58);
-    const ryTop = Math.max(5.5, this.zoom * obj.d * 0.2);
-    const rxBottom = rxTop * 0.52;
-    const ryBottom = ryTop * 0.68;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(top.x - rxTop, top.y);
-    ctx.bezierCurveTo(top.x - rxTop * 0.9, top.y + ryTop * 1.25, bottom.x - rxBottom, bottom.y + ryBottom * 0.2, bottom.x - rxBottom, bottom.y);
-    ctx.quadraticCurveTo(bottom.x, bottom.y + ryBottom, bottom.x + rxBottom, bottom.y);
-    ctx.bezierCurveTo(bottom.x + rxBottom, bottom.y + ryBottom * 0.2, top.x + rxTop * 0.9, top.y + ryTop * 1.25, top.x + rxTop, top.y);
-    ctx.quadraticCurveTo(top.x, top.y + ryTop * 0.8, top.x - rxTop, top.y);
-    ctx.closePath();
-    ctx.fillStyle = "#b87934";
-    ctx.strokeStyle = "rgba(92, 54, 25, .5)";
-    ctx.lineWidth = 1.2;
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    this.drawProjectedEllipse(
-      { x: obj.x, y: 1.36, z: obj.z },
-      rxTop,
-      ryTop,
-      "#cf8b3b",
-      "rgba(255, 237, 184, .8)",
-      1.35
-    );
-    this.drawProjectedEllipse(
-      { x: obj.x, y: 1.39, z: obj.z },
-      rxTop * 0.72,
-      ryTop * 0.56,
-      "rgba(137, 205, 225, .92)",
-      "rgba(255,255,255,.78)",
-      0.95
-    );
-    this.drawProjectedEllipse(
-      { x: obj.x - 0.25, y: 1.42, z: obj.z - 0.08 },
-      rxTop * 0.28,
-      ryTop * 0.2,
-      "rgba(238, 255, 255, .38)"
-    );
-  }
-
-  drawLampstand(obj) {
-    this.addObjectHitRegion(obj, 14);
-    this.cuboid({ x: obj.x, z: obj.z, y: 0, w: 0.8, d: 0.5, h: 0.18, color: "#c99123" });
-    this.drawModelLine(
-      [
-        { x: obj.x, y: 0.16, z: obj.z },
-        { x: obj.x, y: obj.h, z: obj.z }
-      ],
-      "#dca52d",
-      2.6
-    );
-    [-0.65, -0.43, -0.22, 0.22, 0.43, 0.65].forEach(offset => {
-      const side = Math.sign(offset);
-      const startY = 0.95 + Math.abs(offset) * 0.55;
-      this.drawModelLine(
-        [
-          { x: obj.x, y: startY, z: obj.z },
-          { x: obj.x + side * Math.abs(offset) * 0.72, y: startY + 0.52, z: obj.z },
-          { x: obj.x + offset, y: obj.h - Math.abs(offset) * 0.18, z: obj.z }
-        ],
-        "#e1b43d",
-        2.25
-      );
-    });
-    [-0.72, -0.48, -0.24, 0, 0.24, 0.48, 0.72].forEach(offset => {
-      this.drawProjectedEllipse(
-        { x: obj.x + offset, y: obj.h + 0.08, z: obj.z },
-        3.6,
-        2.3,
-        "#fff0a8",
-        "#b97718",
-        0.8
-      );
-    });
-  }
-
-  drawShewbreadTable(obj) {
-    this.cuboid({ ...obj, color: "#b77a2d", id: obj.id, label: obj.label });
-    [-0.62, -0.36, -0.1, 0.16, 0.42, 0.68].forEach((offset, index) => {
-      [-0.22, 0.22].forEach(row => {
-        this.drawProjectedEllipse(
-          { x: obj.x + offset, y: obj.h + 0.12, z: obj.z + row },
-          2.2,
-          1.3,
-          index % 2 ? "#f0ce78" : "#f4dc92",
-          "rgba(124, 80, 28, .35)",
-          0.55
-        );
-      });
-    });
-    [-1, 1].forEach(dx => {
-      [-1, 1].forEach(dz => {
-        this.cuboid({
-          x: obj.x + dx * 0.72,
-          z: obj.z + dz * 0.28,
-          y: -0.05,
-          w: 0.12,
-          d: 0.12,
-          h: 0.85,
-          color: "#8c571f"
-        });
-      });
-    });
-  }
-
-  drawIncenseAltar(obj) {
-    this.cuboid({ ...obj, color: "#c9932e", id: obj.id, label: obj.label });
-    [-1, 1].forEach(dx => {
-      [-1, 1].forEach(dz => {
-        this.cuboid({
-          x: obj.x + dx * 0.36,
-          z: obj.z + dz * 0.36,
-          y: obj.h,
-          w: 0.16,
-          d: 0.16,
-          h: 0.28,
-          color: "#f0c85a"
-        });
-      });
-    });
-    this.drawProjectedEllipse(
-      { x: obj.x, y: obj.h + 0.2, z: obj.z },
-      4.2,
-      2.4,
-      "rgba(80, 54, 34, .35)",
-      "rgba(248, 223, 150, .55)",
-      0.8
-    );
-    this.drawSmoke(obj.x, obj.z, obj.h + 0.15, -0.12);
-  }
-
-  drawArk(obj) {
-    this.cuboid({ ...obj, color: "#c69524", id: obj.id, label: obj.label });
-    const seat = [
-      this.project({ x: obj.x - obj.w / 2 - 0.08, y: obj.h + 0.16, z: obj.z - obj.d / 2 - 0.08 }),
-      this.project({ x: obj.x + obj.w / 2 + 0.08, y: obj.h + 0.16, z: obj.z - obj.d / 2 - 0.08 }),
-      this.project({ x: obj.x + obj.w / 2 + 0.08, y: obj.h + 0.16, z: obj.z + obj.d / 2 + 0.08 }),
-      this.project({ x: obj.x - obj.w / 2 - 0.08, y: obj.h + 0.16, z: obj.z + obj.d / 2 + 0.08 })
-    ];
-    this.polygon(seat, "#f3cc58", "rgba(255,255,255,.45)", 0.8);
-    [-0.55, 0.55].forEach(offset => {
-      this.drawModelLine(
-        [
-          { x: obj.x + offset, y: obj.h + 0.18, z: obj.z },
-          { x: obj.x + offset * 0.55, y: obj.h + 0.88, z: obj.z - 0.16 },
-          { x: obj.x, y: obj.h + 0.55, z: obj.z }
-        ],
-        "#fff0aa",
-        1.8
-      );
-    });
-  }
-
-  drawSlaughterTable(x, z) {
-    this.cuboid({ x, z, y: 0.5, w: 3.8, d: 1.65, h: 0.22, color: "#c49449" });
-    [-1, 1].forEach(dx => {
-      [-1, 1].forEach(dz => {
-        this.cuboid({ x: x + dx * 1.45, z: z + dz * 0.58, w: 0.18, d: 0.18, h: 0.52, color: "#8b5b2b" });
-      });
-    });
-  }
-
-  drawPriest(x, z) {
-    const hitPoints = [
-      { x: x - 1.15, y: 0, z: z - 0.95 },
-      { x: x + 1.15, y: 0, z: z - 0.95 },
-      { x: x + 1.15, y: 0, z: z + 0.95 },
-      { x: x - 1.15, y: 0, z: z + 0.95 },
-      { x: x - 1.15, y: 4.15, z: z - 0.95 },
-      { x: x + 1.15, y: 4.15, z: z - 0.95 },
-      { x: x + 1.15, y: 4.15, z: z + 0.95 },
-      { x: x - 1.15, y: 4.15, z: z + 0.95 }
-    ].map(point => this.project(point));
-    const minX = Math.min(...hitPoints.map(point => point.x));
-    const maxX = Math.max(...hitPoints.map(point => point.x));
-    const minY = Math.min(...hitPoints.map(point => point.y));
-    const maxY = Math.max(...hitPoints.map(point => point.y));
-    this.hitRegions.push({
-      id: "priest",
-      label: "The Priest in the Sanctuary",
-      x: minX - 22,
-      y: minY - 22,
-      w: maxX - minX + 44,
-      h: maxY - minY + 44,
-      cx: (minX + maxX) / 2
-    });
-    this.priestPickRegion = {
-      x: minX - 44,
-      y: minY - 44,
-      w: maxX - minX + 88,
-      h: maxY - minY + 88
-    };
-
-    const ctx = this.ctx;
-    const shadow = this.project({ x, y: 0.03, z });
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(shadow.x, shadow.y, Math.max(8, this.zoom * 0.8), Math.max(3, this.zoom * 0.28), -this.yaw, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(64, 43, 22, .18)";
-    ctx.fill();
-    ctx.restore();
-
-    this.polygon(
-      [
-        this.project({ x: x - 0.42, y: 3.05, z }),
-        this.project({ x: x + 0.42, y: 3.05, z }),
-        this.project({ x: x + 0.72, y: 0.08, z: z + 0.05 }),
-        this.project({ x: x - 0.72, y: 0.08, z: z + 0.05 })
-      ],
-      "rgba(250, 247, 237, .96)",
-      "rgba(165, 126, 72, .38)",
-      0.85
-    );
-    this.polygon(
-      [
-        this.project({ x: x - 0.1, y: 2.96, z: z + 0.01 }),
-        this.project({ x: x + 0.14, y: 2.96, z: z + 0.01 }),
-        this.project({ x: x + 0.18, y: 0.16, z: z + 0.04 }),
-        this.project({ x: x - 0.16, y: 0.16, z: z + 0.04 })
-      ],
-      "rgba(50, 91, 166, .78)"
-    );
-    this.drawModelLine(
-      [
-        { x: x - 0.48, y: 2.62, z },
-        { x: x - 0.96, y: 1.6, z: z + 0.12 }
-      ],
-      "rgba(232, 222, 202, .95)",
-      2.4
-    );
-    this.drawModelLine(
-      [
-        { x: x + 0.48, y: 2.62, z },
-        { x: x + 0.9, y: 1.6, z: z - 0.08 }
-      ],
-      "rgba(232, 222, 202, .95)",
-      2.4
-    );
-
-    const head = this.project({ x, y: 3.5, z });
-    const radius = Math.max(5.2, this.zoom * 0.34);
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(head.x, head.y, radius, 0, Math.PI * 2);
-    ctx.fillStyle = "#b97743";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(83, 45, 25, .26)";
-    ctx.stroke();
-    const turban = this.project({ x, y: 3.8, z });
-    ctx.beginPath();
-    ctx.ellipse(turban.x, turban.y, radius * 1.15, radius * 0.42, -this.yaw, 0, Math.PI * 2);
-    ctx.fillStyle = "#f4eee0";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(126, 94, 58, .28)";
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  drawCourtyardFurniture() {
-    const tablePositions = [
-      [15, -9],
-      [15, 9],
-      [33, -11],
-      [33, 11],
-      [41, -6],
-      [41, 6]
-    ];
-    tablePositions.forEach(([x, z]) => this.drawSlaughterTable(x, z));
-    this.drawSmoke(25, 0, 2.2, 0.35);
-    this.drawPriest(10.5, 3.6);
-  }
-
-  drawObjects() {
-    const sorted = [...sceneObjects].sort((a, b) => this.project({ x: a.x, z: a.z }).depth - this.project({ x: b.x, z: b.z }).depth);
-    sorted.forEach(obj => {
-      if (obj.hidden || obj.gate) return;
-      this.drawObjectFocusGlow(obj);
-      if (obj.id === "altar") this.drawAltar(obj);
-      else if (obj.id === "laver") this.drawLaver(obj);
-      else if (obj.id === "lampstand") this.drawLampstand(obj);
-      else if (obj.id === "shewbread") this.drawShewbreadTable(obj);
-      else if (obj.id === "incense") this.drawIncenseAltar(obj);
-      else if (obj.id === "ark") this.drawArk(obj);
-      else this.cuboid({ ...obj, id: obj.id, label: obj.label });
-    });
-  }
-
-  roundRect(x, y, w, h, r) {
-    const ctx = this.ctx;
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  draw() {
-    this.hitRegions = [];
-    this.priestPickRegion = null;
-    this.drawGround();
-    this.drawCampTents();
-    this.drawCourtyard();
-    this.drawTabernacle();
-    this.drawCourtyardFurniture();
-    this.drawObjects();
-  }
-
-  animate() {
-    if (this.needsDraw) {
-      this.draw();
-      this.needsDraw = false;
-    }
-    requestAnimationFrame(() => this.animate());
-  }
-}
-
 function init() {
   applySiteCopy();
-  renderPhases();
+  renderWalk();
   renderMinistry();
   renderPriestlyAttire();
   renderFeastTabs();
@@ -3010,7 +2063,10 @@ function init() {
   renderFocus1844();
   renderFaq();
   renderExplorerAi();
+  bindWalk();
+  bindAttire();
   bindUi();
+  if (!document.body.dataset.view) setView(currentView);
 }
 
 init();

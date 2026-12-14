@@ -276,3 +276,55 @@ export const priestlyAttire = [
       "The antitypical Day of Atonement calls us to humility, honest confession, confidence in Christ, and a willingness to let Him remove the sin we are tempted merely to excuse.",
   }
 ];
+
+// The order the Priestly Attire room tells the story in. The high priest is dressed
+// in the order Moses clothed Aaron (Leviticus 8:7-9): coat, girdle, robe, ephod, breastplate,
+// Urim and Thummim, mitre, golden plate.
+export const attireStory = [
+  {
+    id: "ordinary",
+    figure: "ordinary",
+    label: "Ordinary priest",
+    title: "The Ordinary Priest",
+    intro: "Every priest wore the same plain linen. Clean, simple, and set apart for service.",
+    garments: ["linen-tunic", "linen-breeches", "ordinary-sash", "head-covering"]
+  },
+  {
+    id: "high",
+    figure: "high",
+    label: "High priest",
+    title: "Aaron Dressed for Glory",
+    intro: "Then Moses dressed Aaron in garments “for glory and for beauty”, layer upon layer, as you scroll.",
+    garments: [
+      "embroidered-tunic",
+      "high-priest-sash",
+      "blue-robe",
+      "bells-pomegranates",
+      "ephod",
+      "shoulder-stones",
+      "breastplate",
+      "urim-thummim",
+      "mitre",
+      "golden-plate"
+    ]
+  },
+  {
+    id: "atonement",
+    figure: "atonement",
+    label: "Day of Atonement",
+    title: "The Day of Atonement",
+    intro: "Once a year the high priest laid all that glory aside and entered the Most Holy Place in plain, holy linen.",
+    garments: ["holy-linen-garments"]
+  }
+];
+
+// Which of the high priest's outer garments are on the figure once a garment has been put on.
+export const attireLayerOf = {
+  "blue-robe": "blue-robe",
+  "bells-pomegranates": "blue-robe",
+  ephod: "ephod",
+  "shoulder-stones": "ephod",
+  breastplate: "breastplate",
+  "urim-thummim": "breastplate",
+  "golden-plate": "golden-plate"
+};

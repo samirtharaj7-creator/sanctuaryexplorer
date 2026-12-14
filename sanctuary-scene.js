@@ -25,7 +25,9 @@ const STUDY_PATH_SETTINGS = {
 };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const ease = t => t * t * t * (t * (t * 6 - 15) + 10);
+// smootherstep; clamped because floating point can land a hair past 1 near the end,
+// and a curve sampled past 1 has no point there (getPointAt throws)
+const ease = t => Math.min(1, Math.max(0, t * t * t * (t * (t * 6 - 15) + 10)));
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -796,7 +798,8 @@ export class SanctuaryThreeScene {
 
   // ---------- guided camera flight ----------
   flyTo(to, look, { instant = false, speed = 24, minDuration = 2.4, duration = null } = {}) {
-    if (instant || reducedMotion()) {
+    // Already standing there: a zero-length flight path makes the curve return no point.
+    if (instant || reducedMotion() || this.camPos.distanceToSquared(to) < 1e-4) {
       this.camPos.copy(to);
       this.camLook.copy(look);
       this.flight = null;
