@@ -1277,11 +1277,15 @@ export class SanctuaryThreeScene {
         actor.userData.yawTarget = endYaw;
         if (!actor.userData.wasVisible) actor.userData.yaw = endYaw;
       }
-      figure.setPose(pose);
+      if (pose === "walk" && state.lookAt) this.walkOn(actor, state.lookAt);
+      else figure.setPose(pose);
       return;
     }
 
     let points = this.route(actor.position, end);
+    // a walker carries straight on past its mark instead of stopping there
+    const beyond = pose === "walk" && state.lookAt ? this.walkOnPoint(end, state.lookAt) : null;
+    if (beyond) points = [...points, ...this.route(end, beyond).slice(1)];
     let lengths = [0];
     for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + points[i].distanceTo(points[i - 1]));
     let total = lengths[lengths.length - 1];
@@ -1304,9 +1308,48 @@ export class SanctuaryThreeScene {
       t: 0,
       duration: Math.max(duration, total / speed),
       endYaw: Number.isFinite(endYaw) ? endYaw : actor.userData.yaw,
-      pose
+      pose: beyond ? "stand" : pose
     };
     figure.setPose(pose === "walk" ? "walk" : "stand");
+  }
+
+  // A figure staged as walking keeps going the way it faces for a few steps, then stops,
+  // rather than treading in place.
+  walkOnPoint(from, lookAt) {
+    const aim = vector(lookAt);
+    const dx = aim.x - from.x;
+    const dz = aim.z - from.z;
+    const full = Math.hypot(dx, dz);
+    if (full < 0.3) return null;
+    // the same distance for every walker, so a man and the animal he leads stay apart
+    const scale = 5 / full;
+    const to = this.keepClear(new THREE.Vector3(from.x + dx * scale, 0, from.z + dz * scale));
+    to.y = groundAt(to.x, to.z);
+    return to;
+  }
+
+  walkOn(actor, lookAt) {
+    const from = actor.position.clone();
+    const to = this.walkOnPoint(from, lookAt);
+    if (!to) {
+      actor.userData.figure.setPose("stand");
+      return;
+    }
+    const dx = to.x - from.x;
+    const dz = to.z - from.z;
+    const points = this.route(from, to);
+    const lengths = [0];
+    for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + points[i].distanceTo(points[i - 1]));
+    actor.userData.move = {
+      points,
+      lengths,
+      total: lengths[lengths.length - 1],
+      t: 0,
+      duration: 7,
+      endYaw: Math.atan2(dx, dz),
+      pose: "stand"
+    };
+    actor.userData.figure.setPose("walk");
   }
 
   pointAlong(points, lengths, distance) {
