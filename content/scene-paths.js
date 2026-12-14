@@ -123,7 +123,7 @@ export const CINEMATIC_PATHS = {
         actors: ["sinner", "lamb", "priestActor"],
         hold: 11600,
         actorStates: {
-          sinner: { position: [33.5, 0, 4.6], lookAt: [31.3, 0, 4], pose: "handsOn" },
+          sinner: { position: [32.03, 0, 3.25], lookAt: [31.63, 0, 3.93], pose: "handsOnLow" },
           lamb: { position: [31.1, 0, 4], lookAt: [25, 0, 0], pose: "bow" },
           priestActor: { position: [23.7, 0, -5], lookAt: [31, 0, 4], pose: "reverent" }
         }
@@ -526,7 +526,7 @@ export const CINEMATIC_PATHS = {
         actors: ["highPriest", "liveGoat", "fitMan", "familyA", "familyB"],
         hold: 11600,
         actorStates: {
-          highPriest: { position: [39.6, 0, 2.2], lookAt: [42.4, 0, 2.1], pose: "handsOn" },
+          highPriest: { position: [40.91, 0, 1.14], lookAt: [40.95, 0, 2.15], pose: "handsOn" },
           liveGoat: { position: [42.4, 0, 2.1], lookAt: [39.6, 0, 2.2], pose: "bow" },
           fitMan: { position: [45.6, 0, 1.4], lookAt: [42.4, 0, 2.1], pose: "reverent" },
           familyA: { position: [47, 0, -4], lookAt: [42.4, 0, 2.1], pose: "reverent" },

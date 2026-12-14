@@ -127,7 +127,10 @@ const POSES = {
   walk: { spine: 0.04, head: 0.04, aL: [0.04, 0.08], aR: [0.04, 0.08], eL: -0.2, eR: -0.2 },
   reverent: { spine: 0.07, head: 0.34, aL: [-0.42, -0.3], aR: [-0.42, -0.3], eL: -1.25, eR: -1.25 },
   bow: { spine: 0.5, head: 0.38, aL: [-0.18, 0.02], aR: [-0.18, 0.02], eL: -0.25, eR: -0.25 },
-  handsOn: { spine: 0.62, head: 0.28, aL: [-0.92, 0.1], aR: [-0.92, 0.1], eL: -0.38, eR: -0.38 },
+  handsOn: { spine: 0.62, head: 0.28, aL: [-0.92, -0.18], aR: [-0.92, -0.18], eL: -0.38, eR: -0.38 },
+  // the same laying on of hands, bent lower for a lamb and reaching higher for a bull
+  handsOnLow: { spine: 1.05, head: 0.3, aL: [-1.05, -0.16], aR: [-1.05, -0.16], eL: -0.15, eR: -0.15 },
+  handsOnHigh: { spine: 0.18, head: 0.05, aL: [-1.3, -0.18], aR: [-1.3, -0.18], eL: -0.25, eR: -0.25 },
   receive: { spine: 0.05, head: 0.16, aL: [-0.72, 0.14], aR: [-0.72, 0.14], eL: -0.8, eR: -0.8 },
   carryBasin: { spine: 0.02, head: 0.14, aL: [-0.5, -0.26], aR: [-0.5, -0.26], eL: -1.08, eR: -1.08, prop: "basin" },
   wash: { spine: 0.4, head: 0.32, aL: [-0.95, -0.16], aR: [-0.95, -0.16], eL: -0.55, eR: -0.55 },

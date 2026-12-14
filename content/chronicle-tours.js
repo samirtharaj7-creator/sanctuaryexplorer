@@ -20,7 +20,8 @@ const AT_GATE = {
 };
 // the slaughter place beside the altar, where the worshipper's hand rests on the offering
 const SLAUGHTER = { camera: [36.5, 5, 14.5], target: [31.4, 1.4, 4.2] };
-const AT_SLAUGHTER = { position: [33.5, 0, 4.6], lookAt: [32.25, 0, 4.3] };
+// beside the goat's lowered head, so the laid-on hand rests on it (worked out from the hands-on pose's reach)
+const AT_SLAUGHTER = { position: [31.52, 0, 2.69], lookAt: [31, 0, 3.56] };
 const GOAT_DOWN = { position: [32.25, 0, 4.3], lookAt: [25, 0, 0], pose: "bow" };
 // inside the Holy Place (new-model coordinates)
 const LAMPSTAND = { camera: [-15.6, 4.3, -2.0], target: [-10.2, 2.5, 2.6] };
@@ -32,7 +33,7 @@ const STAGING = {
     // The swallowed testimony
     { ...HOME_VIEW, actors: ["sinner", "familyA", "familyB"], actorStates: { sinner: { position: HOME, lookAt: [140, 0, 4], pose: "bow" }, ...FAMILY } },
     // The law names me
-    { camera: [139, 3.6, 8.4], target: [134, 1.7, 4.4], actors: ["sinner"], actorStates: { sinner: { position: HOME, lookAt: [0, 0, 0], pose: "pray" } } },
+    { camera: [123.5, 4.6, 9.5], target: [134, 2.2, 4.5], actors: ["sinner"], actorStates: { sinner: { position: HOME, lookAt: [0, 0, 0], pose: "pray" } } },
     // The goat from my flock
     { ...HOME_VIEW, actors: ["sinner", "goatA"], actorStates: { sinner: { position: [133, 0, 4], lookAt: [131, 0, 5.2], pose: "receive" }, goatA: { position: [131, 0, 5.2], lookAt: [133, 0, 4], pose: "stand" } } },
     // The walk inward
@@ -44,7 +45,7 @@ const STAGING = {
     // My hand upon her head
     { ...SLAUGHTER, focusId: "altar", hold: 11000, actors: ["sinner", "goatA", "priestActor"], actorStates: { sinner: { ...AT_SLAUGHTER, pose: "handsOn" }, goatA: GOAT_DOWN, priestActor: { position: [29.6, 0, 5.4], lookAt: [32.25, 0, 4.3], pose: "reverent" } } },
     // The confession
-    { camera: [39, 4.2, 9.6], target: [32.4, 1.5, 4.4], focusId: "altar", hold: 11600, actors: ["sinner", "goatA", "priestActor"], actorStates: { sinner: { ...AT_SLAUGHTER, pose: "handsOn" }, goatA: GOAT_DOWN, priestActor: { position: [29.6, 0, 5.4], lookAt: [32.25, 0, 4.3], pose: "reverent" } } },
+    { camera: [29.5, 5.4, 15.5], target: [33, 2, 4.5], focusId: "altar", hold: 11600, actors: ["sinner", "goatA", "priestActor"], actorStates: { sinner: { ...AT_SLAUGHTER, pose: "handsOn" }, goatA: GOAT_DOWN, priestActor: { position: [29.6, 0, 5.4], lookAt: [32.25, 0, 4.3], pose: "reverent" } } },
     // The stroke
     { camera: [37, 6.8, 10.4], target: [29.5, 1.5, 3.3], focusId: "altar", actors: ["sinner", "priestActor"], actorStates: { sinner: { position: [33.8, 0, 4.8], lookAt: [32, 0, 4], pose: "bow" }, priestActor: { position: [30.4, 0, 5.2], lookAt: [33.8, 0, 4.8], pose: "carryBasin" } } },
     // The priest's work
@@ -59,9 +60,9 @@ const STAGING = {
     // A quieter camp
     { ...HOME_VIEW, actors: ["sinner", "familyA", "familyB"], actorStates: { sinner: { position: HOME, lookAt: [0, 0, 0], pose: "reverent" }, familyA: { ...FAMILY.familyA, pose: "reverent" }, familyB: { ...FAMILY.familyB, pose: "bow" } } },
     // Old sins remembered
-    { camera: [139, 3.6, 8.4], target: [134, 1.7, 4.4], actors: ["sinner"], actorStates: { sinner: { position: HOME, lookAt: [0, 0, 0], pose: "pray" } } },
+    { camera: [123.5, 4.6, 9.5], target: [134, 2.2, 4.5], actors: ["sinner"], actorStates: { sinner: { position: HOME, lookAt: [0, 0, 0], pose: "pray" } } },
     // Soul laid low
-    { camera: [129, 4, 10], target: [134.5, 1.5, 4.5], actors: ["sinner", "familyA", "familyB"], actorStates: { sinner: { position: HOME, lookAt: [0, 0, 0], pose: "bow" }, familyA: { ...FAMILY.familyA, pose: "bow" }, familyB: { ...FAMILY.familyB, pose: "reverent" } } },
+    { camera: [124, 5, 11], target: [135, 2, 4.8], actors: ["sinner", "familyA", "familyB"], actorStates: { sinner: { position: HOME, lookAt: [0, 0, 0], pose: "bow" }, familyA: { ...FAMILY.familyA, pose: "bow" }, familyB: { ...FAMILY.familyB, pose: "reverent" } } },
     // What we knew: the high priest washes
     { camera: [16, 6.4, 8.4], target: [5, 1.8, 0], focusId: "laver", hold: 11000, actors: ["highPriest", "goatA", "liveGoat", "bull"], actorStates: { highPriest: { position: [6.2, 0, 1.25], lookAt: [5, 0, 0], pose: "wash" }, goatA: { position: [34, 0, -4.1], lookAt: [25, 0, 0], pose: "stand" }, liveGoat: { position: [36, 0, 4.2], lookAt: [25, 0, 0], pose: "stand" }, bull: { position: [31, 0, -9], lookAt: [24, 0, -4], pose: "stand" } } },
     // The lots
@@ -73,7 +74,7 @@ const STAGING = {
     // The burden confronted: the altar is cleansed
     { camera: [34, 7.4, -8.4], target: [25, 2.4, 0], focusId: "altar", hold: 11000, actors: ["highPriest", "liveGoat"], actorStates: { highPriest: { position: [20.6, 0, 3.9], lookAt: [25, 0, 0], pose: "carryBasin" }, liveGoat: { position: [38, 0, 3], lookAt: [50, 0, 0], pose: "stand" } } },
     // Our sins confessed
-    { camera: [48, 6.4, 8.8], target: [41.5, 1.7, 2], focusId: "gate", hold: 12000, actors: ["highPriest", "liveGoat", "fitMan", "sinner", "familyA", "familyB"], actorStates: { highPriest: { position: [39.6, 0, 2.2], lookAt: [42.4, 0, 2.1], pose: "handsOn" }, liveGoat: { position: [42.4, 0, 2.1], lookAt: [39.6, 0, 2.2], pose: "bow" }, fitMan: { position: [45.6, 0, 1.4], lookAt: [42.4, 0, 2.1], pose: "reverent" }, sinner: { position: [46, 0, -4.6], lookAt: [42.4, 0, 2.1], pose: "bow" }, familyA: { position: [47.4, 0, -3.4], lookAt: [42.4, 0, 2.1], pose: "reverent" }, familyB: { position: [48.6, 0, -2], lookAt: [42.4, 0, 2.1], pose: "reverent" } } },
+    { camera: [48, 6.4, 8.8], target: [41.5, 1.7, 2], focusId: "gate", hold: 12000, actors: ["highPriest", "liveGoat", "fitMan", "sinner", "familyA", "familyB"], actorStates: { highPriest: { position: [40.91, 0, 1.14], lookAt: [40.95, 0, 2.15], pose: "handsOn" }, liveGoat: { position: [42.4, 0, 2.1], lookAt: [39.6, 0, 2.2], pose: "bow" }, fitMan: { position: [45.6, 0, 1.4], lookAt: [42.4, 0, 2.1], pose: "reverent" }, sinner: { position: [46, 0, -4.6], lookAt: [42.4, 0, 2.1], pose: "bow" }, familyA: { position: [47.4, 0, -3.4], lookAt: [42.4, 0, 2.1], pose: "reverent" }, familyB: { position: [48.6, 0, -2], lookAt: [42.4, 0, 2.1], pose: "reverent" } } },
     // Carried away
     { camera: [61, 7.2, 12], target: [52, 2.2, 1.8], focusId: "gate", hold: 11000, actors: ["highPriest", "liveGoat", "fitMan", "sinner", "familyA", "familyB"], actorStates: { highPriest: { position: [39, 0, 1.8], lookAt: [54, 0, 1.5], pose: "reverent" }, fitMan: { position: [56, 0, 1.3], lookAt: [70, 0, 0], pose: "walk" }, liveGoat: { position: [58.2, 0, 1.6], lookAt: [70, 0, 0], pose: "walk" }, sinner: { position: [46, 0, -4.6], lookAt: [56, 0, 1], pose: "stand" }, familyA: { position: [47.4, 0, -3.4], lookAt: [56, 0, 1], pose: "stand" }, familyB: { position: [48.6, 0, -2], lookAt: [56, 0, 1], pose: "stand" } } },
     // Relief like cool water
@@ -88,7 +89,7 @@ const STAGING = {
     // Fresh wood on the fire
     { camera: [31, 8.3, 10.2], target: [25, 2.4, 0], focusId: "altar", actors: ["priestActor"], actorStates: { priestActor: { position: [21, 0, 3.9], lookAt: [25, 0, 0], pose: "receive" } } },
     // The morning lamb
-    { camera: [28.5, 5.2, 12.5], target: [28.4, 1.4, 4.3], focusId: "altar", actors: ["priestActor", "lamb"], actorStates: { priestActor: { position: [29.8, 0, 4.8], lookAt: [27.6, 0, 4.2], pose: "handsOn" }, lamb: { position: [27.6, 0, 4.2], lookAt: [25, 0, 0], pose: "bow" } } },
+    { camera: [27, 5.8, 15.5], target: [28.6, 2, 4.4], focusId: "altar", actors: ["priestActor", "lamb"], actorStates: { priestActor: { position: [27.89, 0, 3.17], lookAt: [27.22, 0, 3.59], pose: "handsOnLow" }, lamb: { position: [27.6, 0, 4.2], lookAt: [25, 0, 0], pose: "stand" } } },
     // Cold water at the basin
     { camera: [14, 6.6, 8.6], target: [5, 1.8, 0], focusId: "laver", actors: ["priestActor"], actorStates: { priestActor: { position: [6.2, 0, 1.25], lookAt: [5, 0, 0], pose: "wash" } } },
     // Inside the Holy Place: the lamps
@@ -115,7 +116,7 @@ const STAGING = {
     // Animals and lots
     { camera: [41, 6.2, 9.2], target: [31, 1.5, -1], focusId: "gate", hold: 11000, actors: ["highPriest", "goatA", "liveGoat", "bull"], actorStates: { highPriest: { position: [30.5, 0, 0], lookAt: [35, 0, 0], pose: "receive" }, goatA: { position: [34, 0, -4], lookAt: [30, 0, 0], pose: "stand" }, liveGoat: { position: [34, 0, 4], lookAt: [30, 0, 0], pose: "stand" }, bull: { position: [30.5, 0, -7.5], lookAt: [24, 0, -4], pose: "stand" } } },
     // First for my own house: the bull
-    { camera: [31, 6.4, -16.5], target: [24, 2.2, -3], focusId: "altar", extras: { camera: [31, 6.4, -16.5], target: [24, 2.2, -3] }, actors: ["highPriest", "bull"], actorStates: { highPriest: { position: [26.6, 0, -6.2], lookAt: [30.5, 0, -7.5], pose: "handsOn" }, bull: { position: [30.5, 0, -7.5], lookAt: [24, 0, -4], pose: "stand" } } },
+    { camera: [31, 6.4, -16.5], target: [24, 2.2, -3], focusId: "altar", extras: { camera: [31, 6.4, -16.5], target: [24, 2.2, -3] }, actors: ["highPriest", "bull"], actorStates: { highPriest: { position: [29.31, 0, -5.45], lookAt: [28.72, 0, -6.54], pose: "handsOnHigh" }, bull: { position: [30.5, 0, -7.5], lookAt: [24, 0, -4], pose: "bow" } } },
     // Coals and incense: at the inner veil
     { camera: [-28.2, 5.8, 6.8], target: [-34.4, 2.5, 0], focusId: "innerVeil", hold: 10400, actors: ["highPriest"], actorStates: { highPriest: { position: [-32.4, 0, 1.2], lookAt: [-34.4, 0, 0], pose: "censer" } } },
     // The covered mercy seat
@@ -127,7 +128,7 @@ const STAGING = {
     // From inner shrine to altar
     { camera: [34, 7.4, -8.4], target: [25, 2.4, 0], focusId: "altar", hold: 10400, actors: ["highPriest", "liveGoat"], actorStates: { highPriest: { position: [20.6, 0, 3.9], lookAt: [25, 0, 0], pose: "carryBasin" }, liveGoat: { position: [38, 0, 3], lookAt: [50, 0, 0], pose: "stand" } } },
     // Both hands on the live goat
-    { camera: [48, 6.4, 8.8], target: [41.5, 1.7, 2], focusId: "gate", hold: 12000, actors: ["highPriest", "liveGoat", "fitMan", "familyA", "familyB"], actorStates: { highPriest: { position: [39.6, 0, 2.2], lookAt: [42.4, 0, 2.1], pose: "handsOn" }, liveGoat: { position: [42.4, 0, 2.1], lookAt: [39.6, 0, 2.2], pose: "bow" }, fitMan: { position: [45.6, 0, 1.4], lookAt: [42.4, 0, 2.1], pose: "reverent" }, familyA: { position: [47, 0, -4], lookAt: [42.4, 0, 2.1], pose: "reverent" }, familyB: { position: [48.5, 0, -2.5], lookAt: [42.4, 0, 2.1], pose: "reverent" } } },
+    { camera: [48, 6.4, 8.8], target: [41.5, 1.7, 2], focusId: "gate", hold: 12000, actors: ["highPriest", "liveGoat", "fitMan", "familyA", "familyB"], actorStates: { highPriest: { position: [40.91, 0, 1.14], lookAt: [40.95, 0, 2.15], pose: "handsOn" }, liveGoat: { position: [42.4, 0, 2.1], lookAt: [39.6, 0, 2.2], pose: "bow" }, fitMan: { position: [45.6, 0, 1.4], lookAt: [42.4, 0, 2.1], pose: "reverent" }, familyA: { position: [47, 0, -4], lookAt: [42.4, 0, 2.1], pose: "reverent" }, familyB: { position: [48.5, 0, -2.5], lookAt: [42.4, 0, 2.1], pose: "reverent" } } },
     // Sent away and finished
     { camera: [61, 7.2, 12], target: [50, 2.2, 1.8], focusId: "gate", hold: 11600, actors: ["highPriest", "liveGoat", "fitMan", "familyA", "familyB"], actorStates: { highPriest: { position: [39, 0, 1.8], lookAt: [54, 0, 1.5], pose: "reverent" }, fitMan: { position: [54, 0, 1.3], lookAt: [70, 0, 0], pose: "walk" }, liveGoat: { position: [56.2, 0, 1.6], lookAt: [70, 0, 0], pose: "walk" }, familyA: { position: [46.5, 0, -4], lookAt: [54, 0, 1], pose: "stand" }, familyB: { position: [48, 0, -2.5], lookAt: [54, 0, 1], pose: "stand" } } },
     // When evening falls

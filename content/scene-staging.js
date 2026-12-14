@@ -63,7 +63,7 @@ export const STEP_EXTRAS = {
       camera: [33.5, 4.4, 13.8],
       target: [31.8, 1.6, 4.0],
       // close enough for his hand to rest on its head
-      actorStates: { lamb: { position: [32.25, 0, 4.3], lookAt: [25, 0, 0], pose: "bow" } }
+      actorStates: { lamb: { position: [32.25, 0, 4.3], lookAt: [25, 0, 0], pose: "stand" } }
     }
   },
   daily: {
