@@ -1,12 +1,12 @@
 import { iconSvg, feastProcedureIcons } from "./content/icons.js";
 import { articles, articleEnhancements, phases } from "./content/articles.js";
 import { offerings, specialCeremonies, serviceStudies, ministryViews } from "./content/ministry.js";
-import { attireLayerOf, attireStory, priestlyAttire } from "./content/attire.js?v=dress-2";
+import { attireLayerOf, attireStory, priestlyAttire } from "./content/attire.js?v=dress-3";
 import { feasts } from "./content/feasts.js";
 import { chroniclePerspectiveInfo, chronicleStories, chronicleCompanionNotes, documentChronicleStories, documentChronicleCompanionNotes } from "./content/chronicles.js";
 import { focusTimeline, focusStudyCards, focusHeroChain, focusLogicSteps, focusDanielLinkSteps, focusChartSegments, focusAssuranceCards } from "./content/focus-1844.js";
 import { faqArticles, polishedFaqArticles } from "./content/faq.js";
-import { siteCopy } from "./content/site-copy.js?v=walk-2";
+import { siteCopy } from "./content/site-copy.js?v=walk-3";
 import { TOUR_STOPS } from "./content/scene-staging.js";
 import { explorerAiEndpoint } from "./content/ai-config.js?v=render-api-1";
 import { appendExplorerAiHistory, createExplorerAiPayload } from "./content/ai-request.js?v=gemini-history-1";
@@ -573,7 +573,7 @@ function ensureAttireStage() {
   if (attireStage) return Promise.resolve(attireStage);
   if (attireStageLoad) return attireStageLoad;
   const canvas = qs("#attire-canvas");
-  attireStageLoad = import("./attire-stage.js?v=5")
+  attireStageLoad = import("./attire-stage.js?v=6")
     .then(({ createStage }) => {
       const narrow = window.matchMedia("(max-width: 860px)");
       attireStage = createStage(canvas, {

@@ -247,6 +247,14 @@ export function createStage(canvas, { drag = true, offsetX = 0, offsetY = 0, isA
   };
   figures.high.userData.figure.setOutfit("glory");
   figures.atonement.userData.figure.setOutfit("linen");
+  // Day of Atonement: plain linen in place of the fine linen and the blue robe, yet the ephod,
+  // breastplate and turban stay on, so Israel is still borne before God (Exodus 28:29)
+  const atonementGlory = findGlory(figures.atonement);
+  if (atonementGlory) {
+    atonementGlory.visible = true;
+    atonementGlory.children[0].visible = false;
+    atonementGlory.userData.lower.visible = false;
+  }
   for (const f of Object.values(figures)) { f.visible = false; turntable.add(f); }
 
   // the glory garments in the order Moses put them on Aaron (Leviticus 8:7-9)
