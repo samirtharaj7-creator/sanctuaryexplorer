@@ -892,6 +892,7 @@ export class SanctuaryThreeScene {
       }
       this.camLook.copy(base);
       if (flight.t >= 1) {
+        this.arrivedAt = performance.now();
         this.flight = null;
         this.orbitAngle = 0;
         this.settleCurtains();
@@ -1076,7 +1077,25 @@ export class SanctuaryThreeScene {
     if (this.pathStep < 0 || this.pathStep >= this.pathSteps.length - 1) return;
     const step = this.pathSteps[this.pathStep];
     const hold = step.hold ?? this.pathSettings?.hold ?? STUDY_PATH_SETTINGS.default.hold;
-    this.pathTimer = window.setTimeout(() => this.goPathStep(this.pathStep + 1), hold);
+    const from = this.pathStep;
+    // The camera moves frame by frame, so on a slow device it can still be flying when the
+    // hold runs out. Wait for it to arrive, then give the reader a moment there before moving on.
+    const settle = Math.min(4000, hold * 0.4);
+    const advance = () => {
+      this.pathTimer = null;
+      if (this.mode !== "path" || this.paused || this.pathStep !== from) return;
+      if (this.flight) {
+        this.pathTimer = window.setTimeout(advance, 300);
+        return;
+      }
+      const waited = performance.now() - (this.arrivedAt || 0);
+      if (waited < settle) {
+        this.pathTimer = window.setTimeout(advance, settle - waited);
+        return;
+      }
+      this.goPathStep(this.pathStep + 1);
+    };
+    this.pathTimer = window.setTimeout(advance, hold);
   }
 
   stageStudyStep(step, transition) {

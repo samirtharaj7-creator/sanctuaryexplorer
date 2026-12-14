@@ -656,7 +656,7 @@ export const documentChronicleStories = [
       ),
       chronicleScene(
         "The goat from my flock",
-        "A Goat From My Own Flock",
+        "A Goat from My Own Flock",
         "I was an ordinary man, not a ruler, so the law did not ask a bull of me. I went to my flock and picked out a female goat without defect, steady on her feet and clear-eyed. There was nothing wrong with her, and I knew the wrong I was bringing her for was mine.",
         "KJV: Leviticus 5:6; Leviticus 4:27-28."
       ),
@@ -820,7 +820,7 @@ export const documentChronicleStories = [
       ),
       chronicleScene(
         "The morning lamb",
-        "The Day Begins With Sacrifice",
+        "The Day Begins with Sacrifice",
         "At the entrance of the tent we offer the morning lamb with its grain and drink offerings. The smoke goes up in the place where God promised to meet His people, and the camp is not even fully awake yet.",
         "KJV: Exodus 29:38-46."
       ),
@@ -838,7 +838,7 @@ export const documentChronicleStories = [
       ),
       chronicleScene(
         "Incense",
-        "Fragrance With Fear",
+        "Fragrance with Fear",
         "Morning and twilight, when the lamps are tended, incense goes up from the golden altar. The fragrance fills the room, and I am always careful with it. My brothers once brought fire God had not commanded, and we still remember how He judged them.",
         "KJV: Exodus 30:7-8; Leviticus 10:1-2."
       ),
