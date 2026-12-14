@@ -634,7 +634,7 @@ export const documentChronicleStories = [
     serviceType: "daily",
     serviceLabel: "Daily Service",
     title: "The Common Israelite Who Has Sinned",
-    subtitle: "A man who hid his guilt confesses it over a substitute and goes home forgiven.",
+    subtitle: "A man who stole from his neighbor and lied about it repays him, confesses over a substitute and goes home forgiven.",
     scenes: [
       chronicleScene(
         "The cloud above us",
@@ -643,27 +643,27 @@ export const documentChronicleStories = [
         "KJV: Numbers 2; Exodus 40:34-38."
       ),
       chronicleScene(
-        "The swallowed testimony",
-        "When Fear Closed My Mouth",
-        "A man in our camp called for witnesses. I had heard what others had not, and I was afraid, so I said nothing. My silence failed my neighbor, and it made me guilty before the Lord.",
-        "KJV: Leviticus 5:1."
+        "The silver I kept",
+        "What I Took",
+        "My neighbor left a pouch of silver with me while he went away to trade. While he was gone I spent some of it. When he came back for it, I told him thieves had broken in, and when the elders asked, I swore before the Lord that I had not touched it. He believed me and went home poorer. I had robbed a man who trusted me, then lied in God's name to keep what I took.",
+        "KJV: Leviticus 6:2-3."
       ),
       chronicleScene(
-        "The law names me",
-        "Every Excuse I Had",
-        "I went through every excuse I could find: I was afraid, I wanted no quarrel, I had meant no harm. The law would not let me shelter behind any of them. Once my guilt was known, it told me plainly what came next. I had to confess exactly how I had sinned.",
-        "KJV: Leviticus 5:5."
+        "Paying it back",
+        "Paying Back What I Took",
+        "I went through every excuse I could find: I would have paid it back one day, he had more than I did, no one had really been hurt. None of them held. Before I could bring anything to the altar, the law sent me to my neighbor first. I counted out all the silver I had taken, added a fifth more, and put it in his hands. Then I told him the truth and watched his face change.",
+        "KJV: Leviticus 6:4-5; Matthew 5:23-24."
       ),
       chronicleScene(
-        "The goat from my flock",
-        "A Goat from My Own Flock",
-        "I was an ordinary man, not a ruler, so the law did not ask a bull of me. I went to my flock and picked out a female goat without defect, steady on her feet and clear-eyed. There was nothing wrong with her, and I knew the wrong I was bringing her for was mine.",
-        "KJV: Leviticus 5:6; Leviticus 4:27-28."
+        "The ram from my flock",
+        "A Ram from My Own Flock",
+        "The law asked a ram of me for a guilt offering, a ram without defect, worth what the priest's valuation required. I went to my flock and chose the best one I had, broad in the chest and sound in every leg. There was nothing wrong with him, and I knew the wrong I was bringing him for was mine.",
+        "KJV: Leviticus 6:6; Leviticus 5:15."
       ),
       chronicleScene(
         "The walk inward",
         "Toward the Gate",
-        "I led the goat through the camp toward the courtyard gate, and families looked out at us from beneath their standards as we passed. The smell of old smoke reached me well before I got there. Then I saw the altar, standing between the open gate and the dwelling of God.",
+        "I led the ram through the camp toward the courtyard gate, and families looked out at us from beneath their standards as we passed. The smell of old smoke reached me well before I got there. Then I saw the altar, standing between the open gate and the dwelling of God.",
         "KJV: Exodus 27:9-19; Leviticus 1:3."
       ),
       chronicleScene(
@@ -675,38 +675,38 @@ export const documentChronicleStories = [
       chronicleScene(
         "The place of slaughter",
         "Where Words Ran Out",
-        "The priest led me to the place of slaughter, and my fingers tightened around the goat. Until then I had talked about my sin as if it were something no one could see. Standing there, I understood that it was going to cost a life.",
-        "KJV: Leviticus 1:11; Leviticus 4:29."
+        "The priest led me to the place of slaughter, and my hand tightened on the ram's rope. Until then I had talked about my sin as if it were something no one could see. Standing there, I understood that it was going to cost a life.",
+        "KJV: Leviticus 7:1-2."
       ),
       chronicleScene(
-        "My hand upon her head",
+        "My hand upon his head",
         "The Innocent Beneath My Palm",
-        "I laid my hand on the goat's head and felt how warm her coat was under my palm. She had kept back no truth and hurt no one. I was the guilty one, and she was standing where I should have stood.",
-        "KJV: Leviticus 4:29; Isaiah 53:6."
+        "I laid my hand on the ram's head and felt the thick wool under my palm. He had stolen nothing and sworn no lie. I was the guilty one, and he was standing where I should have stood.",
+        "KJV: Leviticus 7:7; Isaiah 53:6, 10."
       ),
       chronicleScene(
         "The confession",
         "What I Confessed",
-        "I prayed, \"Lord, I heard the call for a witness and I kept back what I knew. I was more afraid of people than of You. I looked after myself and left another exposed. This sin is mine, and I confess it before You.\"",
-        "KJV: Leviticus 5:5; Proverbs 28:13."
+        "I prayed, \"Lord, my neighbor trusted me with his silver, and I took it. Then I lied to his face and swore by Your name that I had not. I have paid him back, but I sinned against You too. This sin is mine, and I confess it before You.\"",
+        "KJV: Numbers 5:6-7; Proverbs 28:13."
       ),
       chronicleScene(
         "The stroke",
         "The Cost Became Visible",
-        "I killed her before the Lord. Her life ended because of what I had done, and the shame of that cut deeper than the knife. I had worked to keep my wrong small in my own eyes, and the altar showed me what it really was.",
-        "KJV: Leviticus 4:29; Leviticus 17:11."
+        "I killed him before the Lord. His life ended because of what I had done, and the shame of that cut deeper than the knife. I had worked to keep my wrong small in my own eyes, and the altar showed me what it really was.",
+        "KJV: Leviticus 7:2; Leviticus 17:11."
       ),
       chronicleScene(
         "The priest's work",
         "Where I Could Not Go",
-        "The priest put some of the blood on the horns of the bronze altar and poured the rest out at its base. Then he took the fat and burned it on the fire. My part ended there in the court. God had appointed the priest to carry the ministry on from there, farther than I could go.",
-        "KJV: Leviticus 4:30-31; Hebrews 5:1."
+        "The priest threw the blood against the bronze altar on every side. Then he burned the fat, the fat tail and the kidneys on the fire, and the meat was kept for the priests to eat in the holy place. My part ended there in the court. God had appointed the priest to carry the ministry on from there, farther than I could go.",
+        "KJV: Leviticus 7:2-7; Hebrews 5:1."
       ),
       chronicleScene(
         "The word that held me",
         "Forgiven and Going Home",
-        "I stayed until the rite was finished and held on to what God had promised: atonement had been made for me, and I was forgiven. I walked home still grieving the sin I had kept hidden, but I had stopped hiding from the God who had opened the way home.",
-        "KJV: Leviticus 4:31; Psalm 32:1-5."
+        "I stayed until the rite was finished and held on to what God had promised: atonement had been made for me, and I was forgiven. My neighbor had his silver back, and a fifth more. I walked home still ashamed of what I had done, but I had stopped hiding from the God who had opened the way home.",
+        "KJV: Leviticus 6:7; Psalm 32:1-5."
       )
     ]
   },
@@ -961,9 +961,9 @@ export const documentChronicleStories = [
 export const documentChronicleCompanionNotes = {
   "commoner-daily": [
     { promise: "God sees the guilt we hide, and He still keeps the way back open.", meaning: "The story begins under God's visible presence, where a hidden sin cannot stay harmless." },
-    { promise: "Confession can begin once fear no longer decides what we say.", meaning: "Leviticus counts a failure to testify as guilt before God, even when it looks like simple timidity." },
-    { promise: "God's law takes away our excuses so His mercy can reach the real wound.", meaning: "The sanctuary calls sin by its name, then leads the sinner toward confession." },
-    { promise: "The innocent animal shows the worshiper what his guilt has damaged.", meaning: "The goat is unblemished and the man's conscience is not, and he feels the difference." },
+    { promise: "A wrong done to a neighbor is also a wrong done to the Lord.", meaning: "Leviticus 6 calls theft and a false oath a trespass against the Lord, not only against the man who was robbed." },
+    { promise: "God's law takes away our excuses so His mercy can reach the real wound.", meaning: "Before he may bring an offering, the law sends the thief to repay what he took and add a fifth, so forgiveness reaches the neighbor too." },
+    { promise: "The innocent animal shows the worshiper what his guilt has damaged.", meaning: "The ram is unblemished and the man's conscience is not, and he feels the difference." },
     { promise: "The gate stands open, and the worshiper still comes in by way of sacrifice.", meaning: "God welcomes the sinner and also sets the order of approach, with the altar just inside the entrance." },
     { promise: "The sinner comes into a court where priests are already at work in the ministry of mercy.", meaning: "Altar, laver, priests and waiting worshipers make up one ordered way back to God." },
     { promise: "Sin's cost is seen before any word of relief is spoken.", meaning: "At the place of slaughter the worshiper learns that words alone cannot heal guilt." },

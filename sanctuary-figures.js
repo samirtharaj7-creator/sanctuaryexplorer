@@ -422,6 +422,8 @@ export function createPerson(opts = {}) {
 const ANIMALS = {
   lamb: { len: 1.25, bodyH: 0.62, width: 0.58, legs: 0.66, coat: 0xf4eee2, face: 0xe9ddc9, wool: true, ear: 0.13 },
   goat: { len: 1.95, bodyH: 0.84, width: 0.7, legs: 1.0, coat: 0xf0ebe2, face: 0xe4d9c7, horns: "goat", beard: true, ear: 0.16 },
+  // a ram for the guilt offering (Leviticus 6:6): goat-sized, woolly, with curled horns
+  ram: { len: 1.85, bodyH: 0.88, width: 0.76, legs: 0.95, coat: 0xe8dfcc, face: 0xd9ccb4, wool: true, horns: "ram", ear: 0.14 },
   scapegoat: { len: 1.95, bodyH: 0.84, width: 0.7, legs: 1.0, coat: 0x3b2c22, face: 0x4c3a2c, horns: "goat", beard: true, ear: 0.16 },
   bull: { len: 3.4, bodyH: 1.55, width: 1.25, legs: 1.45, coat: 0x5c3423, face: 0x4b2a1b, horns: "bull", hump: true, ear: 0.2 }
 };
@@ -510,8 +512,10 @@ export function createAnimal(kind = "lamb") {
     for (const s of [-1, 1]) {
       const pts = a.horns === "bull"
         ? [[0, 0, 0], [s * 0.22, 0.04, 0], [s * 0.38, 0.16, 0.06], [s * 0.42, 0.32, 0.12]]
-        : [[0, 0, 0], [s * 0.02, 0.14, -0.08], [s * 0.06, 0.22, -0.24], [s * 0.1, 0.17, -0.4]];
-      const horn = mesh(head, taperedTube(pts.map(([x, y, z]) => new THREE.Vector3(x * hs, y * hs, z * hs)), a.horns === "bull" ? 0.08 : 0.045, 0.012), hornMat, s * 0.08 * hs, 0.14 * hs, -0.02 * hs);
+        : a.horns === "ram"
+          ? [[0, 0, 0], [s * 0.08, 0.11, -0.1], [s * 0.17, 0.08, -0.22], [s * 0.22, -0.06, -0.2], [s * 0.2, -0.15, -0.06], [s * 0.15, -0.1, 0.05]]
+          : [[0, 0, 0], [s * 0.02, 0.14, -0.08], [s * 0.06, 0.22, -0.24], [s * 0.1, 0.17, -0.4]];
+      const horn = mesh(head, taperedTube(pts.map(([x, y, z]) => new THREE.Vector3(x * hs, y * hs, z * hs)), a.horns === "bull" ? 0.08 : a.horns === "ram" ? 0.07 : 0.045, 0.012), hornMat, s * 0.08 * hs, 0.14 * hs, -0.02 * hs);
       horn.castShadow = true;
     }
   }

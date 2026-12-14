@@ -35,17 +35,17 @@ const STAGING = {
     // The law names me
     { camera: [123.5, 4.6, 9.5], target: [134, 2.2, 4.5], actors: ["sinner"], actorStates: { sinner: { position: HOME, lookAt: [0, 0, 0], pose: "pray" } } },
     // The goat from my flock
-    { ...HOME_VIEW, actors: ["sinner", "goatA"], actorStates: { sinner: { position: [133, 0, 4], lookAt: [131, 0, 5.2], pose: "receive" }, goatA: { position: [131, 0, 5.2], lookAt: [133, 0, 4], pose: "stand" } } },
+    { ...HOME_VIEW, actors: ["sinner", "ram"], actorStates: { sinner: { position: [133, 0, 4], lookAt: [131, 0, 5.2], pose: "receive" }, ram: { position: [131, 0, 5.2], lookAt: [133, 0, 4], pose: "stand" } } },
     // The walk inward
-    { camera: [68, 8, 13], target: [49, 2.2, 0], focusId: "gate", hold: 11000, actors: ["sinner", "goatA", "familyA", "familyB"], actorStates: { sinner: { position: [57, 0, 1.8], lookAt: [49, 0, 0], pose: "walk" }, goatA: { position: [54.5, 0, 2.2], lookAt: [49, 0, 0], pose: "walk" }, familyA: { position: [62, 0, -4.4], lookAt: [55, 0, 1], pose: "reverent" }, familyB: { position: [63.4, 0, -2.6], lookAt: [55, 0, 1], pose: "reverent" } } },
+    { camera: [68, 8, 13], target: [49, 2.2, 0], focusId: "gate", hold: 11000, actors: ["sinner", "ram", "familyA", "familyB"], actorStates: { sinner: { position: [57, 0, 1.8], lookAt: [49, 0, 0], pose: "walk" }, ram: { position: [54.5, 0, 2.2], lookAt: [49, 0, 0], pose: "walk" }, familyA: { position: [62, 0, -4.4], lookAt: [55, 0, 1], pose: "reverent" }, familyB: { position: [63.4, 0, -2.6], lookAt: [55, 0, 1], pose: "reverent" } } },
     // The court
-    { camera: [55, 6.2, 9], target: [32, 2, 0], focusId: "altar", actors: ["sinner", "goatA", "priestActor"], actorStates: { sinner: { position: [42, 0, 1.6], lookAt: [27, 0, 0], pose: "walk" }, goatA: { position: [40.4, 0, 2.2], lookAt: [27, 0, 0], pose: "walk" }, priestActor: { position: [20.4, 0, -4.1], lookAt: [25, 0, 0], pose: "carryBasin" } } },
+    { camera: [55, 6.2, 9], target: [32, 2, 0], focusId: "altar", actors: ["sinner", "ram", "priestActor"], actorStates: { sinner: { position: [42, 0, 1.6], lookAt: [27, 0, 0], pose: "walk" }, ram: { position: [40.4, 0, 2.2], lookAt: [27, 0, 0], pose: "walk" }, priestActor: { position: [20.4, 0, -4.1], lookAt: [25, 0, 0], pose: "carryBasin" } } },
     // The place of slaughter
-    { ...SLAUGHTER, focusId: "altar", actors: ["sinner", "goatA", "priestActor"], actorStates: { sinner: { ...AT_SLAUGHTER, pose: "stand" }, goatA: { ...GOAT_DOWN, pose: "stand" }, priestActor: { position: [29.6, 0, 5.4], lookAt: [32.25, 0, 4.3], pose: "lead" } } },
+    { ...SLAUGHTER, focusId: "altar", actors: ["sinner", "ram", "priestActor"], actorStates: { sinner: { ...AT_SLAUGHTER, pose: "stand" }, ram: { ...GOAT_DOWN, pose: "stand" }, priestActor: { position: [29.6, 0, 5.4], lookAt: [32.25, 0, 4.3], pose: "lead" } } },
     // My hand upon her head
-    { ...SLAUGHTER, focusId: "altar", hold: 11000, actors: ["sinner", "goatA", "priestActor"], actorStates: { sinner: { ...AT_SLAUGHTER, pose: "handsOn" }, goatA: GOAT_DOWN, priestActor: { position: [29.6, 0, 5.4], lookAt: [32.25, 0, 4.3], pose: "reverent" } } },
+    { ...SLAUGHTER, focusId: "altar", hold: 11000, actors: ["sinner", "ram", "priestActor"], actorStates: { sinner: { ...AT_SLAUGHTER, pose: "handsOn" }, ram: GOAT_DOWN, priestActor: { position: [29.6, 0, 5.4], lookAt: [32.25, 0, 4.3], pose: "reverent" } } },
     // The confession
-    { camera: [29.5, 5.4, 15.5], target: [33, 2, 4.5], focusId: "altar", hold: 11600, actors: ["sinner", "goatA", "priestActor"], actorStates: { sinner: { ...AT_SLAUGHTER, pose: "handsOn" }, goatA: GOAT_DOWN, priestActor: { position: [29.6, 0, 5.4], lookAt: [32.25, 0, 4.3], pose: "reverent" } } },
+    { camera: [29.5, 5.4, 15.5], target: [33, 2, 4.5], focusId: "altar", hold: 11600, actors: ["sinner", "ram", "priestActor"], actorStates: { sinner: { ...AT_SLAUGHTER, pose: "handsOn" }, ram: GOAT_DOWN, priestActor: { position: [29.6, 0, 5.4], lookAt: [32.25, 0, 4.3], pose: "reverent" } } },
     // The stroke
     { camera: [37, 6.8, 10.4], target: [29.5, 1.5, 3.3], focusId: "altar", actors: ["sinner", "priestActor"], actorStates: { sinner: { position: [33.8, 0, 4.8], lookAt: [32, 0, 4], pose: "bow" }, priestActor: { position: [30.4, 0, 5.2], lookAt: [33.8, 0, 4.8], pose: "carryBasin" } } },
     // The priest's work

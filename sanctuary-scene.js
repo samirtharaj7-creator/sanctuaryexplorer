@@ -225,6 +225,7 @@ export class SanctuaryThreeScene {
       familyB: () => createPerson({ kind: "youth", tunic: 0xc49a6c, sash: ["#6e4c2e"], headColor: 0xe6d8bf, scale: 0.78 }),
       lamb: () => createAnimal("lamb"),
       goatA: () => createAnimal("goat"),
+      ram: () => createAnimal("ram"),
       liveGoat: () => createAnimal("scapegoat"),
       bull: () => createAnimal("bull")
     };
