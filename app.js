@@ -404,7 +404,6 @@ function renderMinistry(activeId = "sacrifices") {
         activeView.id === "sacrifices"
           ? html`
               <div class="ministry-subintro">
-                <p class="eyebrow">Leviticus 1-7</p>
                 <h2>The Sacrificial System</h2>
                 <p>The five major offerings: what they pictured, how they pointed to Christ, and what they mean today.</p>
               </div>
@@ -417,7 +416,6 @@ function renderMinistry(activeId = "sacrifices") {
         activeView.id === "specialCeremonies"
           ? html`
               <div class="ministry-subintro">
-                <p class="eyebrow">Special rites and restorations</p>
                 <h2>Special Sacrifices and Ceremonies</h2>
                 <p>Less familiar sanctuary rites that show how God cleansed, consecrated and restored His people and marked them as His own.</p>
               </div>
@@ -430,7 +428,6 @@ function renderMinistry(activeId = "sacrifices") {
         activeView.id === "services"
           ? html`
               <div class="ministry-subintro">
-                <p class="eyebrow">Daily and yearly ministry</p>
                 <h2>Services of the Sanctuary</h2>
                 <p>The sanctuary rhythm teaches confession, mediation, transfer of sin, cleansing, judgment, and final restoration.</p>
               </div>
@@ -545,7 +542,6 @@ function renderPriestlyAttire() {
           .map(
             chapter => html`
               <section class="dress-chapter" data-figure="${chapter.figure}" data-garment="whole" aria-labelledby="dress-${chapter.id}">
-                <p class="dress-kicker">${chapter.label}</p>
                 <h2 id="dress-${chapter.id}">${chapter.title}</h2>
                 <p>${chapter.intro}</p>
               </section>
@@ -710,18 +706,16 @@ function renderFeastDetail(id) {
     ${renderFeastProcedure(feast)}
     <div class="feast-meaning-grid">
       <section class="feast-meaning-card">
-        <span class="feast-card-kicker">Why it mattered</span>
-        <h3>Special Significance</h3>
+        <h3>What It Meant</h3>
         <p>${feast.significance}</p>
       </section>
       <section class="feast-meaning-card feast-fulfillment">
-        <span class="feast-card-kicker">Where it points</span>
-        <h3>Typology and Fulfillment</h3>
+        <h3>Fulfilled in Christ</h3>
         <p>${feast.fulfillment}</p>
       </section>
     </div>
     <section class="scholar-note feast-scholar">
-      <span class="scholar-kicker">Curated scholarly insights</span>
+      <span class="scholar-kicker">What scholars notice</span>
       <div class="scholar-quote-list">
         ${scholarQuotes
           .map(
@@ -756,7 +750,6 @@ function renderStudyContextLink(kicker, title, text, view) {
   return html`
     <aside class="faq-context-link">
       <div>
-        <span>${kicker}</span>
         <strong>${title}</strong>
         <p>${text}</p>
       </div>
@@ -929,7 +922,6 @@ function renderChroniclePerspectiveChoice(root) {
             ([id, item]) => html`
               <button type="button" class="chronicle-choice-card chronicle-choice-card--${id}" data-chronicle-perspective="${id}">
                 <span class="chronicle-choice-icon" aria-hidden="true">${id === "priest" ? iconSvg.flame : iconSvg.users}</span>
-                <span class="chronicle-card-kicker">${item.label}</span>
                 <strong>${item.title}</strong>
                 <small>${item.text}</small>
               </button>
@@ -966,7 +958,6 @@ function renderChronicleServiceChoice(root) {
             return html`
               <button type="button" class="chronicle-choice-card chronicle-choice-card--service chronicle-choice-card--${isDaily ? "daily" : "atonement"}" data-chronicle-story="${story.id}">
                 <span class="chronicle-choice-icon" aria-hidden="true">${isDaily ? iconSvg.sun : iconSvg.clock}</span>
-                <span class="chronicle-card-kicker">${story.serviceLabel}</span>
                 <strong>${serviceTitle}</strong>
                 <small>${serviceText}</small>
               </button>
@@ -1100,7 +1091,6 @@ function renderFocusLogicFlow() {
             step => html`
               <article class="focus-logic-card">
                 <div class="focus-logic-icon" aria-hidden="true">${iconSvg[step.icon] || iconSvg.shield}</div>
-                <span>${step.kicker}</span>
                 <h4>${step.title}</h4>
                 <p>${step.text}</p>
               </article>
@@ -1401,7 +1391,6 @@ function articleTemplate(article) {
         <div class="article-title-lockup">
           <span class="article-header-icon" aria-hidden="true">${article.icon}</span>
           <div>
-            <p class="article-eyebrow">${article.phase}</p>
             <h1 id="dialog-title">${article.title}</h1>
             <p class="article-subtitle">${article.subtitle}</p>
           </div>
@@ -1540,7 +1529,7 @@ const walkLinks = {
 const walkRooms = [
   { view: "ministry", kicker: "Service", title: "Ministry", text: "Offerings, special rites, and the daily and yearly work of the priests." },
   { view: "attire", kicker: "Garments", title: "Priestly Attire", text: "What the priests wore, piece by piece, and what each garment meant." },
-  { view: "calendar", kicker: "Leviticus 23", title: "The Seven Feasts", text: "Passover to Tabernacles: Israel's year as a map of redemption." },
+  { view: "calendar", kicker: "Leviticus 23", title: "The Seven Feasts", text: "From Passover in the spring to Tabernacles in the autumn." },
   { view: "focus1844", kicker: "Prophecy", title: "1844", text: "Daniel 8:14, the 2,300 years, and the cleansing of the sanctuary." },
   { view: "chronicles", kicker: "Stories", title: "Chronicles", text: "Live through the service as a worshiper or as a priest." },
   { view: "faq", kicker: "Questions", title: "FAQ", text: "Plain answers to common questions about the sanctuary." },
@@ -1559,7 +1548,6 @@ function renderWalkStop(stop, index) {
   return html`
     <section class="walk-stop" id="walk-${index}" data-stop="${index}" aria-labelledby="walk-${index}-title">
       <div class="walk-card">
-        <p class="walk-kicker"><span class="walk-num">${pad2(index)}</span>${walkPhaseForStop(index)}</p>
         <h2 class="walk-name" id="walk-${index}-title" tabindex="-1">${stop.name}</h2>
         ${meaning ? html`<p class="walk-meaning">${meaning}</p>` : ""}
         <p class="walk-body">${stop.body}</p>
@@ -1578,9 +1566,8 @@ function renderWalkInterlude(phase, nextStop) {
   return html`
     <section class="walk-interlude" id="${phase.id}" data-stop="${nextStop}" aria-labelledby="${phase.id}-title">
       <div class="walk-interlude-inner">
-        <p class="walk-kicker">${phase.title.split(":")[0]}</p>
         <h2 class="walk-phase" id="${phase.id}-title" tabindex="-1">${phase.label}</h2>
-        <p class="walk-phase-place">${phase.title.split(":")[1]?.trim() || ""}</p>
+        <p class="walk-phase-place">${phase.title.split(":")[0]}${phase.title.includes(":") ? ` · ${phase.title.split(":")[1].trim()}` : ""}</p>
         <p class="walk-phase-summary">${phase.summary}</p>
       </div>
     </section>
@@ -1591,7 +1578,6 @@ function renderWalkRooms() {
   return html`
     <section class="walk-rooms" id="walk-rooms" data-stop="rooms" aria-labelledby="walk-rooms-title">
       <div class="walk-rooms-inner">
-        <p class="walk-kicker">Keep studying</p>
         <h2 class="walk-rooms-title" id="walk-rooms-title" tabindex="-1">Step into Another Room</h2>
         <p class="walk-rooms-lede">The walk shows the sanctuary. These rooms go deeper into its service, its calendar, and what it reveals about Christ.</p>
         <div class="room-grid">
@@ -1599,7 +1585,6 @@ function renderWalkRooms() {
             .map(
               room => html`
                 <button class="room-door" type="button" data-view="${room.view}">
-                  <span class="room-door-kicker">${room.kicker}</span>
                   <strong>${room.title}</strong>
                   <span class="room-door-text">${room.text}</span>
                 </button>
@@ -1607,7 +1592,6 @@ function renderWalkRooms() {
             )
             .join("")}
           <button class="room-door room-door--scene" type="button" data-go="map">
-            <span class="room-door-kicker">3D</span>
             <strong>Explore freely</strong>
             <span class="room-door-text">Turn the model, open the walls, and watch the guided services.</span>
           </button>
