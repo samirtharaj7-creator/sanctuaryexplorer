@@ -40,7 +40,7 @@
 
   <main>
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated 13 December 2026</p>
+    <p class="updated">Last updated 15 December 2026</p>
 
     <div class="summary">
       <p>Sanctuary Explorer has no account, no advertising, no analytics and no tracking. The only thing that leaves your device is a question you choose to type into Ask.</p>
@@ -55,7 +55,8 @@
     <p>When you use Ask:</p>
     <ul>
       <li>The question you type, and the earlier questions and answers in the same conversation, are sent over an encrypted connection to the Sanctuary Explorer server.</li>
-      <li>The server passes them to <strong>Google's Gemini AI</strong>, together with passages from our sanctuary study library, so it can write an answer. Google processes them under the <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>.</li>
+      <li>The server sends your question to <strong>Google's Gemini</strong> embedding service to find the passages in our sanctuary study library that best match it. Google processes it under the <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>.</li>
+      <li>The server then sends the conversation and those passages to <strong>Anthropic's Claude AI</strong>, which writes the answer. Anthropic processes them under its <a href="https://www.anthropic.com/legal/commercial-terms">commercial terms</a> and does not use them to train its models.</li>
       <li>Our server uses your question only to answer it. It doesn't store it, and nothing sent with it identifies you.</li>
       <li>When you start a new conversation or close the app, the conversation is cleared from your device.</li>
     </ul>
