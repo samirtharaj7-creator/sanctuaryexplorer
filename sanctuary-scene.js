@@ -47,6 +47,22 @@ const VEIL_OUT = V(-15.5, 3.95, 0.9);
 const VEIL_IN = V(-19.9, 3.75, 1.6);
 const HIGH = V(44, 16, 8);
 
+// does the straight line from a to b pass through the tent (x -31 to 1, z -6.5 to 6.5, up to the roof)?
+function crossesTent(a, b) {
+  for (let i = 1; i < 16; i++) {
+    const t = i / 16, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, z = a.z + (b.z - a.z) * t;
+    if (x > -31.5 && x < 1.5 && Math.abs(z) < 7 && y < 11.5) return true;
+  }
+  return false;
+}
+// a mid point for a flight from a to b: a gentle rise, and over the roof if the line would cut through the tent
+function arcMid(a, b, rise, cap) {
+  const mid = a.clone().lerp(b, 0.5);
+  mid.y += Math.min(a.distanceTo(b) * rise, cap);
+  if (crossesTent(a, b)) mid.y = Math.max(mid.y, 15 + Math.min(a.distanceTo(b) * 0.05, 8));
+  return mid;
+}
+
 // where people and animals may not stand: [minX, maxX, minZ, maxZ]
 const OBSTACLES = [
   [21.6, 28.4, -3.4, 3.4], // altar
@@ -603,8 +619,7 @@ export class SanctuaryThreeScene {
       return;
     }
     const from = this.camera.position.clone();
-    const mid = from.clone().lerp(position, 0.5);
-    mid.y += Math.min(from.distanceTo(position) * 0.1, 12);
+    const mid = arcMid(from, position, 0.1, 12);
     this.freeTween = {
       t: 0,
       duration,
@@ -729,6 +744,7 @@ export class SanctuaryThreeScene {
     if (!hit) return;
     const id = hit.object.userData.articleId;
     if (!id) return;
+    this.pulse(id, hit.point);
     if (this.mode !== "free") {
       this.openArticle(id);
       return;
@@ -804,6 +820,46 @@ export class SanctuaryThreeScene {
     this.highlightId = id;
   }
 
+  // a soft glow that swells and fades over what was just tapped, so it is clear what will open
+  pulse(id, point) {
+    if (!this.pulseSprite) {
+      const c = document.createElement("canvas");
+      c.width = c.height = 64;
+      const g = c.getContext("2d");
+      const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grd.addColorStop(0, "rgba(255,236,190,1)"); grd.addColorStop(0.35, "rgba(255,214,140,.5)"); grd.addColorStop(1, "rgba(255,214,140,0)");
+      g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      this.pulseSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: new THREE.Color(1.4, 1.2, 0.85), blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true, opacity: 0 }));
+      this.pulseSprite.renderOrder = 10;
+      this.scene.add(this.pulseSprite);
+    }
+    const sprite = this.pulseSprite;
+    const objects = this.selectableObjects.get(id) || [];
+    const spread = id === "camp" || id === "levites" || id === "posts" || objects.length === 0;
+    let size = 6;
+    if (spread) sprite.position.copy(point);
+    else {
+      const box = new THREE.Box3();
+      objects.forEach(o => box.expandByObject(o));
+      box.getCenter(sprite.position);
+      size = THREE.MathUtils.clamp(box.getSize(this.tmpA).length() * 1.1, 2.5, 14);
+    }
+    sprite.userData = { t: 0, size };
+  }
+
+  updatePulse(dt) {
+    const sprite = this.pulseSprite;
+    if (!sprite || sprite.userData.t >= 1) return;
+    const d = sprite.userData;
+    d.t = Math.min(1, d.t + dt / 1.1);
+    const swell = Math.sin(Math.PI * d.t);
+    sprite.material.opacity = swell;
+    const k = d.size * (0.9 + 0.4 * d.t);
+    sprite.scale.set(k, k, 1);
+  }
+
   clearHighlight() {
     this.highlightId = null;
   }
@@ -839,9 +895,7 @@ export class SanctuaryThreeScene {
         if (to.y > 25) points.push(HIGH);
       }
     } else {
-      const mid = from.clone().lerp(to, 0.5);
-      mid.y += Math.min(from.distanceTo(to) * 0.12, 14);
-      points.push(mid);
+      points.push(arcMid(from, to, 0.12, 14));
     }
     points.push(to);
     const clean = points.filter((p, k) => k === 0 || k === points.length - 1 || p.distanceTo(points[k - 1]) > 1.5);
@@ -1158,8 +1212,9 @@ export class SanctuaryThreeScene {
       this.applyActorState(actorId, mapped, transition);
     });
     // the high priest keeps his four outer garments on the Day of Atonement too; only the linen
-    // beneath them is plain (Exodus 28:29-38; Davidson, A Song for the Sanctuary, 255-256)
+    // beneath them is plain (Exodus 28:29-38; Davidson, A Song for the Sanctuary, 255-256; Ellen White, Early Writings 36, 55, 251)
     this.actors.get("highPriest").userData.figure.setOutfit(extras.outfit?.highPriest || "glory");
+    this.world.setNight(step.night ?? extras.night ?? 0, transition === 0);
     this.highlight(step.focusId || null);
     this.doorHeld = insideActor || step.focusId === "entranceVeil";
     this.veilHeld = mostHolyActor;
@@ -1170,7 +1225,14 @@ export class SanctuaryThreeScene {
     if (!this.flight) this.settleCurtains();
   }
 
+  // day or night outside guided scenes, as the viewer chose (0 day, 1 night)
+  setUserNight(value) {
+    this.userNight = value;
+    if (!this.pathId) this.world.setNight(value);
+  }
+
   clearPath() {
+    this.world.setNight(this.userNight || 0);
     if (this.pathTimer) window.clearTimeout(this.pathTimer);
     this.pathTimer = null;
     this.pathId = null;
@@ -1516,8 +1578,9 @@ export class SanctuaryThreeScene {
     const view = this.mode === "free" ? this.camera.position : this.camPos;
     const inside = zoneOf(view) === "out" ? 0 : 1;
     this.interior += (inside - this.interior) * Math.min(1, delta * 2.5);
-    this.world.hemi.intensity = 0.55 - 0.47 * this.interior;
-    this.scene.environmentIntensity = 0.55 - 0.4 * this.interior;
+    const day = this.world.daylight();
+    this.world.hemi.intensity = (0.55 - 0.47 * this.interior) * (this.interior > 0.5 ? 1 : day);
+    this.scene.environmentIntensity = (0.55 - 0.4 * this.interior) * (0.35 + 0.65 * day);
     this.renderer.toneMappingExposure = 0.95 + 0.35 * this.interior;
 
     this.world.update(delta, time, this.camera);
@@ -1532,6 +1595,34 @@ export class SanctuaryThreeScene {
       this.applyOffset();
     }
     this.updatePins();
+    this.updatePulse(delta);
+    if (!this.renderer.shadowMap.autoUpdate) this.renderer.shadowMap.needsUpdate = (this.frameCount = (this.frameCount || 0) + 1) % 3 === 0;
     this.renderer.render(this.scene, this.camera);
+    this.tuneQuality();
+  }
+
+  // Keep the frame rate steady: if frames run slow for a few seconds, render fewer pixels and update the
+  // shadows less often; if there is plenty of room again for a while, step back up.
+  tuneQuality() {
+    const now = performance.now();
+    const q = this.quality || (this.quality = { level: 0, since: now, frames: 0, last: now, good: 0 });
+    q.frames++;
+    const span = now - q.since;
+    if (span < 2500) return;
+    const ms = span / q.frames;
+    q.since = now;
+    q.frames = 0;
+    if (document.hidden || ms > 250) return; // a paused or hidden page says nothing about speed
+    const levels = [1.5, 1.25, 1, 0.8];
+    const max = levels.length - 1;
+    let level = q.level;
+    if (ms > 26 && level < max) { level++; q.good = 0; }
+    else if (ms < 17.5) { if (++q.good >= 3 && level > 0) { level--; q.good = 0; } }
+    else q.good = 0;
+    if (level === q.level) return;
+    q.level = level;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, levels[level]));
+    this.renderer.shadowMap.autoUpdate = level < 2;
+    this.resize();
   }
 }

@@ -117,15 +117,15 @@ export const CINEMATIC_PATHS = {
         text:
           "Beside the altar, the worshiper leans over the lamb and rests his hand on its head. The scene is still, and nothing violent is shown. Guilt has been confessed, and an innocent substitute now stands in the sinner's place.",
         scripture: "Leviticus 1:4; Isaiah 53:6",
-        camera: [37, 6.8, 10.4],
-        target: [29.5, 1.5, 3.3],
+        camera: [35, 6.8, -11.6],
+        target: [27.5, 1.5, -4.5],
         focusId: "altar",
         actors: ["sinner", "lamb", "priestActor"],
         hold: 11600,
         actorStates: {
-          sinner: { position: [32.03, 0, 3.25], lookAt: [31.63, 0, 3.93], pose: "handsOnLow" },
-          lamb: { position: [31.1, 0, 4], lookAt: [25, 0, 0], pose: "bow" },
-          priestActor: { position: [23.7, 0, -5], lookAt: [31, 0, 4], pose: "reverent" }
+          sinner: { position: [30.03, 0, -4.45], lookAt: [29.63, 0, -5.13], pose: "handsOnLow" },
+          lamb: { position: [29.1, 0, -5.2], lookAt: [23, 0, -1.2], pose: "bow" },
+          priestActor: { position: [21.7, 0, 3.8], lookAt: [29, 0, -5.2], pose: "reverent" }
         }
       },
       {
@@ -133,14 +133,14 @@ export const CINEMATIC_PATHS = {
         text:
           "The worshiper himself must take the life of the substitute (Leviticus 4:33); the priest then takes up the blood. He has confessed his sin, yet he cannot carry the service to its end. From here he must trust the mediator God has appointed.",
         scripture: "Leviticus 4:32-35; Hebrews 5:1",
-        camera: [34, 7.2, -8.8],
-        target: [28.6, 1.9, 1.7],
+        camera: [32, 7.2, 7.6],
+        target: [26.6, 1.9, -2.9],
         focusId: "altar",
         actors: ["sinner", "priestActor", "lamb"],
         actorStates: {
-          sinner: { position: [34, 0, 4.9], lookAt: [31, 0, 3.9], pose: "reverent" },
-          priestActor: { position: [30.8, 0, -4.6], lookAt: [31, 0, 3.9], pose: "receive" },
-          lamb: { position: [31, 0, 3.9], lookAt: [30.8, 0, -4.6], pose: "stand" }
+          sinner: { position: [32, 0, -6.1], lookAt: [29, 0, -5.1], pose: "reverent" },
+          priestActor: { position: [28.8, 0, 3.4], lookAt: [29, 0, -5.1], pose: "receive" },
+          lamb: { position: [29, 0, -5.1], lookAt: [28.8, 0, 3.4], pose: "stand" }
         }
       },
       {
@@ -259,9 +259,10 @@ export const CINEMATIC_PATHS = {
         text:
           "Before sunrise, the priest enters the quiet court. He comes as a servant, because every morning the people depend on the mercy he ministers.",
         scripture: "Exodus 29:38-39",
-        // inside the gate, so no gate post stands in front of the lens
-        camera: [47, 6, 9.5],
-        target: [26, 2, 0],
+        // inside the gate, so no gate post stands in front of the lens, and aimed at the priest
+        // rather than the altar, so a phone shows him above the story card
+        camera: [48, 4.6, 7.4],
+        target: [40.5, 3.4, 2.2],
         focusId: "altar",
         actors: ["priestActor"],
         actorStates: {

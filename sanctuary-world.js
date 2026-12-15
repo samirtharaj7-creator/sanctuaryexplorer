@@ -57,6 +57,27 @@ function canvasTex(renderer, w, h, draw, srgb = true) {
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return t;
 }
+// Soft sprite textures: a canvas keeps colours premultiplied by alpha, so near-transparent pixels come
+// back with random colours, which iPhones show as coloured speckles in smoke, cloud and glow. Rebuild
+// the texture from the canvas with one steady colour wherever it is nearly clear.
+function cleanSprite(t, [r, g, b]) {
+  const c = t.image, w = c.width, h = c.height;
+  const src = c.getContext("2d").getImageData(0, 0, w, h).data;
+  const data = new Uint8Array(src.length);
+  for (let i = 0; i < src.length; i += 4) {
+    const a = src[i + 3], k = Math.min(1, a / 48);
+    data[i] = src[i] * k + r * (1 - k); data[i + 1] = src[i + 1] * k + g * (1 - k); data[i + 2] = src[i + 2] * k + b * (1 - k); data[i + 3] = a;
+  }
+  const d = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+  d.colorSpace = t.colorSpace;
+  d.magFilter = THREE.LinearFilter;
+  d.minFilter = THREE.LinearMipmapLinearFilter;
+  d.generateMipmaps = true;
+  d.needsUpdate = true;
+  t.dispose();
+  return d;
+}
+const rgbOf = css => (css.match(/[\d.]+/g) || [255, 255, 255]).slice(0, 3).map(Number);
 function rep(tex, x, y) { const t = tex.clone(); t.repeat.set(x, y); t.needsUpdate = true; return t; }
 function weave(g, w, h, a = 0.08) {
   for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(0,0,0,${R() * a})`; g.fillRect(0, y, w, 1); }
@@ -152,21 +173,21 @@ function makeTextures(renderer) {
       for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(140,110,75,${R() * 0.08})`; g.beginPath(); g.ellipse(R() * w, R() * h, 30 + R() * 80, 10 + R() * 30, R() * 3, 0, 7); g.fill(); }
     }),
     // a billowy puff of smoke: overlapping soft lobes, darker underneath, no hard edge anywhere
-    puff: () => T(128, 128, g => {
+    puff: () => cleanSprite(T(128, 128, g => {
       for (let i = 0; i < 9; i++) {
         const a = R() * Math.PI * 2, d = R() * 22, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, r = 26 + R() * 16;
         const grd = g.createRadialGradient(x, y - r * 0.2, 0, x, y, r);
         grd.addColorStop(0, "rgba(255,255,255,.55)"); grd.addColorStop(0.55, "rgba(236,232,228,.28)"); grd.addColorStop(1, "rgba(220,215,210,0)");
         g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
       }
-    }),
+    }), [226, 222, 218]),
     // a smooth glow with a bright core
-    glow: () => T(128, 128, g => {
+    glow: () => cleanSprite(T(128, 128, g => {
       const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
       grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(0.12, "rgba(255,246,220,.85)"); grd.addColorStop(0.4, "rgba(255,222,160,.28)"); grd.addColorStop(1, "rgba(255,210,140,0)");
       g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
-    }),
-    soft: (inner, outer, noise = 0) => T(128, 128, (g, w, h) => {
+    }), [255, 214, 150]),
+    soft: (inner, outer, noise = 0) => cleanSprite(T(128, 128, (g, w, h) => {
       const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
       grd.addColorStop(0, inner); grd.addColorStop(0.45, outer); grd.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = grd; g.fillRect(0, 0, w, h);
@@ -174,7 +195,7 @@ function makeTextures(renderer) {
         g.globalCompositeOperation = "destination-out";
         for (let i = 0; i < noise; i++) { g.fillStyle = `rgba(0,0,0,${R() * 0.25})`; g.beginPath(); g.arc(R() * w, R() * h, 4 + R() * 14, 0, 7); g.fill(); }
       }
-    })
+    }), rgbOf(outer))
   };
 }
 
@@ -307,7 +328,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
     const posts = [];
     for (let x = -50; x <= 50; x += 5) posts.push([x, -25], [x, 25]);
     for (let z = -20; z <= 20; z += 5) posts.push([-50, z]);
-    for (const z of [-20, -15, -10, -5, 0, 5, 10, 15, 20]) posts.push([50, z]);
+    // east: three pillars for each fifteen-cubit hanging, counting the corner (Exodus 27:14-15); the gate's own four follow
+    for (const z of [-20, -15, 15, 20]) posts.push([50, z]);
     const n = posts.length;
     const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.22, 5, 10), M.wood, n);
     const baseI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.7, 0.45, 0.7), M.bronze, n);
@@ -356,8 +378,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
   }
   const gate = splitCurtain(20, 4.8, M.screen(4), 50.15, 2.6, 0, 0.09, court, "gate");
   {
-    // the four pillars of the gate
-    for (const z of [-10, -5, 0, 5, 10]) register("gate", mesh(new THREE.CylinderGeometry(0.24, 0.26, 5.2, 12), M.wood, 50.15, 2.6, z, court));
+    // the four pillars of the gate, spanning its twenty cubits (Exodus 27:16)
+    for (const z of [-10, -10 / 3, 10 / 3, 10]) register("gate", mesh(new THREE.CylinderGeometry(0.24, 0.26, 5.2, 12), M.wood, 50.15, 2.6, z, court));
   }
 
   // ---------- altar of burnt offering ----------
@@ -479,6 +501,11 @@ export function buildWorld({ renderer, scene, layers, register }) {
     mesh(new THREE.BoxGeometry(1.9, 0.16, 0.9), G, 0, 1.36, 0, table, id);
     for (const [x, z] of [[-0.9, -0.42], [0.9, -0.42], [-0.9, 0.42], [0.9, 0.42]]) mesh(new THREE.CylinderGeometry(0.05, 0.04, 1.46, 10), G, x, 0.73, z, table, id);
     for (const [w, d, x, z] of [[2, 0.04, 0, -0.5], [2, 0.04, 0, 0.5], [0.04, 1, -1, 0], [0.04, 1, 1, 0]]) mesh(new THREE.BoxGeometry(w, 0.08, d), G, x, 1.57, z, table, id);
+    // four rings by the border, and staves overlaid with gold to carry it (Exodus 25:26-28)
+    for (const s of [-1, 1]) {
+      const stave = mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.4, 10), G, 0.3, 1.18, s * 0.56, table, id); stave.rotation.z = Math.PI / 2;
+      for (const x of [-0.82, 0.82]) { const r = mesh(new THREE.TorusGeometry(0.07, 0.018, 8, 16), G, x, 1.18, s * 0.5, table, id); r.rotation.y = Math.PI / 2; }
+    }
     const loaf = new THREE.CylinderGeometry(0.33, 0.35, 0.085, 28);
     for (const x of [-0.48, 0.48]) {
       for (let k = 0; k < 6; k++) { const l = mesh(loaf, M.bread, x, 1.59 + k * 0.088, 0, table, id); l.rotation.y = k; }
@@ -493,6 +520,11 @@ export function buildWorld({ renderer, scene, layers, register }) {
     mesh(new THREE.BoxGeometry(1.12, 0.1, 1.12), G, 0, 2.0, 0, incense, id);
     for (const [x, z] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) mesh(new THREE.ConeGeometry(0.1, 0.24, 8), G, x, 2.17, z, incense, id);
     mesh(new THREE.BoxGeometry(0.6, 0.05, 0.6), new THREE.MeshStandardMaterial({ color: 0x1a0f08, emissive: 0xff4a10, emissiveIntensity: 1.2 }), 0, 2.07, 0, incense, id, false);
+    // two golden rings under the crown on each side, for the staves that carried it (Exodus 30:4-5)
+    for (const s of [-1, 1]) {
+      const stave = mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.8, 10), G, 0.2, 1.72, s * 0.58, incense, id); stave.rotation.z = Math.PI / 2;
+      for (const x of [-0.32, 0.32]) { const r = mesh(new THREE.TorusGeometry(0.07, 0.018, 8, 16), G, x, 1.72, s * 0.52, incense, id); r.rotation.y = Math.PI / 2; }
+    }
   }
 
   // ---------- most holy place ----------
@@ -678,6 +710,55 @@ export function buildWorld({ renderer, scene, layers, register }) {
     env.add(sp); cloud.push(sp);
   }
 
+  // ---------- evening and night ----------
+  // 0 is day, 0.5 sunset, 1 night. At night the cloud over the tent shines as fire (Numbers 9:15-16).
+  const palette = (top, mid, horizon, sunGlow, fog, light) => ({ top, mid, horizon, sunGlow, fog, light });
+  const DAY = palette(0x5f8fc9, 0xa9c3df, 0xe6dccb, 0xfff1d6, 0xd9d5ce, 0xffe0b4);
+  const DUSK = palette(0x31446b, 0x8c7b8e, 0xf09a5c, 0xffb070, 0xb89a84, 0xff9a5a);
+  const NIGHT = palette(0x060a17, 0x111a2e, 0x2a2633, 0x000000, 0x171922, 0x7083b8);
+  const nightSky = { now: 0, want: 0 };
+  const fireLight = new THREE.PointLight(0xff8a3a, 0, 520, 1);
+  fireLight.position.set(-25, 70, 0);
+  env.add(fireLight);
+  const cloudDay = new THREE.Color(0xfffaf2), cloudFire = new THREE.Color(0.95, 0.44, 0.16);
+  // the fire itself: soft glowing light up the middle of the column, seen only after dark
+  const fireCore = [];
+  for (let i = 0; i < 14; i++) {
+    const y = 26 + i * i * 2.1;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(1, 0.5, 0.16), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0, fog: false }));
+    const size = 30 + y * 0.22;
+    sp.userData = { y, size, seed: R() * 6 };
+    sp.scale.set(size * 0.7, size, 1);
+    sp.position.set(-25, y, 0);
+    sp.visible = false;
+    env.add(sp); fireCore.push(sp);
+  }
+  const cA = new THREE.Color(), cB = new THREE.Color();
+  function mixPalette(key, n) {
+    const [a, b, k] = n < 0.5 ? [DAY, DUSK, n * 2] : [DUSK, NIGHT, (n - 0.5) * 2];
+    return cA.set(a[key]).lerp(cB.set(b[key]), k);
+  }
+  function applyNight(n) {
+    const u = sky.material.uniforms;
+    u.top.value.copy(mixPalette("top", n));
+    u.mid.value.copy(mixPalette("mid", n));
+    u.horizon.value.copy(mixPalette("horizon", n));
+    u.sunColor.value.copy(mixPalette("sunGlow", n));
+    scene.fog.color.copy(mixPalette("fog", n));
+    sun.color.copy(mixPalette("light", n));
+    sun.intensity = 2.7 * (1 - 0.94 * smooth(0.25, 0.95, n));
+    const fire = smooth(0.45, 1, n);
+    fireLight.intensity = 34 * fire;
+    for (const c of cloud) c.material.color.copy(cloudDay).lerp(cloudFire, fire);
+    for (const f of fireCore) f.visible = fire > 0.01;
+  }
+  // how much daylight is left, for the scene's sky light and reflections
+  const daylight = () => 1 - 0.82 * smooth(0.2, 1, nightSky.now);
+  function setNight(value, instant = false) {
+    nightSky.want = THREE.MathUtils.clamp(value, 0, 1);
+    if (instant) { nightSky.now = nightSky.want; applyNight(nightSky.now); }
+  }
+
   // ---------- smoke and fire ----------
   const smokeSprite = tex.puff();
   function emitter(parent, { origin, count, map, color, size, life, rise, spread, opacity, additive = false, grow = 1.8, drift = 0.6, wind = 0, spin = 1, fade = false }) {
@@ -717,6 +798,10 @@ export function buildWorld({ renderer, scene, layers, register }) {
   const priestSpot = { position: V(10.2, 0, 1.9), lookAt: V(13, 0, 1.2) };
 
   function update(dt, t, camera = null) {
+    if (Math.abs(nightSky.want - nightSky.now) > 0.001) {
+      nightSky.now += (nightSky.want - nightSky.now) * Math.min(1, dt * 0.9);
+      applyNight(nightSky.now);
+    }
     for (const f of fx) f(dt, t);
     for (const f of flames) { const k = 1 + Math.sin(t * 13 + f.userData.seed) * 0.08 + Math.sin(t * 7.3 + f.userData.seed * 2) * 0.06; f.scale.set(0.18 * k, 0.34 * k, 1); }
     lampLight.intensity = 16 * (1 + Math.sin(t * 9) * 0.03 + Math.sin(t * 13.7) * 0.02);
@@ -733,7 +818,15 @@ export function buildWorld({ renderer, scene, layers, register }) {
       s.position.set(-25 + Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r);
       // thin the cloud where the camera is looking through it
       const near = camera ? smooth(u.size * 0.35, u.size * 1.1, s.position.distanceTo(camera.position)) : 1;
-      s.material.opacity = u.base * near;
+      s.material.opacity = u.base * near * (1 - 0.4 * smooth(0.45, 1, nightSky.now));
+    }
+    if (fireCore[0].visible) {
+      const fire = smooth(0.45, 1, nightSky.now);
+      for (const f of fireCore) {
+        const u = f.userData, flicker = 1 + Math.sin(t * 1.3 + u.seed) * 0.12 + Math.sin(t * 3.1 + u.seed * 2) * 0.06;
+        f.material.opacity = 0.42 * fire * flicker * (camera ? smooth(u.size * 0.4, u.size * 1.2, f.position.distanceTo(camera.position)) : 1);
+        f.scale.set(u.size * 0.7 * flicker, u.size * flicker, 1);
+      }
     }
     for (const c of [gate, door, veil]) {
       c.open += (c.want - c.open) * Math.min(1, dt * 2.6);
@@ -746,5 +839,5 @@ export function buildWorld({ renderer, scene, layers, register }) {
     for (const m of cutaway) m.visible = !on;
   }
 
-  return { update, setCutaway, occluders, curtains: { gate, door, veil }, hemi, sun, priestSpot, updaters };
+  return { update, setCutaway, setNight, daylight, occluders, curtains: { gate, door, veil }, hemi, sun, priestSpot, updaters };
 }

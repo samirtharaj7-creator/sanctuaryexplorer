@@ -60,10 +60,10 @@ export const ARTICLE_VIEWS = {
 export const STEP_EXTRAS = {
   sinner: {
     2: {
-      camera: [33.5, 4.4, 13.8],
-      target: [31.8, 1.6, 4.0],
-      // close enough for his hand to rest on its head
-      actorStates: { lamb: { position: [32.25, 0, 4.3], lookAt: [25, 0, 0], pose: "stand" } }
+      camera: [31.5, 4.4, -15],
+      target: [29.8, 1.6, -5.2],
+      // on the north side of the altar (Leviticus 1:11), close enough for his hand to rest on its head
+      actorStates: { lamb: { position: [30.25, 0, -5.5], lookAt: [23, 0, -1.2], pose: "stand" } }
     }
   },
   daily: {
