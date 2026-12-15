@@ -589,7 +589,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
       north: ["#5a4636", "#6c5642", "#7a6450"]
     };
     // three tribes side by side across each arm; the arms leave the corners open, so the camp is a cross
-    const blocks = [[-104, -38], [-28, 28], [38, 104]];
+    // the arms start 92 out from the centre, so every tent stays inside |v| < 91 and neighbouring arms never share a corner
+    const blocks = [[-86, -32], [-23, 23], [32, 86]];
     for (const [name, side] of Object.entries(sides)) {
       const outFrom = 92 - side.near, rows = 19;
       blocks.forEach(([v0, v1], b) => {
