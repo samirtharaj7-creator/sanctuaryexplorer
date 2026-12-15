@@ -151,6 +151,21 @@ function makeTextures(renderer) {
       }
       for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(140,110,75,${R() * 0.08})`; g.beginPath(); g.ellipse(R() * w, R() * h, 30 + R() * 80, 10 + R() * 30, R() * 3, 0, 7); g.fill(); }
     }),
+    // a billowy puff of smoke: overlapping soft lobes, darker underneath, no hard edge anywhere
+    puff: () => T(128, 128, g => {
+      for (let i = 0; i < 9; i++) {
+        const a = R() * Math.PI * 2, d = R() * 22, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, r = 26 + R() * 16;
+        const grd = g.createRadialGradient(x, y - r * 0.2, 0, x, y, r);
+        grd.addColorStop(0, "rgba(255,255,255,.55)"); grd.addColorStop(0.55, "rgba(236,232,228,.28)"); grd.addColorStop(1, "rgba(220,215,210,0)");
+        g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+      }
+    }),
+    // a smooth glow with a bright core
+    glow: () => T(128, 128, g => {
+      const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(0.12, "rgba(255,246,220,.85)"); grd.addColorStop(0.4, "rgba(255,222,160,.28)"); grd.addColorStop(1, "rgba(255,210,140,0)");
+      g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+    }),
     soft: (inner, outer, noise = 0) => T(128, 128, (g, w, h) => {
       const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
       grd.addColorStop(0, inner); grd.addColorStop(0.45, outer); grd.addColorStop(1, "rgba(0,0,0,0)");
@@ -513,6 +528,15 @@ export function buildWorld({ renderer, scene, layers, register }) {
     glow.position.set(0, 2.6, 0); glow.scale.set(1.8, 1.8, 1); ark.add(glow);
   }
   const shekinah = new THREE.PointLight(0xfff1d0, 9, 11, 1.6); shekinah.position.set(0, 3, 0); ark.add(shekinah);
+  // the Shekinah between the cherubim (Exodus 25:22): a bright core, a wide soft halo and a faint column of light
+  const glowTex = tex.glow();
+  const glory = (color, opacity, sx, sy, y) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity }));
+    sp.position.set(0, y, 0); sp.scale.set(sx, sy, 1); sp.userData = { sx, sy, opacity }; ark.add(sp); return sp;
+  };
+  const gloryCore = glory(new THREE.Color(1.7, 1.55, 1.25), 1, 1.6, 1.6, 2.45);
+  const gloryHalo = glory(new THREE.Color(1.3, 1.1, 0.75), 0.75, 5.6, 4.8, 2.7);
+  const gloryColumn = glory(new THREE.Color(1.2, 1.05, 0.8), 0.45, 2.6, 9, 4.8);
 
   // ---------- the camp of Israel ----------
   const camp = layers.get("camp");
@@ -594,8 +618,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
   }
 
   // ---------- smoke and fire ----------
-  const smokeSprite = tex.soft("rgba(235,230,225,.9)", "rgba(200,195,190,.35)", 60);
-  function emitter(parent, { origin, count, map, color, size, life, rise, spread, opacity, additive = false, grow = 1.8, drift = 0.6 }) {
+  const smokeSprite = tex.puff();
+  function emitter(parent, { origin, count, map, color, size, life, rise, spread, opacity, additive = false, grow = 1.8, drift = 0.6, wind = 0, spin = 1, fade = false }) {
     const items = [];
     for (let i = 0; i < count; i++) {
       const m = new THREE.SpriteMaterial({ map, color, transparent: true, depthWrite: false, opacity: 0, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
@@ -606,17 +630,24 @@ export function buildWorld({ renderer, scene, layers, register }) {
         const u = s.userData; u.age += dt;
         if (u.age > life) { u.age -= life; u.seed = R(); }
         const k = u.age / life;
-        s.position.set(origin.x + (u.seed - 0.5) * spread + Math.sin(t * 0.6 + u.seed * 6) * k * drift * spread, origin.y + k * rise, origin.z + (hash(u.seed, 1) - 0.5) * spread + k * drift * 1.5);
+        // rising smoke slows as it climbs and leans with the wind
+        const lift = fade ? 1 - Math.pow(1 - k, 1.6) : k;
+        s.position.set(origin.x + (u.seed - 0.5) * spread + Math.sin(t * 0.6 + u.seed * 6) * k * drift * spread + k * k * wind, origin.y + lift * rise, origin.z + (hash(u.seed, 1) - 0.5) * spread + k * drift * 1.5);
         s.scale.setScalar(size * Math.max(0.1, 1 + k * grow));
-        s.material.opacity = opacity * Math.sin(Math.PI * k);
-        s.material.rotation = u.seed * 6 + k;
+        s.material.opacity = opacity * (fade ? smooth(0, 0.12, k) * Math.pow(1 - k, 1.4) : Math.sin(Math.PI * k));
+        s.material.rotation = u.seed * 6 + k * spin;
       }
     };
   }
   const fx = [
     emitter(altar, { origin: V(0, 3.1, 0), count: 26, map: flameSprite, color: new THREE.Color(5, 2.2, 0.7), size: 1.5, life: 0.9, rise: 2.4, spread: 3.2, opacity: 0.9, additive: true, grow: -0.6, drift: 0.1 }),
-    emitter(altar, { origin: V(0, 4.2, 0), count: 30, map: smokeSprite, color: 0x9a948e, size: 2.2, life: 7, rise: 30, spread: 2.4, opacity: 0.35, grow: 4, drift: 1.6 }),
-    emitter(incense, { origin: V(0, 2.15, 0), count: 18, map: smokeSprite, color: 0xf4efe8, size: 0.35, life: 5, rise: 7, spread: 0.3, opacity: 0.32, grow: 5, drift: 0.8 })
+    // the altar's smoke: warm where the fire lights it, then a pale plume that leans downwind and thins
+    emitter(altar, { origin: V(0, 3.6, 0), count: 16, map: smokeSprite, color: 0xc99467, size: 1.8, life: 2.4, rise: 4, spread: 2.2, opacity: 0.6, grow: 1.4, drift: 0.4, fade: true }),
+    emitter(altar, { origin: V(0, 4.4, 0), count: 72, map: smokeSprite, color: 0xb9b2aa, size: 2.2, life: 9, rise: 26, spread: 1.8, opacity: 0.7, grow: 4.5, drift: 0.9, wind: 9, spin: 0.6, fade: true }),
+    // incense: a thin, bright thread that opens into a soft cloud
+    // motes of light rising slowly from the mercy seat
+    emitter(ark, { origin: V(0, 2.3, 0), count: 30, map: glowTex, color: new THREE.Color(1.6, 1.3, 0.8), size: 0.2, life: 5, rise: 3.6, spread: 1.6, opacity: 0.8, additive: true, grow: -0.5, drift: 0.25, fade: true }),
+    emitter(incense, { origin: V(0, 2.15, 0), count: 26, map: smokeSprite, color: 0xfbf6ee, size: 0.22, life: 6, rise: 6.5, spread: 0.12, opacity: 0.5, grow: 9, drift: 0.7, spin: 0.4, fade: true })
   ];
 
   // ---------- the standing priest (Priest layer) ----------
@@ -632,6 +663,10 @@ export function buildWorld({ renderer, scene, layers, register }) {
     const pulse = 1 + Math.sin(t * 0.9) * 0.08;
     glow.scale.set(1.8 * pulse, 1.8 * pulse, 1);
     shekinah.intensity = 9 * pulse;
+    for (const [sp, k] of [[gloryCore, pulse], [gloryHalo, 1 + Math.sin(t * 0.6 + 1) * 0.06], [gloryColumn, 1 + Math.sin(t * 0.45 + 2) * 0.1]]) {
+      sp.scale.set(sp.userData.sx * k, sp.userData.sy * k, 1);
+      sp.material.opacity = sp.userData.opacity * (0.85 + 0.15 * k);
+    }
     for (const s of cloud) {
       const u = s.userData; u.a += dt * u.sp; u.y += dt * 1.2; if (u.y > 450) u.y = 22;
       s.position.set(-25 + Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r);
