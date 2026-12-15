@@ -259,7 +259,8 @@ export const CINEMATIC_PATHS = {
         text:
           "Before sunrise, the priest enters the quiet court. He comes as a servant, because every morning the people depend on the mercy he ministers.",
         scripture: "Exodus 29:38-39",
-        camera: [52, 6.4, 11],
+        // inside the gate, so no gate post stands in front of the lens
+        camera: [47, 6, 9.5],
         target: [26, 2, 0],
         focusId: "altar",
         actors: ["priestActor"],

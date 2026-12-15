@@ -132,7 +132,7 @@ const POSES = {
   handsOnLow: { spine: 1.05, head: 0.3, aL: [-1.05, -0.16], aR: [-1.05, -0.16], eL: -0.15, eR: -0.15 },
   handsOnHigh: { spine: 0.18, head: 0.05, aL: [-1.3, -0.18], aR: [-1.3, -0.18], eL: -0.25, eR: -0.25 },
   receive: { spine: 0.05, head: 0.16, aL: [-0.72, 0.14], aR: [-0.72, 0.14], eL: -0.8, eR: -0.8 },
-  carryBasin: { spine: 0.02, head: 0.14, aL: [-0.5, -0.26], aR: [-0.5, -0.26], eL: -1.08, eR: -1.08, prop: "basin" },
+  carryBasin: { spine: 0.02, head: 0.14, aL: [-0.62, -0.17], aR: [-0.62, -0.17], eL: -1.0, eR: -1.0, prop: "basin" },
   wash: { spine: 0.4, head: 0.32, aL: [-0.95, -0.16], aR: [-0.95, -0.16], eL: -0.55, eR: -0.55 },
   tend: { spine: 0.04, head: -0.28, aL: [0.04, 0.1], aR: [-1.95, -0.06], eL: -0.14, eR: -0.35, prop: "jug" },
   censer: { spine: 0.05, head: 0.12, aL: [-0.32, -0.22], aR: [-0.86, 0.02], eL: -1.3, eR: -0.5, prop: "censer" },
@@ -192,6 +192,8 @@ export function createPerson(opts = {}) {
 
   // long tunic (the skirt follows the hips)
   const hem = female || priestly ? -1.86 : -1.72;
+  // an ankle-length robe takes a shorter step, or the shin shows through the cloth
+  const stride = female || priestly ? 0.45 : 0.8;
   mesh(pelvis, foldedLathe([[0.35, 0.3], [0.36, 0.08], [0.43, -0.45], [0.5, -1.15], [0.56, hem]], { folds: 13, amp: 0.028, flare: 1.4 }), cloth(o.tunic, true));
 
   // torso
@@ -349,7 +351,7 @@ export function createPerson(opts = {}) {
   const props = {};
   props.basin = new THREE.Group();
   mesh(props.basin, new THREE.LatheGeometry([[0.02, 0], [0.18, 0.02], [0.26, 0.12], [0.27, 0.16], [0.24, 0.15], [0.16, 0.06], [0.02, 0.05]].map(([x, y]) => new THREE.Vector2(x, y)), 24), BRONZE());
-  props.basin.position.set(0, 0.42, 0.5);
+  props.basin.position.set(0, 0.24, 0.86); // rim in the hands, clear of the chest (about 0.44 deep)
   spine.add(props.basin);
   props.jug = new THREE.Group();
   mesh(props.jug, new THREE.LatheGeometry([[0.01, 0], [0.07, 0.01], [0.1, 0.08], [0.06, 0.17], [0.035, 0.2], [0.05, 0.23]].map(([x, y]) => new THREE.Vector2(x, y)), 18), plain(0x9a5a34, 0.8));
@@ -396,10 +398,10 @@ export function createPerson(opts = {}) {
     walk += (want - walk) * (1 - Math.exp(-dt * 6));
     phase += dt * 5.4 * Math.max(walk, 0.001);
     const sw = Math.sin(phase) * walk;
-    legs[0].hip.rotation.x = -sw * 0.42;
-    legs[1].hip.rotation.x = sw * 0.42;
-    legs[0].knee.rotation.x = Math.max(0, Math.sin(phase + 1.2)) * 0.6 * walk;
-    legs[1].knee.rotation.x = Math.max(0, Math.sin(phase + 1.2 + Math.PI)) * 0.6 * walk;
+    legs[0].hip.rotation.x = -sw * 0.42 * stride;
+    legs[1].hip.rotation.x = sw * 0.42 * stride;
+    legs[0].knee.rotation.x = Math.max(0, Math.sin(phase + 1.2)) * 0.6 * walk * stride;
+    legs[1].knee.rotation.x = Math.max(0, Math.sin(phase + 1.2 + Math.PI)) * 0.6 * walk * stride;
     pelvis.position.y = 2.0 + Math.abs(Math.cos(phase)) * 0.045 * walk - (pose === "bow" ? 0.04 : 0);
     pelvis.rotation.y = sw * 0.06;
     spine.rotation.x = cur.spine;

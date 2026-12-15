@@ -808,6 +808,7 @@ export class SanctuaryThreeScene {
       this.camPos.copy(to);
       this.camLook.copy(look);
       this.flight = null;
+      this.arrivedAt = performance.now();
       this.updateCurtainsForFlight(zoneOf(to), zoneOf(to));
       return;
     }
@@ -1038,6 +1039,8 @@ export class SanctuaryThreeScene {
     this.setPaused(false, false);
     this.buildDots(this.pathSteps.map(step => step.title || labelFor(step.id)));
     this.pathStep = -1;
+    // opening a story partway through (Watch in 3D) lands in that scene rather than flying there
+    this.landing = Number(start) > 0;
     this.goPathStep(Number(start) || 0);
   }
 
@@ -1113,6 +1116,9 @@ export class SanctuaryThreeScene {
   }
 
   stageCinematicStep(step, index, transition) {
+    const landing = this.landing;
+    this.landing = false;
+    if (landing) transition = 0;
     const extras = STEP_EXTRAS[this.pathId]?.[index] || step.extras || {};
     let camera = mapPoint(step.camera);
     let target = mapPoint(step.target);
@@ -1153,7 +1159,7 @@ export class SanctuaryThreeScene {
     const curtains = this.world.curtains;
     if (this.doorHeld) curtains.door.want = 1;
     if (this.veilHeld) curtains.veil.want = 1;
-    if (camera && target) this.flyTo(vector(camera), vector(target), { duration: transition });
+    if (camera && target) this.flyTo(vector(camera), vector(target), landing ? { instant: true } : { duration: transition });
     if (!this.flight) this.settleCurtains();
   }
 

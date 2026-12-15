@@ -83,7 +83,7 @@ const STAGING = {
 
   "priest-daily": [
     // Gift and burden: before dawn
-    { camera: [52, 6.4, 11], target: [26, 2, 0], focusId: "altar", actors: ["priestActor"], actorStates: { priestActor: { position: [43, 0, 2.8], lookAt: [25, 0, 0], pose: "walk" } } },
+    { camera: [47, 6, 9.5], target: [26, 2, 0], focusId: "altar", actors: ["priestActor"], actorStates: { priestActor: { position: [43, 0, 2.8], lookAt: [25, 0, 0], pose: "walk" } } },
     // The night's offering: the ashes
     { camera: [34, 6.8, 8.4], target: [25, 2.4, 0], focusId: "altar", actors: ["priestActor"], actorStates: { priestActor: { position: [20.4, 0, -4.1], lookAt: [25, 0, 0], pose: "carryBasin" } } },
     // Fresh wood on the fire
@@ -101,7 +101,7 @@ const STAGING = {
     // A man with a she-goat
     { ...SLAUGHTER, focusId: "altar", hold: 11000, actors: ["priestActor", "sinner", "goatA"], actorStates: { sinner: { ...AT_SLAUGHTER, pose: "handsOn" }, goatA: GOAT_DOWN, priestActor: { position: [29.6, 0, 5.4], lookAt: [32.25, 0, 4.3], pose: "reverent" } } },
     // Blood and fat
-    { camera: [31, 8.3, 10.2], target: [25, 2.4, 0], focusId: "altar", actors: ["priestActor", "sinner"], actorStates: { priestActor: { position: [21, 0, 3.9], lookAt: [25, 0, 0], pose: "carryBasin" }, sinner: { position: [35, 0, 4.9], lookAt: [25, 0, 0], pose: "reverent" } } },
+    { camera: [29, 6.5, 12.5], target: [23.6, 2, 2.2], focusId: "altar", actors: ["priestActor", "sinner"], actorStates: { priestActor: { position: [21, 0, 3.9], lookAt: [25, 0, 0], pose: "carryBasin" }, sinner: { position: [35, 0, 4.9], lookAt: [25, 0, 0], pose: "reverent" } } },
     // Eating the holy flesh within the court
     { camera: [22, 4.8, -14], target: [12, 1.6, -6], focusId: "laver", actors: ["priestActor"], actorStates: { priestActor: { position: [12, 0, -6.4], lookAt: [12, 0, 0], pose: "receive" } } },
     // Twilight again
