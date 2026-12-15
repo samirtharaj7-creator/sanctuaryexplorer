@@ -1,6 +1,8 @@
 // People and animals for the guided sanctuary scenes.
 // Built from sculpted primitives, in cubits (a person is about 3.9 cubits tall). Figures face +z.
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 
 const R = Math.random;
 
@@ -140,12 +142,180 @@ const POSES = {
   pray: { spine: 0.02, head: -0.22, aL: [-1.2, 0.35], aR: [-1.2, 0.35], eL: -0.9, eR: -0.9 }
 };
 
+// ---------- real bodies ----------
+// MakeHuman bodies (MPFB, CC0) in robes, built in Blender (sanctuary-blender/people/build_person.py) and
+// skinned to a game-engine skeleton. Each person keeps the jointed frame below for poses, walking and
+// props; once a body has loaded, the frame's joints drive its bones and the sculpted shapes are hidden.
+// Where the baked models and textures are. The website serves them beside this file; the app has no
+// server, so it embeds them and lists each one in globalThis.sanctuaryAssets (name -> blob URL) first.
+function assetURL(name) {
+  const embedded = globalThis.sanctuaryAssets && globalThis.sanctuaryAssets[name];
+  if (embedded) return embedded;
+  try { return new URL("./assets/3d/" + name, import.meta.url).href; } catch { return "assets/3d/" + name; }
+}
+const real = { male: null, female: null };
+const waiting = new Set();
+let realLoading = null;
+const BASE_TONE = { male: new THREE.Color(0.36, 0.215, 0.135), female: new THREE.Color(0.4, 0.245, 0.16) }; // linear, as baked
+const MAPPED = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "thigh_l", "thigh_r", "calf_l", "calf_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r"];
+let hairTex = null;
+function loadReal() {
+  if (realLoading) return realLoading;
+  const loader = new GLTFLoader();
+  hairTex = new THREE.TextureLoader().load(assetURL("hair-strands.webp"));
+  hairTex.colorSpace = THREE.SRGBColorSpace;
+  hairTex.wrapS = hairTex.wrapT = THREE.RepeatWrapping;
+  hairTex.repeat.set(9, 9);
+  hairTex.anisotropy = 4;
+  realLoading = Promise.all(["male", "female"].map(k =>
+    loader.loadAsync(assetURL(`person-${k}.glb`)).then(g => { real[k] = prepareReal(g.scene, k); })
+  )).then(() => {
+    for (const up of waiting) up();
+    waiting.clear();
+  }).catch(err => console.warn("real people not loaded", err));
+  return realLoading;
+}
+function prepareReal(scene, sex) {
+  scene.updateMatrixWorld(true);
+  const byName = {};
+  scene.traverse(o => { if (o.isBone) byName[o.name] = o; });
+  const q = new THREE.Quaternion(), p = new THREE.Vector3(), p2 = new THREE.Vector3();
+  const rest = {};
+  for (const [name, b] of Object.entries(byName)) {
+    b.getWorldQuaternion(q);
+    rest[name] = { local: b.quaternion.clone(), model: q.clone(), parentModel: q.clone().multiply(b.quaternion.clone().invert()) };
+  }
+  // the arms hang straight down when the frame's shoulder and elbow are at rest
+  const down = new THREE.Vector3(0, -1, 0);
+  for (const [bone, child] of [["upperarm_l", "lowerarm_l"], ["upperarm_r", "lowerarm_r"], ["lowerarm_l", "hand_l"], ["lowerarm_r", "hand_r"]]) {
+    byName[bone].getWorldPosition(p); byName[child].getWorldPosition(p2);
+    rest[bone].correct = new THREE.Quaternion().setFromUnitVectors(p2.sub(p).normalize(), down);
+  }
+  const pos = name => byName[name].getWorldPosition(new THREE.Vector3());
+  const pelvisY = pos("pelvis").y;
+  const scale = 2.0 / pelvisY; // the frame's hips are 2 cubits up
+  const S = v => v.multiplyScalar(scale);
+  const info = {
+    scene, rest, scale, sex,
+    shoulder: [S(pos("upperarm_r")), S(pos("upperarm_l"))],
+    elbow: [S(pos("lowerarm_r")), S(pos("lowerarm_l"))],
+    wrist: [S(pos("hand_r")), S(pos("hand_l"))],
+    head: S(pos("head").add(new THREE.Vector3(0, 0.07, 0.01)))
+  };
+  return info;
+}
+const eyeTex = once("eye-tex", () => canvasTexture(64, 64, (g, w, h) => {
+  // the eyeball's pole looks forward: the top rows are the pupil, then the iris, then the white
+  g.fillStyle = "#e9e2d6"; g.fillRect(0, 0, w, h);
+  const iris = g.createLinearGradient(0, 0, 0, h * 0.13);
+  iris.addColorStop(0, "#050302"); iris.addColorStop(0.32, "#0a0604"); iris.addColorStop(0.36, "#3a2414"); iris.addColorStop(0.8, "#5a3a20"); iris.addColorStop(0.95, "#2a1a0e"); iris.addColorStop(1, "#d8cfc2");
+  g.fillStyle = iris; g.fillRect(0, 0, w, h * 0.13);
+}));
+eyeTex.flipY = false; // the glTF layout runs top-down
+function hairMaterial(color) {
+  return once(`realhair-${color}`, () => {
+    const m = new THREE.MeshStandardMaterial({ color, map: hairTex, roughness: 0.62, side: THREE.DoubleSide, alphaTest: 0.5 });
+    // each fur shell keeps fewer strands the further out it sits (its layer is in the vertex colour)
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 color;\nvarying float vLayer; varying float vEdge;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLayer = color.r; vEdge = color.g;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vLayer; varying float vEdge;")
+        .replace("#include <alphatest_fragment>", "if (diffuseColor.a < 0.04 + vLayer * 0.55 + (1.0 - vEdge) * 0.45) discard;\ndiffuseColor.rgb *= 0.45 + 0.7 * vLayer;");
+    };
+    m.customProgramCacheKey = () => "realhair";
+    return m;
+  });
+}
+function dressReal(info, o, parts) {
+  const inst = cloneSkinned(info.scene);
+  inst.scale.setScalar(info.scale);
+  const tone = new THREE.Color(o.skin);
+  let base = BASE_TONE[info.sex];
+  info.scene.traverse(m => { if (m.isMesh && m.material.userData.tone) base = new THREE.Color(...m.material.userData.tone); });
+  // the photographed skin keeps its own colour; each person only shifts it a little toward their tone
+  const lum = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  const k = Math.min(1, lum(tone) / lum(base));
+  const skinColor = new THREE.Color(1, 1, 1).lerp(new THREE.Color(tone.r / base.r, tone.g / base.g, tone.b / base.b).multiplyScalar(lum(base) / lum(tone)), 0.3).multiplyScalar(k * 0.9);
+  const robeColor = new THREE.Color(o.tunic);
+  inst.traverse(m => {
+    if (!m.isMesh) return;
+    m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
+    const n = m.material.name || "";
+    if (n.startsWith("skin")) {
+      m.material = once(`realskin-${o.skin}-${info.sex}`, () => {
+        const mat = m.material.clone();
+        mat.color.copy(skinColor); mat.roughness = 0.52;
+        return mat;
+      });
+    } else if (n.startsWith("robe")) {
+      m.material = once(`realrobe-${o.tunic}`, () => new THREE.MeshPhysicalMaterial({ color: robeColor, roughness: 0.9, sheen: 0.5, sheenRoughness: 0.75, sheenColor: 0xfff4e4, side: THREE.DoubleSide }));
+    } else if (n.startsWith("hair")) {
+      m.material = hairMaterial(o.hair);
+      m.castShadow = false;
+      if (m.name.startsWith("beard") && (o.kind === "youth" || o.kind === "woman")) m.visible = false;
+    } else if (n.startsWith("eye")) {
+      m.material.roughness = 0.08; m.material.transparent = false; m.material.alphaTest = 0.5;
+      m.castShadow = false;
+    } else if (n.startsWith("brows") || n.startsWith("lashes")) {
+      // MakeHuman's eyebrows and lashes are painted strands with soft edges
+      const mat = m.material;
+      mat.transparent = false; mat.alphaTest = 0.35; mat.side = THREE.DoubleSide; mat.depthWrite = true;
+      if (n.startsWith("brows")) mat.color.setRGB(0.55, 0.5, 0.48);
+      m.castShadow = false;
+    }
+  });
+  const bones = {};
+  inst.traverse(b => { if (b.isBone) bones[b.name] = b; });
+  return { inst, bones };
+}
+
 const SKINS = [0xa3714d, 0x99683f, 0xb07c55, 0x8f603d];
 const HAIR = [0x231710, 0x2e1f15, 0x3a2a1d, 0x4a4038];
 
 /**
  * kind: "man" | "woman" | "youth" | "priest" | "highPriest"
  */
+// a gem cut as a low eight-sided table stone in a raised gold setting, facing out (+z) unless tilted up
+const GEM = new THREE.CylinderGeometry(0.72, 1, 0.42, 8);
+const BEZEL = new THREE.TorusGeometry(1.06, 0.16, 6, 8);
+function setStone(parent, color, r, x, y, z, tilt) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  g.rotation.x = tilt;
+  parent.add(g);
+  const stone = new THREE.Mesh(GEM, new THREE.MeshPhysicalMaterial({ color, roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, sheen: 0, flatShading: true }));
+  stone.rotation.x = Math.PI / 2;
+  stone.rotation.y = Math.PI / 8;
+  stone.scale.setScalar(r);
+  stone.position.z = r * 0.12;
+  const bezel = new THREE.Mesh(BEZEL, GOLD());
+  bezel.rotation.z = Math.PI / 8;
+  bezel.scale.setScalar(r);
+  g.add(stone, bezel);
+  return g;
+}
+// the plate of pure gold engraved like a signet "HOLINESS TO THE LORD" (Exodus 28:36), in Hebrew
+let plateMat = null;
+function plateMaterial() {
+  if (plateMat) return plateMat;
+  const c = document.createElement("canvas");
+  c.width = 512; c.height = 180;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 0, c.height);
+  grad.addColorStop(0, "#f6dc8a"); grad.addColorStop(0.5, "#d9ab45"); grad.addColorStop(1, "#b98a2e");
+  g.fillStyle = grad; g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = "#8a6420"; g.lineWidth = 6; g.strokeRect(8, 8, c.width - 16, c.height - 16);
+  g.fillStyle = "#6e4c14";
+  g.font = "bold 92px 'Times New Roman', serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl";
+  g.fillText("\u05e7\u05d3\u05e9 \u05dc\u05d9\u05d4\u05d5\u05d4", c.width / 2, c.height / 2 + 6);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  plateMat = new THREE.MeshStandardMaterial({ map, metalness: 0.55, roughness: 0.32, emissive: 0x2a1c06 });
+  return plateMat;
+}
+
 export function createPerson(opts = {}) {
   const o = {
     kind: "man",
@@ -203,6 +373,9 @@ export function createPerson(opts = {}) {
   mesh(spine, foldedLathe([[0.36, -0.06], [0.37, 0.2], [0.42, 0.52], [0.44, 0.76], [0.37, 0.9], [0.17, 0.99], [0.11, 1.03]], { folds: 10, amp: 0.01, flare: 0.5 }), cloth(o.tunic));
   mesh(spine, cyl(0.075, 0.085, 0.22), skin, 0, 1.08, 0);
 
+  const meshesNow = () => { const a = []; root.traverse(m => m.isMesh && a.push(m)); return a; };
+  const sculpted = new Set(meshesNow()); // legs, the tunic and the torso
+
   // girdle / sash
   const sashTex = stripes(o.sash, o.sash.join(""), 4);
   const sashMat = once(`sash-${o.sash.join("")}`, () => new THREE.MeshStandardMaterial({ map: sashTex, roughness: 0.85 }));
@@ -217,6 +390,7 @@ export function createPerson(opts = {}) {
   }
 
   // arms
+  const beforeArms = new Set(meshesNow());
   const arms = [];
   for (const s of [-1, 1]) {
     const sh = new THREE.Group();
@@ -240,11 +414,14 @@ export function createPerson(opts = {}) {
     arms.push({ sh, el, hand });
   }
 
+  for (const m of meshesNow()) if (!beforeArms.has(m)) sculpted.add(m);
+
   // outer mantle for lay people, open at the front
   if (o.mantle) {
-    mesh(spine, foldedLathe([[0.16, 1.02], [0.47, 0.84], [0.52, 0.45], [0.54, -0.3], [0.6, -1.25]], { folds: 9, amp: 0.035, flare: 1.2, phiStart: 0.75, phiLength: Math.PI * 2 - 1.5 }), cloth(o.mantle, true));
+    parts.mantle = mesh(spine, foldedLathe([[0.16, 1.02], [0.47, 0.84], [0.52, 0.45], [0.54, -0.3], [0.6, -1.25]], { folds: 9, amp: 0.035, flare: 1.2, phiStart: 0.75, phiLength: Math.PI * 2 - 1.5 }), cloth(o.mantle, true));
   }
 
+  const beforeHead = new Set(meshesNow());
   // neck, so no gap shows between the head and a low collar (the blue robe on its own)
   mesh(spine, cyl(0.085, 0.1, 0.34, 12), skin, 0, 1.08, 0.01);
 
@@ -271,26 +448,30 @@ export function createPerson(opts = {}) {
   ellipsoid(head, hairMat, 0.215, 0.2, 0.235, 0, 0.06, -0.02);
   ellipsoid(head, hairMat, 0.2, 0.19, 0.16, 0, -0.06, -0.09); // back of the head down to the nape, so it never reads as a blank face
 
-  // head coverings
+  for (const m of meshesNow()) if (!beforeHead.has(m)) sculpted.add(m);
+
+  // head coverings (in their own group, so they can sit on a real head of a different size)
+  const cover = new THREE.Group();
+  head.add(cover);
   if (o.head === "cloth") {
-    ellipsoid(head, cloth(o.headColor), 0.235, 0.17, 0.25, 0, 0.11, -0.02);
-    mesh(head, foldedLathe([[0.23, 0.12], [0.26, -0.05], [0.31, -0.42], [0.34, female ? -0.95 : -0.55]], { folds: 8, amp: 0.02, phiStart: female ? 0.95 : 1.15, phiLength: Math.PI * 2 - (female ? 1.9 : 2.3) }), cloth(o.headColor, true));
+    ellipsoid(cover, cloth(o.headColor), 0.235, 0.17, 0.25, 0, 0.11, -0.02);
+    mesh(cover, foldedLathe([[0.23, 0.12], [0.26, -0.05], [0.31, -0.42], [0.34, female ? -0.95 : -0.55]], { folds: 8, amp: 0.02, phiStart: female ? 0.95 : 1.15, phiLength: Math.PI * 2 - (female ? 1.9 : 2.3) }), cloth(o.headColor, true));
     if (!female) {
-      const band = mesh(head, new THREE.TorusGeometry(0.235, 0.022, 8, 30), plain(o.band, 0.8), 0, 0.12, -0.01);
+      const band = mesh(cover, new THREE.TorusGeometry(0.235, 0.022, 8, 30), plain(o.band, 0.8), 0, 0.12, -0.01);
       band.rotation.x = Math.PI / 2;
     }
   } else if (o.head === "bonnet" || o.head === "mitre") {
     const tall = o.head === "mitre";
-    const turban = mesh(head, foldedLathe([[0.21, 0.04], [0.25, 0.12], [0.26, tall ? 0.34 : 0.26], [0.22, tall ? 0.44 : 0.33], [0.06, tall ? 0.47 : 0.36]], { folds: 14, amp: 0.012, flare: 0.2 }), cloth(0xf7f2e6));
+    const turban = mesh(cover, foldedLathe([[0.21, 0.04], [0.25, 0.12], [0.26, tall ? 0.34 : 0.26], [0.22, tall ? 0.44 : 0.33], [0.06, tall ? 0.47 : 0.36]], { folds: 14, amp: 0.012, flare: 0.2 }), cloth(0xf7f2e6));
     turban.position.y = 0.02;
     for (let i = 0; i < (tall ? 4 : 3); i++) {
-      const wrap = mesh(head, new THREE.TorusGeometry(0.245 + i * 0.004, 0.02, 8, 30), cloth(0xefe8d8), 0, 0.12 + i * 0.075, -0.01);
+      const wrap = mesh(cover, new THREE.TorusGeometry(0.245 + i * 0.004, 0.02, 8, 30), cloth(0xefe8d8), 0, 0.12 + i * 0.075, -0.01);
       wrap.rotation.set(Math.PI / 2 + (i % 2 ? 0.12 : -0.12), 0, 0);
     }
     if (tall) {
       // the golden plate, "HOLINESS TO THE LORD", on a lace of blue (Exodus 28:36-37)
-      parts.plate = mesh(head, new THREE.BoxGeometry(0.2, 0.07, 0.015), GOLD(), 0, 0.2, 0.255);
-      parts.plateLace = mesh(head, new THREE.TorusGeometry(0.255, 0.008, 6, 30), plain(0x2c4a96, 0.6), 0, 0.2, 0);
+      parts.plate = mesh(cover, new THREE.BoxGeometry(0.2, 0.07, 0.012), plateMaterial(), 0, 0.2, 0.255);
+      parts.plateLace = mesh(cover, new THREE.TorusGeometry(0.255, 0.008, 6, 30), plain(0x2c4a96, 0.6), 0, 0.2, 0);
       parts.plateLace.rotation.x = Math.PI / 2;
     }
   }
@@ -301,7 +482,8 @@ export function createPerson(opts = {}) {
     const blue = cloth(0x23408e, true);
     // robe of the ephod: blue, to below the knee, with pomegranates and bells on the hem
     spine.add(glory);
-    mesh(glory, foldedLathe([[0.18, 1.0], [0.47, 0.82], [0.47, 0.45], [0.44, 0.0]], { folds: 10, amp: 0.008 }), blue);
+    // sloping from the neck over rounded shoulders, not a flat-topped drum
+    mesh(glory, foldedLathe([[0.16, 1.03], [0.27, 1.0], [0.38, 0.95], [0.45, 0.87], [0.48, 0.76], [0.48, 0.45], [0.44, 0.0]], { folds: 10, amp: 0.008 }), blue);
     const lower = new THREE.Group();
     pelvis.add(lower);
     mesh(lower, foldedLathe([[0.42, 0.28], [0.47, -0.2], [0.55, -0.7], [0.6, -1.08]], { folds: 14, amp: 0.025, flare: 1.3 }), blue);
@@ -324,9 +506,9 @@ export function createPerson(opts = {}) {
     girdle.rotation.x = Math.PI / 2;
     // shoulder pieces with onyx stones
     for (const s of [-1, 1]) {
-      mesh(glory, new THREE.BoxGeometry(0.16, 0.06, 0.5), ephodMat, s * 0.3, 0.9, 0);
-      mesh(glory, new THREE.CylinderGeometry(0.06, 0.06, 0.035, 16), GOLD(), s * 0.3, 0.94, 0.05);
-      mesh(glory, new THREE.SphereGeometry(0.045, 12, 10), plain(0x1d3a2c, 0.15, 0.2), s * 0.3, 0.96, 0.05);
+      mesh(glory, new THREE.BoxGeometry(0.16, 0.05, 0.46), ephodMat, s * 0.27, 0.99, 0).rotation.z = -s * 0.35;
+      mesh(glory, new THREE.CylinderGeometry(0.06, 0.06, 0.03, 16), GOLD(), s * 0.27, 1.02, 0.05).rotation.z = -s * 0.35;
+      setStone(glory, 0x1e2a26, 0.045, s * 0.27, 1.04, 0.05, -Math.PI / 2).rotation.y = s * 0.35;
     }
     // breastplate of judgment with twelve stones in four rows (Exodus 28:15-21)
     const bp = new THREE.Group();
@@ -336,9 +518,10 @@ export function createPerson(opts = {}) {
     mesh(bp, new THREE.BoxGeometry(0.36, 0.36, 0.03), ephodMat);
     mesh(bp, new THREE.BoxGeometry(0.38, 0.38, 0.02), GOLD(), 0, 0, -0.006);
     const stones = [0xb3262b, 0xd9b23a, 0x2f8a4e, 0x2a7a5a, 0x2b4fb0, 0xdfe6ea, 0xd8742a, 0x8a6a5a, 0x7a3fa0, 0x9fb04a, 0x1c1c1c, 0x6c8a3a];
+    // each stone cut flat and "set in gold in their inclosings" (28:20)
     stones.forEach((c, i) => {
       const row = Math.floor(i / 3), col = i % 3;
-      mesh(bp, new THREE.SphereGeometry(0.035, 12, 10), plain(c, 0.12, 0.1), (col - 1) * 0.1, 0.13 - row * 0.088, 0.025);
+      setStone(bp, c, 0.034, (col - 1) * 0.1, 0.13 - row * 0.088, 0.018, 0);
     });
     for (const s of [-1, 1]) {
       const chain = mesh(glory, cyl(0.008, 0.008, 0.32, 6), GOLD(), s * 0.22, 0.82, 0.42);
@@ -411,6 +594,76 @@ export function createPerson(opts = {}) {
     arms[1].sh.rotation.set(cur.aRx - sw * 0.3 * (pose === "lead" ? 0.2 : 1), 0, cur.aRz);
     arms[0].el.rotation.x = cur.eL;
     arms[1].el.rotation.x = cur.eR;
+    if (body) driveBody();
+  }
+
+  // ---------- the real body, once loaded ----------
+  let body = null;
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), I = new THREE.Quaternion();
+  const want = {}, model = {};
+  function upgrade() {
+    const info = real[female ? "female" : "male"];
+    if (!info || body) return;
+    const { inst, bones } = dressReal(info, o, parts);
+    root.add(inst);
+    for (const m of sculpted) m.visible = false;
+    // move the frame's joints to the real body's shoulders, elbows and wrists, so props stay in the hands
+    arms.forEach((a, i) => {
+      const sh = info.shoulder[i], el = info.elbow[i], wr = info.wrist[i];
+      a.sh.position.set(sh.x, sh.y - 2.28, sh.z);
+      a.el.position.set(0, -sh.distanceTo(el), 0);
+      a.hand.position.set(0, -el.distanceTo(wr) - 0.04, 0);
+    });
+    // head coverings sit on the smaller real head
+    const h = info.head;
+    cover.position.set(h.x, h.y - 3.61, h.z);
+    cover.scale.setScalar(0.8);
+    // the outer mantle hangs closer round a real body
+    if (parts.mantle) parts.mantle.scale.set(0.84, 1, 0.8);
+    body = { info, inst, bones, order: [] };
+    const walk = b => { body.order.push(b); for (const c of b.children) if (c.isBone) walk(c); };
+    inst.traverse(b => { if (b.isBone && !(b.parent && b.parent.isBone)) walk(b); });
+    driveBody();
+  }
+  // joint rotations of the frame, as rotations of the whole figure, become bone rotations
+  function driveBody() {
+    const { info, inst, bones, order } = body;
+    const R = info.rest;
+    const jPelvis = pelvis.quaternion;
+    const jSpine = qa.copy(jPelvis).multiply(spine.quaternion).clone();
+    const set = (name, j, extra) => {
+      const r = R[name];
+      const w = (want[name] || (want[name] = new THREE.Quaternion())).copy(j);
+      if (extra) w.multiply(extra);
+      if (r.correct) w.multiply(r.correct);
+      w.multiply(r.model);
+    };
+    set("pelvis", jPelvis);
+    for (const [k, f] of [["spine_01", 1 / 3], ["spine_02", 2 / 3], ["spine_03", 1]]) set(k, qb.copy(jPelvis).multiply(qc.slerpQuaternions(I, spine.quaternion, f)));
+    set("neck_01", qb.copy(jSpine).multiply(qc.slerpQuaternions(I, head.quaternion, 0.4)));
+    set("head", qb.copy(jSpine).multiply(head.quaternion));
+    const sides = ["r", "l"];
+    legs.forEach((g, i) => {
+      const jHip = qb.copy(jPelvis).multiply(g.hip.quaternion).clone();
+      set(`thigh_${sides[i]}`, jHip);
+      set(`calf_${sides[i]}`, jHip.multiply(g.knee.quaternion));
+    });
+    arms.forEach((a, i) => {
+      const jSh = qb.copy(jSpine).multiply(a.sh.quaternion).clone();
+      set(`upperarm_${sides[i]}`, jSh);
+      set(`lowerarm_${sides[i]}`, jSh.multiply(a.el.quaternion));
+    });
+    for (const b of order) {
+      const parentModel = b.parent && b.parent.isBone ? model[b.parent.name] : R[b.name].parentModel;
+      const m = model[b.name] || (model[b.name] = new THREE.Quaternion());
+      if (want[b.name] && MAPPED.includes(b.name)) {
+        m.copy(want[b.name]);
+        b.quaternion.copy(parentModel).invert().multiply(m);
+      } else {
+        m.copy(parentModel).multiply(R[b.name].local);
+      }
+    }
+    inst.position.y = pelvis.position.y - 2.0;
   }
   const handPos = new THREE.Vector3();
   function handWorld(side = 1) {
@@ -420,19 +673,63 @@ export function createPerson(opts = {}) {
   setPose("stand");
   setOutfit("linen");
   update(1);
+  if (real[female ? "female" : "male"]) upgrade(); else { waiting.add(upgrade); loadReal(); }
   root.userData.figure = { setPose, setOutfit, update, handWorld, kind: "person" };
   return root;
 }
 
 // ---------- animals ----------
 const ANIMALS = {
-  lamb: { len: 1.25, bodyH: 0.62, width: 0.58, legs: 0.66, coat: 0xf4eee2, face: 0xe9ddc9, wool: true, ear: 0.13 },
+  lamb: { len: 1.25, bodyH: 0.62, width: 0.58, legs: 0.66, coat: 0xe6ddcc, face: 0xe9ddc9, wool: true, ear: 0.13 },
   goat: { len: 1.95, bodyH: 0.84, width: 0.7, legs: 1.0, coat: 0xf0ebe2, face: 0xe4d9c7, horns: "goat", beard: true, ear: 0.16 },
   // a ram for the guilt offering (Leviticus 6:6): goat-sized, woolly, with curled horns
-  ram: { len: 1.85, bodyH: 0.88, width: 0.76, legs: 0.95, coat: 0xe8dfcc, face: 0xd9ccb4, wool: true, horns: "ram", ear: 0.14 },
+  ram: { len: 1.85, bodyH: 0.88, width: 0.76, legs: 0.95, coat: 0xd8cbb4, face: 0xd9ccb4, wool: true, horns: "ram", ear: 0.14 },
   scapegoat: { len: 1.95, bodyH: 0.84, width: 0.7, legs: 1.0, coat: 0x3b2c22, face: 0x4c3a2c, horns: "goat", beard: true, ear: 0.16 },
   bull: { len: 3.4, bodyH: 1.55, width: 1.25, legs: 1.45, coat: 0x5c3423, face: 0x4b2a1b, horns: "bull", hump: true, ear: 0.2 }
 };
+
+// The animals, modelled in Blender as smooth bodies in the same jointed parts
+// (sanctuary-blender/web/build_animals.py). Until they load, the shapes below stand in.
+let animalParts = null, animalLoading = null, woolTex = null;
+const animalWaiting = new Set();
+function loadAnimals() {
+  if (animalLoading) return animalLoading;
+  woolTex = new THREE.TextureLoader().load(assetURL("wool.webp"));
+  woolTex.colorSpace = THREE.SRGBColorSpace;
+  woolTex.wrapS = woolTex.wrapT = THREE.RepeatWrapping;
+  woolTex.repeat.set(5, 5);
+  animalLoading = new GLTFLoader().loadAsync(assetURL("animals.glb")).then(g => {
+    animalParts = {};
+    g.scene.traverse(o => { if (o.isMesh) animalParts[o.name] = o.geometry; });
+    for (const up of animalWaiting) up();
+    animalWaiting.clear();
+  }).catch(err => console.warn("animals not loaded", err));
+  return animalLoading;
+}
+const animalCoat = () => once("animalcoat", () => new THREE.MeshStandardMaterial({ vertexColors: true, map: fur(), roughness: 0.92 }));
+const animalEye = () => once("animaleye", () => new THREE.MeshStandardMaterial({ color: 0x0c0806, roughness: 0.08 }));
+function woolMaterial(color) {
+  return once(`wool-${color}`, () => {
+    const m = new THREE.MeshStandardMaterial({ color, map: woolTex, roughness: 1, alphaTest: 0.5 });
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 color;\nvarying float vLayer;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLayer = color.r;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vLayer;")
+        .replace("#include <alphatest_fragment>", "if (diffuseColor.a < 0.15 + vLayer * 0.6) discard;\ndiffuseColor.rgb *= 0.62 + 0.45 * vLayer;");
+    };
+    m.customProgramCacheKey = () => "wool";
+    return m;
+  });
+}
+
+// Fetch the modelled people and animals up front, so nobody appears first as a stand-in.
+export function preloadFigures() {
+  return Promise.all([loadReal(), loadAnimals()]);
+}
+// the people alone, for a stage that shows no animals
+export function preloadPeople() {
+  return loadReal();
+}
 
 export function createAnimal(kind = "lamb") {
   const a = ANIMALS[kind];
@@ -496,7 +793,7 @@ export function createAnimal(kind = "lamb") {
   const nm = mesh(neck, cyl(a.width * 0.2, a.width * 0.3, neckLen, 14), a.wool ? coatMat : coatMat, 0, neckLen * 0.4, neckLen * 0.22);
   nm.rotation.x = 0.55;
   const head = new THREE.Group();
-  head.position.set(0, neckLen * 0.8, neckLen * 0.42);
+  head.position.set(0, neckLen * 0.6, neckLen * 0.68);
   neck.add(head);
   const hs = kind === "bull" ? 2.1 : kind === "lamb" ? 1 : 1.2;
   ellipsoid(head, faceMat, 0.15 * hs, 0.16 * hs, 0.2 * hs, 0, 0, 0.05 * hs);
@@ -523,6 +820,32 @@ export function createAnimal(kind = "lamb") {
           : [[0, 0, 0], [s * 0.02, 0.14, -0.08], [s * 0.06, 0.22, -0.24], [s * 0.1, 0.17, -0.4]];
       const horn = mesh(head, taperedTube(pts.map(([x, y, z]) => new THREE.Vector3(x * hs, y * hs, z * hs)), a.horns === "bull" ? 0.08 : a.horns === "ram" ? 0.07 : 0.045, 0.012), hornMat, s * 0.08 * hs, 0.14 * hs, -0.02 * hs);
       horn.castShadow = true;
+    }
+  }
+
+  // swap in the modelled body once it has loaded
+  function upgrade() {
+    const P = animalParts;
+    if (!P || !P[`${kind}_body`]) return;
+    const keep = new Set();
+    tail.traverse(o => keep.add(o));
+    root.traverse(o => { if (o.isMesh && !keep.has(o)) o.visible = false; });
+    const add = (parent, name, mat, shadow = true) => {
+      if (!P[name]) return;
+      const m = new THREE.Mesh(P[name], mat);
+      m.castShadow = shadow; m.receiveShadow = true;
+      parent.add(m);
+    };
+    add(body, `${kind}_body`, animalCoat());
+    add(neck, `${kind}_neck`, animalCoat());
+    add(neck, `${kind}_eyes`, animalEye(), false);
+    for (const l of legs) {
+      add(l.hip, `${kind}_leg${l.front ? "F" : "B"}U`, animalCoat());
+      add(l.knee, `${kind}_leg${l.front ? "F" : "B"}L`, animalCoat());
+    }
+    if (a.wool) {
+      add(body, `${kind}_wool`, woolMaterial(a.coat), false);
+      add(neck, `${kind}_woolneck`, woolMaterial(a.coat), false);
     }
   }
 
@@ -554,5 +877,6 @@ export function createAnimal(kind = "lamb") {
   }
   update(1);
   root.userData.figure = { setPose, setOutfit() {}, update, headWorld, kind: "animal" };
+  if (animalParts) upgrade(); else { animalWaiting.add(upgrade); loadAnimals(); }
   return root;
 }

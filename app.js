@@ -111,11 +111,14 @@ function ensureSanctuaryScene() {
         openArticle,
         isActive: () => currentView === "map" || currentView === "structure"
       });
-      canvas?.removeAttribute("aria-busy");
-      if (status) status.hidden = true;
-      document.body.classList.add("scene-ready");
       if (currentView === "structure") scene.goTourStop(walkState.stop, true);
-      return scene;
+      // keep the poster up until the finished models have loaded and drawn
+      return (scene.ready || Promise.resolve()).then(() => {
+        canvas?.removeAttribute("aria-busy");
+        if (status) status.hidden = true;
+        document.body.classList.add("scene-ready");
+        return scene;
+      });
     })
     .catch(error => {
       sceneLoadPromise = undefined;

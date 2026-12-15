@@ -3,8 +3,10 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CINEMATIC_PATHS, STUDY_PATHS } from "./content/scene-paths.js";
 import { CHRONICLE_PATHS } from "./content/chronicle-tours.js";
 import { mapPoint, INTERIOR_VIEWS, ARTICLE_VIEWS, STEP_EXTRAS, TOUR_STOPS } from "./content/scene-staging.js";
-import { buildWorld, ARTICLE_POINTS, heightAt } from "./sanctuary-world.js";
-import { createPerson, createAnimal } from "./sanctuary-figures.js";
+import { buildWorld, ARTICLE_POINTS, heightAt, SUN_DIR, assetsSettled } from "./sanctuary-world.js";
+const SUN_X = SUN_DIR.x * 300, SUN_Y = SUN_DIR.y * 300, SUN_Z = SUN_DIR.z * 300;
+import { createPerson, createAnimal, preloadFigures } from "./sanctuary-figures.js";
+import { FinishPass } from "./sanctuary-post.js";
 
 // figures stand on the court floor, and on the rolling ground of the camp outside it
 const groundAt = (x, z) => heightAt(x, z) + 0.03;
@@ -73,7 +75,24 @@ const OBSTACLES = [
   [-12.2, -9.8, 2.5, 3.9], // lampstand
   [-12.2, -9.8, -3.9, -2.5] // table
 ];
-const ROUTE_OBSTACLES = OBSTACLES.slice(0, 3);
+// boards and hangings a walker cannot pass: the tent's three board walls, the inner veil and the door
+// pillars (each open in the middle, where the curtain is drawn aside), and the court hangings with the gate open
+const WALLS = [
+  [-30.6, 0.6, 4.75, 5.7], [-30.6, 0.6, -5.7, -4.75],
+  [-31, -29.6, -5.7, 5.7],
+  [-20.2, -19.4, 1.7, 5.7], [-20.2, -19.4, -5.7, -1.7],
+  [-0.3, 0.9, 2.8, 5.7], [-0.3, 0.9, -5.7, -2.8],
+  [-50.6, 50.6, 24.6, 25.6], [-50.6, 50.6, -25.6, -24.6], [-50.6, -49.6, -25.6, 25.6],
+  [49.6, 50.6, 10.2, 25.6], [49.6, 50.6, -25.6, -10.2]
+];
+const SOLIDS = [...OBSTACLES, ...WALLS];
+const BODY = 0.38; // half a walker's width
+const solidAt = (x, z, r = BODY) => SOLIDS.some(([x0, x1, z0, z1]) => x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r);
+const clearLine = (a, b) => {
+  const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.15));
+  for (let i = 1; i < n; i++) if (solidAt(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return false;
+  return true;
+};
 
 function vector(values) {
   return new THREE.Vector3(values[0], values[1], values[2]);
@@ -180,6 +199,7 @@ export class SanctuaryThreeScene {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
+    this.finish = new FinishPass(this.renderer);
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(48, 1, 0.1, 14000);
@@ -210,9 +230,18 @@ export class SanctuaryThreeScene {
       register: (id, object) => this.registerSelectable(id, object)
     });
     this.occluders = this.world.occluders;
+    // resolves once every baked model and texture has arrived (or after 20 s, so a slow piece never blocks the page)
+    this.ready = Promise.race([
+      Promise.all([assetsSettled(), preloadFigures().catch(() => {})]),
+      new Promise(resolve => setTimeout(resolve, 20000))
+    ]).then(() => {
+      this.renderer.shadowMap.needsUpdate = true;
+      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
 
     this.addPriest();
     this.addCinematicActors();
+    this.addCampLife();
   }
 
   addPriest() {
@@ -226,6 +255,42 @@ export class SanctuaryThreeScene {
     });
     this.layers.get("priest").add(priest);
     this.standingPriest = priest;
+  }
+
+  // Life on the broad way before the gate (Numbers 3:38): a worshipper bringing a lamb, men talking,
+  // a family at a tent's mouth, a shepherd with his flock. Part of the camp layer, so it comes and goes with it.
+  addCampLife() {
+    const camp = this.layers.get("camp");
+    if (!camp) return;
+    this.campLife = [];
+    const put = (figure, x, z, lookX, lookZ, pose = "stand") => {
+      figure.position.set(x, groundAt(x, z), z);
+      figure.rotation.y = Math.atan2(lookX - x, lookZ - z);
+      figure.userData.figure.setPose(pose);
+      camp.add(figure);
+      this.campLife.push(figure);
+      return figure;
+    };
+    const man = o => createPerson({ kind: "man", ...o });
+    // bringing an offering to the door of the court (Leviticus 1:3)
+    put(man({ tunic: 0xa98260, mantle: 0x5e4634, sash: ["#7a3a26"], headColor: 0xe3d6bd, skin: 0x93633f }), 61, 3.2, 50, 1.5, "lead");
+    put(createAnimal("lamb"), 59.9, 4.3, 50, 2);
+    // men talking by the gate
+    put(man({ tunic: 0x8c7a62, mantle: 0x3e342c, sash: ["#4f3a28"], headColor: 0xd9ccb1, skin: 0x8a5a38 }), 55.5, -8.2, 57, -6.6, "stand");
+    put(man({ tunic: 0xd2c2a4, sash: ["#2f3e5e"], headColor: 0xefe5d0, skin: 0x9c6b45 }), 57, -6.6, 55.5, -8.2, "receive");
+    // a mother and son at the mouth of a tent of the sons of Aaron
+    put(createPerson({ kind: "woman", tunic: 0x5f4a6e, sash: ["#a3292b"], headColor: 0xc8b496, skin: 0xa77551 }), 63.6, -17.4, 58, -10, "stand");
+    put(createPerson({ kind: "youth", tunic: 0xbf966a, sash: ["#6e4c2e"], headColor: 0xe6d8bf, scale: 0.78 }), 64.9, -16.5, 58, -10, "stand");
+    // a shepherd driving his flock across the way
+    put(man({ tunic: 0x7d6a52, mantle: 0x4a3a2e, sash: ["#3d2f22"], headColor: 0xcbbd9f, skin: 0x8f603d }), 79, 4.5, 70, 11, "lead");
+    let seed = 3;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 11; i++) {
+      const x = 70 + rnd() * 7.5, z = 6 + rnd() * 6.5;
+      const sheep = createAnimal(i % 5 === 0 ? "ram" : "lamb");
+      if (i % 5) sheep.scale.setScalar(1.12 + rnd() * 0.2);
+      put(sheep, x, z, x - 6 + rnd() * 2, z + 4 - rnd() * 3, rnd() < 0.3 ? "bow" : "stand"); // some grazing
+    }
   }
 
   addCinematicActors() {
@@ -584,6 +649,14 @@ export class SanctuaryThreeScene {
     this.moveFreeCamera(vector(preset.camera), vector(preset.target), animate ? 1.1 : 0);
   }
 
+  // Peel the sanctuary away layer by layer (0 = all of it standing). The standing priest goes with the
+  // altar and laver, his place of service.
+  setPeel(count) {
+    this.world.setPeel(count);
+    const off = count > this.world.peelOrder.indexOf("courtFurniture");
+    this.layers.get("priest")?.traverse(o => (off ? o.layers.disable(0) : o.layers.enable(0)));
+  }
+
   toggleLayer(layer, button) {
     const group = this.layers.get(layer);
     if (!group) return;
@@ -611,6 +684,8 @@ export class SanctuaryThreeScene {
   }
 
   moveFreeCamera(position, target, duration = 0.9) {
+    position = position.clone();
+    position.y = Math.max(position.y, heightAt(position.x, position.z) + 1.6);
     if (!duration || reducedMotion()) {
       this.camera.position.copy(position);
       this.controls.target.copy(target);
@@ -806,12 +881,16 @@ export class SanctuaryThreeScene {
     if (!point) return;
     this.highlight(id);
     const target = point.clone();
-    target.y = Math.max(2.6, point.y + 1.25);
+    // the ground among the tents rolls a few cubits up and down, so heights are measured from it
+    target.y = Math.max(heightAt(point.x, point.z) + 2.6, point.y + 1.25);
     const direction = this.camera.position.clone().sub(this.controls.target);
     if (direction.lengthSq() < 0.001) direction.set(1.6, 0.8, 1.2);
+    // look down on what was tapped from a little above, never level with it from inside a dune
+    direction.normalize();
+    direction.y = Math.max(direction.y, 0.42);
     direction.normalize();
     const position = target.clone().add(direction.multiplyScalar(14));
-    position.y = Math.max(position.y, 3.8);
+    position.y = Math.max(position.y, heightAt(position.x, position.z) + 3.8);
     this.moveFreeCamera(position, target, duration);
     if (openAfter) window.setTimeout(() => this.openArticle(id), Math.min(700, duration * 1000 + 80));
   }
@@ -839,7 +918,8 @@ export class SanctuaryThreeScene {
     const objects = this.selectableObjects.get(id) || [];
     const spread = id === "camp" || id === "levites" || id === "posts" || objects.length === 0;
     let size = 6;
-    if (spread) sprite.position.copy(point);
+    // a glow sized for the spot tapped: close up, a fixed size would cover half the screen
+    if (spread) { sprite.position.copy(point); size = THREE.MathUtils.clamp(this.camera.position.distanceTo(point) * 0.1, 0.8, 6); }
     else {
       const box = new THREE.Box3();
       objects.forEach(o => box.expandByObject(o));
@@ -1273,62 +1353,90 @@ export class SanctuaryThreeScene {
     if (this.actorsGroup) this.actorsGroup.visible = anyVisible;
   }
 
-  keepClear(position) {
-    for (const [minX, maxX, minZ, maxZ] of OBSTACLES) {
-      if (position.x <= minX || position.x >= maxX || position.z <= minZ || position.z >= maxZ) continue;
-      const options = [
-        ["x", minX, position.x - minX],
-        ["x", maxX, maxX - position.x],
-        ["z", minZ, position.z - minZ],
-        ["z", maxZ, maxZ - position.z]
-      ].sort((a, b) => a[2] - b[2]);
-      position[options[0][0]] = options[0][1];
+  // move a mark that falls on the altar, its ramp, the laver or other furniture out to where a body
+  // fits beside it, on the nearest side that is not itself blocked
+  keepClear(position, r = BODY - 0.02) {
+    for (let pass = 0; pass < 4; pass++) {
+      const box = OBSTACLES.find(([x0, x1, z0, z1]) => position.x > x0 - r && position.x < x1 + r && position.z > z0 - r && position.z < z1 + r);
+      if (!box) break;
+      const [x0, x1, z0, z1] = box;
+      const e = r + 0.02;
+      const best = [[x0 - e, position.z], [x1 + e, position.z], [position.x, z0 - e], [position.x, z1 + e]]
+        .map(([x, z]) => ({ x, z, d: Math.hypot(x - position.x, z - position.z), blocked: solidAt(x, z, r) ? 1 : 0 }))
+        .sort((a, b) => a.blocked - b.blocked || a.d - b.d)[0];
+      position.x = best.x;
+      position.z = best.z;
     }
     return position;
   }
 
-  // a walking route that goes round the altar and laver and through the doorways
+  // A walking route that never passes through the altar, its ramp, the laver, the tent's boards or the
+  // court hangings: a grid search over the ground between the two marks, then pulled straight wherever
+  // the way is clear. A mark set right against something solid is left by the nearest open step.
   route(from, to) {
-    const points = [from.clone()];
-    const fz = zoneOf(V(from.x, 1, from.z));
-    const tz = zoneOf(V(to.x, 1, to.z));
-    const doorOut = V(3, 0, 1.1);
-    const doorIn = V(-1.8, 0, 1.1);
-    const veilOut = V(-17, 0, 1.25);
-    const veilIn = V(-21, 0, 1.0);
-    if (fz === "out" && tz !== "out") {
-      points.push(doorOut, doorIn);
-      if (tz === "most") points.push(veilOut, veilIn);
-    } else if (fz === "holy" && tz === "out") points.push(doorIn, doorOut);
-    else if (fz === "holy" && tz === "most") points.push(veilOut, veilIn);
-    else if (fz === "most") {
-      points.push(veilIn, veilOut);
-      if (tz === "out") points.push(doorIn, doorOut);
-    }
-    points.push(to.clone());
-    // go round obstacles on open ground
-    const result = [points[0]];
-    for (let i = 1; i < points.length; i++) {
-      const a = result[result.length - 1];
-      const b = points[i];
-      for (const [minX, maxX, minZ, maxZ] of ROUTE_OBSTACLES) {
-        let blocked = false;
-        for (let s = 1; s < 24; s++) {
-          const x = a.x + ((b.x - a.x) * s) / 24;
-          const z = a.z + ((b.z - a.z) * s) / 24;
-          if (x > minX - 0.4 && x < maxX + 0.4 && z > minZ - 0.4 && z < maxZ + 0.4) {
-            blocked = true;
-            break;
-          }
+    const a = from.clone(), b = to.clone();
+    if (clearLine(a, b)) return [a, b];
+    const cell = 0.4, pad = 14;
+    const x0 = Math.min(a.x, b.x) - pad, z0 = Math.min(a.z, b.z) - pad;
+    const w = Math.ceil((Math.max(a.x, b.x) + pad - x0) / cell) + 1;
+    const h = Math.ceil((Math.max(a.z, b.z) + pad - z0) / cell) + 1;
+    const cx = i => x0 + (i % w) * cell, cz = i => z0 + Math.floor(i / w) * cell;
+    const open = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) open[i] = solidAt(cx(i), cz(i)) ? 0 : 1;
+    const nearestOpen = p => {
+      const ix = Math.round((p.x - x0) / cell), iz = Math.round((p.z - z0) / cell);
+      for (let r = 0; r < 12; r++) {
+        let best = -1, bestD = Infinity;
+        for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+          const x = ix + dx, z = iz + dz;
+          if (x < 0 || z < 0 || x >= w || z >= h || !open[z * w + x]) continue;
+          const d = Math.hypot(cx(z * w + x) - p.x, cz(z * w + x) - p.z);
+          if (d < bestD) { bestD = d; best = z * w + x; }
         }
-        if (!blocked) continue;
-        const side = (a.z + b.z) / 2 >= (minZ + maxZ) / 2 && maxZ < 6 ? 1 : -1;
-        const edgeZ = side > 0 ? maxZ + 0.9 : minZ - 0.9;
-        const corners = [V(maxX + 0.9, 0, edgeZ), V(minX - 0.9, 0, edgeZ)];
-        if (b.x > a.x) corners.reverse();
-        result.push(...corners);
+        if (best >= 0) return best;
       }
-      result.push(b);
+      return -1;
+    };
+    const start = nearestOpen(a), goal = nearestOpen(b);
+    if (start < 0 || goal < 0) return [a, b];
+    // A* on eight neighbours
+    const g = new Float64Array(w * h).fill(Infinity), came = new Int32Array(w * h).fill(-1), done = new Uint8Array(w * h);
+    const heap = [];
+    const push = (i, f) => { heap.push([f, i]); let k = heap.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top[1]; };
+    const hx = i => Math.hypot(cx(i) - cx(goal), cz(i) - cz(goal));
+    g[start] = 0; push(start, hx(start));
+    const steps = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+    let found = false;
+    while (heap.length) {
+      const i = pop();
+      if (done[i]) continue;
+      done[i] = 1;
+      if (i === goal) { found = true; break; }
+      const ix = i % w, iz = Math.floor(i / w);
+      for (const [dx, dz, c] of steps) {
+        const x = ix + dx, z = iz + dz;
+        if (x < 0 || z < 0 || x >= w || z >= h) continue;
+        const n = z * w + x;
+        if (!open[n] || (dx && dz && (!open[iz * w + x] || !open[z * w + ix]))) continue;
+        const cost = g[i] + c * cell;
+        if (cost < g[n]) { g[n] = cost; came[n] = i; push(n, cost + hx(n)); }
+      }
+    }
+    if (!found) return [a, b];
+    const cells = [];
+    for (let i = goal; i >= 0; i = came[i]) cells.push(new THREE.Vector3(cx(i), 0, cz(i)));
+    cells.reverse();
+    const raw = [a, ...cells, b];
+    // pull the path straight: from each kept point, jump to the farthest point still in clear sight
+    const result = [raw[0]];
+    let k = 0;
+    while (k < raw.length - 1) {
+      let next = k + 1;
+      for (let m = raw.length - 1; m > k + 1; m--) if (clearLine(raw[k], raw[m])) { next = m; break; }
+      result.push(raw[next]);
+      k = next;
     }
     return result;
   }
@@ -1585,6 +1693,14 @@ export class SanctuaryThreeScene {
 
     this.world.update(delta, time, this.camera);
     this.standingPriest.userData.figure.update(delta, false);
+    if (this.campLife) {
+      // the guided stories bring their own people along this way, so the bystanders step aside while one plays
+      const show = !this.actorsGroup?.visible;
+      for (const f of this.campLife) {
+        f.visible = show;
+        if (show && this.layers.get("camp")?.visible) f.userData.figure.update(delta, false);
+      }
+    }
     this.updateActors(delta);
 
     const o = this.offset;
@@ -1596,9 +1712,29 @@ export class SanctuaryThreeScene {
     }
     this.updatePins();
     this.updatePulse(delta);
+    this.followShadow();
     if (!this.renderer.shadowMap.autoUpdate) this.renderer.shadowMap.needsUpdate = (this.frameCount = (this.frameCount || 0) + 1) % 3 === 0;
-    this.renderer.render(this.scene, this.camera);
+    this.finish.render(this.scene, this.camera);
     this.tuneQuality();
+  }
+
+  // The sun's shadow map covers the ground round what the camera looks at, smaller (so sharper) when the
+  // camera is close, larger when it pulls back. The centre moves in whole shadow texels so edges don't crawl.
+  followShadow() {
+    const sun = this.world.sun, cam = sun.shadow.camera;
+    const focus = this.mode === "free" ? this.camera.position : (this.controls ? this.controls.target : null);
+    if (!focus) return;
+    const dist = this.camera.position.distanceTo(focus);
+    const half = THREE.MathUtils.clamp(dist * 0.85 + 8, 22, 80);
+    const step = (2 * half) / sun.shadow.mapSize.x;
+    const fx = Math.round(focus.x / step) * step, fz = Math.round(focus.z / step) * step;
+    if (Math.abs(cam.right - half) > half * 0.08) {
+      Object.assign(cam, { left: -half, right: half, top: half, bottom: -half });
+      cam.updateProjectionMatrix();
+    }
+    sun.target.position.set(fx, 0, fz);
+    sun.position.set(fx + SUN_X, SUN_Y, fz + SUN_Z);
+    sun.target.updateMatrixWorld();
   }
 
   // Keep the frame rate steady: if frames run slow for a few seconds, render fewer pixels and update the
@@ -1623,6 +1759,7 @@ export class SanctuaryThreeScene {
     q.level = level;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, levels[level]));
     this.renderer.shadowMap.autoUpdate = level < 2;
+    this.finish.setQuality(level);
     this.resize();
   }
 }

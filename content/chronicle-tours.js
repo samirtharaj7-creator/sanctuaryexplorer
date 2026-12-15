@@ -85,10 +85,11 @@ const STAGING = {
   "priest-daily": [
     // Gift and burden: before dawn (inside the gate, aimed at the priest so phones show him above the card)
     { night: 0.82, camera: [48, 4.6, 7.4], target: [40.5, 3.4, 2.2], focusId: "altar", actors: ["priestActor"], actorStates: { priestActor: { position: [43, 0, 2.8], lookAt: [25, 0, 0], pose: "walk" } } },
-    // The night's offering: the ashes
-    { night: 0.6, camera: [34, 6.8, 8.4], target: [25, 2.4, 0], focusId: "altar", actors: ["priestActor"], actorStates: { priestActor: { position: [20.4, 0, -4.1], lookAt: [25, 0, 0], pose: "carryBasin" } } },
-    // Fresh wood on the fire
-    { night: 0.35, camera: [31, 8.3, 10.2], target: [25, 2.4, 0], focusId: "altar", actors: ["priestActor"], actorStates: { priestActor: { position: [21, 0, 3.9], lookAt: [25, 0, 0], pose: "receive" } } },
+    // The night's offering: the ashes, carried to the place of the ashes on the east side (Leviticus 1:16),
+    // the side that faces the camera, so the altar does not hide him
+    { night: 0.6, camera: [36, 6.4, 8.8], target: [27, 2.2, 0.6], focusId: "altar", actors: ["priestActor"], actorStates: { priestActor: { position: [29.5, 0, 1.9], lookAt: [25, 0, 0], pose: "carryBasin" } } },
+    // Fresh wood on the fire (beside the altar's west corner, clear of the ramp)
+    { night: 0.35, camera: [28.2, 7.4, 11.4], target: [23.8, 2.4, 0.8], focusId: "altar", actors: ["priestActor"], actorStates: { priestActor: { position: [19.3, 0, 2.4], lookAt: [25, 0, 0], pose: "receive" } } },
     // The morning lamb
     { camera: [25, 5.8, -16.7], target: [26.6, 2, -5.6], focusId: "altar", actors: ["priestActor", "lamb"], actorStates: { priestActor: { position: [25.89, 0, -4.37], lookAt: [25.22, 0, -4.79], pose: "handsOnLow" }, lamb: { position: [25.6, 0, -5.4], lookAt: [23, 0, -1.2], pose: "stand" } } },
     // Cold water at the basin
