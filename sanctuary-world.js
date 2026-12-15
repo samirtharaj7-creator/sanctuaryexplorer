@@ -552,37 +552,90 @@ export function buildWorld({ renderer, scene, layers, register }) {
     g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
     g.computeVertexNormals();
     const mat = new THREE.MeshStandardMaterial({ map: rep(tex.goat, 2, 1), roughness: 1, side: THREE.DoubleSide });
-    const spots = [];
-    for (let x = -470; x <= 470; x += 12.5) for (let z = -470; z <= 470; z += 12.5) {
-      const jx = x + (hash(x, z) - 0.5) * 6, jz = z + (hash(z, x) - 0.5) * 6;
-      const d = courtDist(jx, jz);
-      const levite = d > 22 && d < 46, tribe = d > 80 && d < 410;
-      if (!levite && !tribe) continue;
-      if (Math.abs(jz) < 8 && jx > 0) continue;
-      if (tribe) {
-        if (Math.abs((Math.abs(jx) - 50) - (Math.abs(jz) - 25)) < 24) continue;
-        if (Math.abs(jz) < 8 || Math.abs(jx) < 8) continue;
-        if (fbm(jx * 0.02 + 5, jz * 0.02, 3) < 0.42) continue;
+    // The camp as Numbers 2-3 orders it. The Levites pitch in a ring next to the court: Moses, Aaron
+    // and his sons on the east before the entrance, the Gershonites west, the Kohathites south, the
+    // Merarites north. Beyond them the twelve tribes camp in four groups of three, each tribe by its
+    // own standard and every group facing the tabernacle. East is +x (the gate), south is +z.
+    const tents = []; // [x, z, turn, tribe]
+    const tribeTones = [];
+    // side: unit vectors for "outward" (u) and "across" (v); tents stand in rows across the side
+    const sides = {
+      east: { u: [1, 0], v: [0, 1], near: 50 },
+      west: { u: [-1, 0], v: [0, -1], near: 50 },
+      south: { u: [0, 1], v: [-1, 0], near: 25 },
+      north: { u: [0, -1], v: [1, 0], near: 25 }
+    };
+    const at = (side, u, v) => [side.u[0] * u + side.v[0] * v, side.u[1] * u + side.v[1] * v];
+    const turnOf = side => Math.atan2(side.v[0], side.v[1]) + Math.PI / 2;
+    // the Levites: two rows a little way out from each side of the court, leaving the corners and,
+    // on the east, the way to the gate open
+    const levites = { east: "#e9dcc2", west: "#b9a68a", south: "#c9b493", north: "#a8957a" };
+    for (const [name, side] of Object.entries(sides)) {
+      const half = name === "east" || name === "west" ? 22 : 47;
+      const tone = tribeTones.push(levites[name]) - 1;
+      for (const row of [16, 27]) for (let v = -half; v <= half + 0.1; v += 10.5) {
+        if (name === "east" && Math.abs(v) < 9) continue;
+        const [x, z] = at(side, side.near + row, v);
+        tents.push([x, z, turnOf(side), tone]);
       }
-      if (levite && hash(jx * 1.3, jz * 0.7) < 0.3) continue;
-      spots.push([jx, jz]);
     }
-    const im = new THREE.InstancedMesh(g, mat, spots.length);
+    // the tribes: Judah, Issachar and Zebulun east; Reuben, Simeon and Gad south; Ephraim, Manasseh
+    // and Benjamin west; Dan, Asher and Naphtali north. Each tribe is a block of tents in straight rows,
+    // with lanes between the rows, a wider street between tribes and an avenue toward the court.
+    const camps = {
+      east: ["#7a5a3e", "#6a5440", "#806a50"],
+      south: ["#5c4a3a", "#73604c", "#66503c"],
+      west: ["#8a7254", "#7c6248", "#6e5a46"],
+      north: ["#5a4636", "#6c5642", "#7a6450"]
+    };
+    // three tribes side by side across each arm; the arms leave the corners open, so the camp is a cross
+    const blocks = [[-104, -38], [-28, 28], [38, 104]];
+    for (const [name, side] of Object.entries(sides)) {
+      const outFrom = 92 - side.near, rows = 19;
+      blocks.forEach(([v0, v1], b) => {
+        const tone = tribeTones.push(camps[name][b]) - 1;
+        for (let r = 0; r < rows; r++) {
+          const u = side.near + outFrom + r * 8.6 + Math.floor(r / 6) * 6;
+          for (let v = v0; v <= v1 + 0.1; v += (v1 - v0) / Math.round((v1 - v0) / 9.6)) {
+            if (Math.abs(v) < 9) continue; // the avenue to the court
+            const [x, z] = at(side, u, v);
+            const h = hash(x * 0.37, z * 0.91);
+            if (h < 0.06) continue; // a few gaps, as in any real camp
+            tents.push([x + (hash(z, x) - 0.5) * 1.2, z + (hash(x, z) - 0.5) * 1.2, turnOf(side) + (h - 0.5) * 0.08, tone]);
+          }
+        }
+      });
+    }
+    const im = new THREE.InstancedMesh(g, mat, tents.length);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
-    const tones = ["#4a3d33", "#5a4a3c", "#6e5c49", "#8b7558", "#a48c6a", "#3a3029", "#7a6650"];
-    spots.forEach(([x, z], i) => {
+    tents.forEach(([x, z, turn, tone], i) => {
       const h = hash(x * 0.37, z * 0.91);
-      q.setFromAxisAngle(V(0, 1, 0), (h > 0.5 ? 0 : Math.PI / 2) + (hash(z, x * 2) - 0.5) * 0.35);
-      s.set(6 + h * 3, 2.8 + hash(x, z * 3) * 0.9, 4.5 + hash(z * 2, x) * 1.6);
+      q.setFromAxisAngle(V(0, 1, 0), turn);
+      s.set(7 + h * 1.5, 2.9 + hash(x, z * 3) * 0.5, 5 + hash(z * 2, x) * 0.8);
       p.set(x, heightAt(x, z) - 0.1, z);
       im.setMatrixAt(i, m4.compose(p, q, s));
-      im.setColorAt(i, c.set(tones[Math.floor(hash(x * 5, z * 7) * tones.length)]));
+      // each tribe's tents share a colour, a little lighter or darker from tent to tent
+      im.setColorAt(i, c.set(tribeTones[tone]).multiplyScalar(0.88 + hash(x * 5, z * 7) * 0.24));
     });
     im.castShadow = true; im.receiveShadow = true;
     camp.add(im);
-    for (const [x, z, col] of [[150, -14, 0xa3292b], [-14, 150, 0x27407f], [-170, 14, 0xd7b25a], [14, -150, 0x2f6b4a]]) {
-      mesh(new THREE.CylinderGeometry(0.15, 0.2, 20, 8), M.wood, x, 10, z, camp);
-      mesh(fabric(6, 3.6, 0.25, 1.4, 20), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, side: THREE.DoubleSide }), x + 3, 17.8, z, camp);
+    // a standard over each group of three (Judah, Reuben, Ephraim, Dan) at the head of its avenue,
+    // and an ensign over each tribe (Numbers 2:2)
+    const standards = { east: 0xa3292b, south: 0x27407f, west: 0xd7b25a, north: 0x2f6b4a };
+    for (const [name, side] of Object.entries(sides)) {
+      const col = standards[name];
+      const [x, z] = at(side, 104, 0); // in the avenue, a little way into the arm
+      const y = heightAt(x, z);
+      mesh(new THREE.CylinderGeometry(0.15, 0.2, 20, 8), M.wood, x, y + 10, z, camp);
+      const flag = mesh(fabric(6, 3.6, 0.25, 1.4, 20), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, side: THREE.DoubleSide }), x, y + 17.8, z, camp);
+      flag.rotation.y = turnOf(side) + Math.PI / 2; flag.translateX(3);
+      for (const [v0, v1] of blocks) {
+        const [ex, ez] = at(side, 84, (v0 + v1) / 2); // before the tribe's first row
+        const ey = heightAt(ex, ez);
+        mesh(new THREE.CylinderGeometry(0.1, 0.14, 11, 6), M.wood, ex, ey + 5.5, ez, camp);
+        const ens = mesh(fabric(3, 2, 0.15, 1.6, 12), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, side: THREE.DoubleSide }), ex, ey + 9.8, ez, camp);
+        ens.rotation.y = turnOf(side) + Math.PI / 2; ens.translateX(1.5);
+      }
     }
   }
   {
@@ -596,6 +649,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
       const a = R() * Math.PI * 2, r = 70 + Math.pow(R(), 0.7) * 900;
       const x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (courtDist(x, z) < 20) continue;
+      // none among the tents or between the arms: the camp stands on open ground
+      if (Math.abs(x) < 300 && Math.abs(z) < 300) continue;
       const y = heightAt(x, z), h = 5 + R() * 5, w = 4 + R() * 4;
       trunk.setMatrixAt(k, m4.compose(V(x, y + h / 2, z), q.setFromEuler(new THREE.Euler((R() - 0.5) * 0.3, 0, (R() - 0.5) * 0.3)), V(1, h, 1)));
       crown.setMatrixAt(k, m4.compose(V(x, y + h, z), q.identity(), V(w, w * 0.28, w * (0.8 + R() * 0.4))));
