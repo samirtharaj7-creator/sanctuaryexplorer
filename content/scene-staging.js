@@ -46,7 +46,7 @@ export const ARTICLE_VIEWS = {
   posts: { camera: [36, 7.5, -10], target: [18, 3.2, -25] },
   altar: { camera: [38, 5.4, -10.5], target: [25, 2.2, 0] },
   laver: { camera: [20, 4.3, 7.8], target: [12, 2.3, 0] },
-  priest: { camera: [22.5, 4.4, 9.5], target: [16.5, 2.6, 4.2] },
+  priest: { camera: [17.5, 4.2, 6.8], target: [10.2, 2.6, 1.9] },
   entranceVeil: { camera: [16, 5.4, 7.5], target: [0.4, 4.6, 0] },
   coverings: { camera: [18, 6.2, 17], target: [-9, 5, 0] },
   lampstand: INTERIOR_VIEWS.lampstand,

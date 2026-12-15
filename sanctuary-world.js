@@ -621,7 +621,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
 
   // ---------- the standing priest (Priest layer) ----------
   // created by the scene with the figures module; this marks where he stands
-  const priestSpot = { position: V(16.5, 0, 4.2), lookAt: V(12, 0, 0) };
+  // beside the laver on the door side, clear of the walk-through's view of the basin and half turned to it
+  const priestSpot = { position: V(10.2, 0, 1.9), lookAt: V(13, 0, 1.2) };
 
   function update(dt, t, camera = null) {
     for (const f of fx) f(dt, t);

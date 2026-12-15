@@ -269,6 +269,7 @@ export function createPerson(opts = {}) {
     ellipsoid(head, hairMat, 0.08, 0.022, 0.03, 0, -0.085, 0.215, true); // moustache
   }
   ellipsoid(head, hairMat, 0.215, 0.2, 0.235, 0, 0.06, -0.02);
+  ellipsoid(head, hairMat, 0.2, 0.19, 0.16, 0, -0.06, -0.09); // back of the head down to the nape, so it never reads as a blank face
 
   // head coverings
   if (o.head === "cloth") {
