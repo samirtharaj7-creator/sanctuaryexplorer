@@ -606,19 +606,24 @@ export function buildWorld({ renderer, scene, layers, register }) {
         }
       });
     }
-    const im = new THREE.InstancedMesh(g, mat, tents.length);
+    // the Levites' ring and the tribes' arms are separate meshes so a tap on each opens its own study
+    const leviteCount = tents.findIndex(t => t[3] >= 4);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
-    tents.forEach(([x, z, turn, tone], i) => {
-      const h = hash(x * 0.37, z * 0.91);
-      q.setFromAxisAngle(V(0, 1, 0), turn);
-      s.set(7 + h * 1.5, 2.9 + hash(x, z * 3) * 0.5, 5 + hash(z * 2, x) * 0.8);
-      p.set(x, heightAt(x, z) - 0.1, z);
-      im.setMatrixAt(i, m4.compose(p, q, s));
-      // each tribe's tents share a colour, a little lighter or darker from tent to tent
-      im.setColorAt(i, c.set(tribeTones[tone]).multiplyScalar(0.88 + hash(x * 5, z * 7) * 0.24));
-    });
-    im.castShadow = true; im.receiveShadow = true;
-    camp.add(im);
+    for (const [id, list] of [["levites", tents.slice(0, leviteCount)], ["camp", tents.slice(leviteCount)]]) {
+      const im = new THREE.InstancedMesh(g, mat, list.length);
+      list.forEach(([x, z, turn, tone], i) => {
+        const h = hash(x * 0.37, z * 0.91);
+        q.setFromAxisAngle(V(0, 1, 0), turn);
+        s.set(7 + h * 1.5, 2.9 + hash(x, z * 3) * 0.5, 5 + hash(z * 2, x) * 0.8);
+        p.set(x, heightAt(x, z) - 0.1, z);
+        im.setMatrixAt(i, m4.compose(p, q, s));
+        // each tribe's tents share a colour, a little lighter or darker from tent to tent
+        im.setColorAt(i, c.set(tribeTones[tone]).multiplyScalar(0.88 + hash(x * 5, z * 7) * 0.24));
+      });
+      im.castShadow = true; im.receiveShadow = true;
+      camp.add(im);
+      register(id, im);
+    }
     // a standard over each group of three (Judah, Reuben, Ephraim, Dan) at the head of its avenue,
     // and an ensign over each tribe (Numbers 2:2)
     const standards = { east: 0xa3292b, south: 0x27407f, west: 0xd7b25a, north: 0x2f6b4a };
@@ -626,15 +631,15 @@ export function buildWorld({ renderer, scene, layers, register }) {
       const col = standards[name];
       const [x, z] = at(side, 104, 0); // in the avenue, a little way into the arm
       const y = heightAt(x, z);
-      mesh(new THREE.CylinderGeometry(0.15, 0.2, 20, 8), M.wood, x, y + 10, z, camp);
+      register("camp", mesh(new THREE.CylinderGeometry(0.15, 0.2, 20, 8), M.wood, x, y + 10, z, camp));
       const flag = mesh(fabric(6, 3.6, 0.25, 1.4, 20), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, side: THREE.DoubleSide }), x, y + 17.8, z, camp);
-      flag.rotation.y = turnOf(side) + Math.PI / 2; flag.translateX(3);
+      flag.rotation.y = turnOf(side) + Math.PI / 2; flag.translateX(3); register("camp", flag);
       for (const [v0, v1] of blocks) {
         const [ex, ez] = at(side, 84, (v0 + v1) / 2); // before the tribe's first row
         const ey = heightAt(ex, ez);
         mesh(new THREE.CylinderGeometry(0.1, 0.14, 11, 6), M.wood, ex, ey + 5.5, ez, camp);
         const ens = mesh(fabric(3, 2, 0.15, 1.6, 12), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, side: THREE.DoubleSide }), ex, ey + 9.8, ez, camp);
-        ens.rotation.y = turnOf(side) + Math.PI / 2; ens.translateX(1.5);
+        ens.rotation.y = turnOf(side) + Math.PI / 2; ens.translateX(1.5); register("camp", ens);
       }
     }
   }

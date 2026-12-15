@@ -375,6 +375,68 @@ export const articles = {
     ],
     citations: "Exodus 26:31-35; Leviticus 16:2, 12-16; Matthew 27:51; Hebrews 6:19-20; Hebrews 9:3-8; Hebrews 10:19-22"
   },
+  camp: {
+    title: "The Camp of Israel",
+    subtitle: "God in the Midst / An Ordered People",
+    phase: "The Camp",
+    color: "linear-gradient(135deg, #d9b98a, #6e5640)",
+    icon: iconSvg.users,
+    structure: [
+      "God told Israel to camp with the tabernacle in the middle: \"Every man of the children of Israel shall pitch by his own standard, with the ensign of their father's house: far off about the tabernacle of the congregation shall they pitch\" (Numbers 2:2). Every tent in the camp faced the place where God dwelt.",
+      "Toward the sunrise, on the east, camped Judah, Issachar and Zebulun, 186,400 men under the standard of Judah. On the south camped Reuben, Simeon and Gad, 151,450 under Reuben. On the west camped Ephraim, Manasseh and Benjamin, 108,100 under Ephraim. On the north camped Dan, Asher and Naphtali, 157,600 under Dan (Numbers 2).",
+      "Each tribe pitched as one family under its own ensign, and each group of three gathered under one standard with a named prince at its head: Nahshon for Judah, Elizur for Reuben, Elishama for Ephraim and Ahiezer for Dan. In all, 603,550 men able to go to war were counted, not including the Levites (Numbers 2:32-33).",
+      "Between the tribes and the court stood the tents of the Levites, a ring of the tribe God had taken for His service (Numbers 1:50-53). In the model you can tap those tents to read about them. The colours of the flags in the model only help tell the four camps apart; Scripture does not describe what the standards looked like."
+    ],
+    process: [
+      "The camp moved and rested by the cloud. \"At the commandment of the LORD they rested in the tents, and at the commandment of the LORD they journeyed\" (Numbers 9:23). When the cloud lifted from the tabernacle, the trumpets sounded and the camp set out.",
+      "They marched in the order they camped. Judah went first. Then the tabernacle was taken down, and the Gershonites and Merarites carried its frame and hangings. Reuben followed, then the Kohathites bearing the holy things, so that the tent was standing again when the ark arrived. Ephraim came next, and Dan was the rearguard of all the camps (Numbers 10:11-28).",
+      "When the ark set forward, Moses prayed, \"Rise up, LORD, and let thine enemies be scattered.\" When it rested he said, \"Return, O LORD, unto the many thousands of Israel\" (Numbers 10:35-36). On the march and at rest, the camp's life was arranged around God's presence.",
+      "Order also protected holiness. The camp was to be kept clean, \"for the LORD thy God walketh in the midst of thy camp\" (Deuteronomy 23:14), and those who were unclean stayed outside it for a time (Numbers 5:1-3)."
+    ],
+    fulfillment: [
+      "God had said, \"Let them make me a sanctuary; that I may dwell among them\" (Exodus 25:8). The camp shows what that meant: God did not live on a distant mountain while His people lived below. He pitched His tent among theirs.",
+      "In Christ, God came nearer still: \"The Word was made flesh, and dwelt among us\" (John 1:14). The word for dwelt means He pitched His tent with us.",
+      "The ordered camp looks ahead to the city of God. The New Jerusalem has twelve gates bearing the names of the twelve tribes, three on the east, three on the north, three on the south and three on the west, and a voice says, \"Behold, the tabernacle of God is with men, and he will dwell with them\" (Revelation 21:3, 12-13).",
+      "When Balaam looked down on Israel \"abiding in his tents according to their tribes,\" he could only bless: \"How goodly are thy tents, O Jacob\" (Numbers 24:2-5). A people gathered around God's presence is a blessing that cannot be cursed."
+    ],
+    applications: [
+      "Put God's presence at the centre and arrange the rest of life around it: work, rest, family and worship.",
+      "Every tribe had its own place, and none was left out. You belong somewhere in God's people, with a place no one else fills.",
+      "Move when God leads and rest when He stays. The cloud set the pace, not the people's plans.",
+      "Order is not the opposite of grace. God's arrangements kept a huge, unruly crowd together and near Him."
+    ],
+    citations: "Exodus 25:8; Numbers 1:50-53; Numbers 2; Numbers 9:15-23; Numbers 10:11-36; Numbers 24:2-5; Deuteronomy 23:14; John 1:14; Revelation 21:3, 12-13"
+  },
+  levites: {
+    title: "The Levites Around the Court",
+    subtitle: "Guardians / Servants of the Tabernacle",
+    phase: "The Camp",
+    color: "linear-gradient(135deg, #efe4cf, #9a8466)",
+    icon: iconSvg.shield,
+    structure: [
+      "The tribe of Levi did not camp with the other tribes. Its families pitched in a ring right around the court, between the tabernacle and the rest of Israel: \"The Levites shall pitch round about the tabernacle of testimony, that there be no wrath upon the congregation\" (Numbers 1:53).",
+      "On the east, before the entrance, camped Moses, Aaron and Aaron's sons, the priests, \"keeping the charge of the sanctuary for the charge of the children of Israel\" (Numbers 3:38).",
+      "On the west camped the Gershonites, 7,500 men under Eliasaph. On the south camped the Kohathites, 8,600 men under Elizaphan. On the north camped the Merarites, 6,200 men under Zuriel (Numbers 3:21-35). In all, 22,000 Levite males from a month old and up were counted (Numbers 3:39).",
+      "God took the Levites in place of the firstborn of Israel, whom He had spared in Egypt: \"the Levites shall be mine\" (Numbers 3:12-13, 45)."
+    ],
+    process: [
+      "Each family had its own charge when the camp moved. The Gershonites carried the curtains, coverings, hangings and the screen of the gate. The Merarites carried the boards, bars, pillars and sockets. The Kohathites carried the ark, table, lampstand, altars and vessels on their shoulders, after the priests had covered them (Numbers 3:25-37; 4:1-33; 7:9).",
+      "Only the priests could handle the holy things uncovered. The Kohathites were warned not to touch them or even look on them as they were packed, \"lest they die\" (Numbers 4:15, 20).",
+      "In the camp, the Levites served the priests and kept watch over the tabernacle. Anyone else who came near to do that work was to be put to death (Numbers 1:51; 3:6-10).",
+      "The Levites received no territory of their own when Israel entered Canaan. Instead they received the tithe, and the LORD Himself was their inheritance (Numbers 18:20-24)."
+    ],
+    fulfillment: [
+      "The ring of Levites shows that the holy God was near His people but could not be approached carelessly. Someone had to stand between.",
+      "Jesus is that one Mediator. He is both the Priest and the sacrifice, and through Him we have \"boldness to enter into the holiest by the blood of Jesus\" (Hebrews 10:19).",
+      "Peter calls the church \"a royal priesthood\" (1 Peter 2:9). What Levi did for Israel, the church is now called to do for the world: to serve near God and to make Him known."
+    ],
+    applications: [
+      "Holiness is close, and it is serious. Come near to God with gladness and with reverence.",
+      "Every task in God's service mattered, from carrying the ark to carrying tent pegs. No faithful work for Him is small.",
+      "Like the Levites, let God be your portion, more than anything you own."
+    ],
+    citations: "Numbers 1:47-53; Numbers 3; Numbers 4; Numbers 18:20-24; Hebrews 10:19-22; 1 Peter 2:9"
+  },
   coverings: {
     title: "Tabernacle Coverings",
     subtitle: "Glory Hidden / Protection",
@@ -540,6 +602,28 @@ export const articleEnhancements = {
       { label: "Location", value: "Between Holy Place and Most Holy Place." },
       { label: "Design", value: "Cherubim woven into blue, purple, scarlet, and fine linen." },
       { label: "Main Lesson", value: "God's throne is holy, and Jesus has opened the living way into His presence." }
+    ]
+  },
+  camp: {
+    summary:
+      "Israel camped with the tabernacle in the centre, the twelve tribes in four groups of three on its four sides, every tent facing the place where God dwelt. The camp rested and moved by the cloud, and it looks ahead to the city where God dwells with His people for ever.",
+    keyTexts: "Exodus 25:8; Numbers 2; Numbers 10:11-36; Revelation 21:3, 12-13.",
+    atAGlance: [
+      { label: "East", value: "Judah, Issachar, Zebulun: 186,400." },
+      { label: "South", value: "Reuben, Simeon, Gad: 151,450." },
+      { label: "West", value: "Ephraim, Manasseh, Benjamin: 108,100." },
+      { label: "North", value: "Dan, Asher, Naphtali: 157,600." }
+    ]
+  },
+  levites: {
+    summary:
+      "The Levites camped in a ring around the court, between the tabernacle and the tribes: the priests on the east, Gershon on the west, Kohath on the south and Merari on the north. They kept the charge of the sanctuary so that wrath would not fall on the congregation.",
+    keyTexts: "Numbers 1:50-53; Numbers 3; Numbers 4; Hebrews 10:19-22.",
+    atAGlance: [
+      { label: "East", value: "Moses, Aaron and the priests." },
+      { label: "West", value: "Gershonites: curtains and coverings." },
+      { label: "South", value: "Kohathites: the ark and holy things." },
+      { label: "North", value: "Merarites: boards, bars and sockets." }
     ]
   },
   coverings: {

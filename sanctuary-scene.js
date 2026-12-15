@@ -76,7 +76,9 @@ function labelFor(id) {
     priest: "The Priest in the Sanctuary",
     entranceVeil: "The Entrance Veil",
     innerVeil: "The Inner Veil",
-    coverings: "Tabernacle Coverings"
+    coverings: "Tabernacle Coverings",
+    camp: "The Camp of Israel",
+    levites: "The Levites Around the Court"
   };
   return labels[id] || id;
 }
@@ -235,6 +237,7 @@ export class SanctuaryThreeScene {
       actor.userData.yaw = 0;
       actor.userData.yawTarget = 0;
       actor.userData.move = null;
+      if (id === "priestActor" || id === "highPriest") actor.traverse(object => { if (object.isMesh) this.registerSelectable("priest", object); });
       this.actors.set(id, actor);
       this.actorsGroup.add(actor);
     });
@@ -732,6 +735,10 @@ export class SanctuaryThreeScene {
     }
     if (id === "posts") {
       this.focusPoint(id, hit.point, true);
+      return;
+    }
+    if (id === "camp" || id === "levites") {
+      this.openArticle(id);
       return;
     }
     this.focusObject(id, true);
