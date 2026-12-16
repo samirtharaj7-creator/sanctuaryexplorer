@@ -10,18 +10,18 @@ export const ANCHORS = {
   whole: { look: [0, 2.15, 0], dist: 10.5, yaw: 0 },
   "linen-tunic": { look: [0, 2.45, 0.4], dist: 5.2, yaw: -0.25, pin: [0.18, 2.55, 0.44] },
   "linen-breeches": { look: [0, 1.5, 0.4], dist: 4.6, yaw: 0.3, pin: [0.2, 1.35, 0.5] },
-  "ordinary-sash": { look: [0, 2.0, 0.4], dist: 3.6, yaw: -0.35, pin: [0.07, 1.75, 0.46] },
+  "ordinary-sash": { look: [0, 2.0, 0.35], dist: 3.6, yaw: -0.35, pin: [0.07, 1.8, 0.38] },
   "head-covering": { look: [0, 3.78, 0.2], dist: 2.6, yaw: -0.4, pin: [0.12, 3.95, 0.24] },
   ephod: { look: [0, 2.2, 0.45], dist: 3.8, yaw: -0.3, pin: [-0.32, 2.05, 0.42] },
-  "shoulder-stones": { look: [0.15, 3.15, 0.1], dist: 2.4, yaw: -0.6, pin: [0.3, 3.25, 0.06] },
-  breastplate: { look: [0, 2.88, 0.5], dist: 2.2, yaw: 0, pin: [0, 2.88, 0.53] },
-  "urim-thummim": { look: [0, 2.85, 0.5], dist: 1.6, yaw: 0.15, pin: [0.1, 2.72, 0.53] },
-  "blue-robe": { look: [0, 2.1, 0.4], dist: 5.4, yaw: 0.45, pin: [0.5, 2.4, 0.2] },
-  "bells-pomegranates": { look: [0, 0.95, 0.5], dist: 2.8, yaw: 0.2, pin: [0.39, 0.88, 0.48] },
+  "shoulder-stones": { look: [0.15, 3.02, 0.15], dist: 2.4, yaw: -0.6, pin: [0.25, 3.07, 0.26] },
+  breastplate: { look: [0, 2.72, 0.42], dist: 2.2, yaw: 0, pin: [0, 2.68, 0.45] },
+  "urim-thummim": { look: [0, 2.66, 0.42], dist: 1.6, yaw: 0.15, pin: [0.1, 2.56, 0.45] },
+  "blue-robe": { look: [0, 2.1, 0.4], dist: 5.4, yaw: 0.45, pin: [0.36, 2.45, 0.2] },
+  "bells-pomegranates": { look: [0, 0.95, 0.45], dist: 2.8, yaw: 0.2, pin: [0.39, 0.88, 0.4] },
   "embroidered-tunic": { look: [0.45, 2.25, 0.1], dist: 2.8, yaw: -0.9, pin: [0.52, 2.0, 0.12] },
-  "high-priest-sash": { look: [0, 2.35, 0.4], dist: 2.8, yaw: -0.2, pin: [-0.2, 2.38, 0.44] },
+  "high-priest-sash": { look: [0, 2.15, 0.35], dist: 2.8, yaw: -0.2, pin: [-0.2, 2.15, 0.3] },
   mitre: { look: [0, 3.8, 0.15], dist: 2.6, yaw: 0.35, pin: [-0.14, 3.98, 0.24] },
-  "golden-plate": { look: [0, 3.81, 0.26], dist: 1.5, yaw: 0, pin: [0, 3.81, 0.28] },
+  "golden-plate": { look: [0, 3.81, 0.28], dist: 1.5, yaw: 0, pin: [0, 3.81, 0.3] },
   "holy-linen-garments": { look: [0, 2.2, 0.3], dist: 8.5, yaw: 0.2, pin: [0.2, 2.6, 0.44] }
 };
 
@@ -186,28 +186,27 @@ function mapGarments(person, kind) {
   const byColor = color => all.filter(m => hex(m.material) === color);
   const tunic = byColor(0xf6f1e4);
   const under = byColor(0xf2ecdd);
-  const belt = all.find(m => m.geometry.type === "TorusGeometry" && Math.abs(m.geometry.parameters.radius - 0.37) < 1e-6);
-  const sash = belt ? all.filter(m => m.material === belt.material) : [];
-  const turban = all.find(m => m.geometry.type === "LatheGeometry" && hex(m.material) === 0xf7f2e6);
-  const headCloth = turban ? meshesIn(turban.parent).filter(m => [0xf7f2e6, 0xefe8d8].includes(hex(m.material))) : [];
+  const sash = all.filter(m => m.userData.garment === "sash");
+  const headCloth = all.filter(m => m.userData.garment === "cap");
   if (kind === "ordinary") {
     return { "linen-tunic": tunic, "linen-breeches": under, "ordinary-sash": sash, "head-covering": headCloth };
   }
   if (kind === "atonement") {
     return { "holy-linen-garments": [...tunic, ...sash, ...headCloth] };
   }
-  const glory = findGlory(person);
-  const g = glory.children;
-  const lower = glory.userData.lower.children;
+  // (a copy of the figures from before the garments were tagged, still in a browser's cache, has none)
+  const P = findGlory(person)?.userData.parts || { robe: [], bells: [], ephod: [], onyx: [], breastplate: [] };
+  const all_ = list => list.flatMap(meshesIn);
   return {
     "embroidered-tunic": tunic,
     "high-priest-sash": sash,
-    "blue-robe": [g[0], lower[0]],
-    "bells-pomegranates": lower.slice(1),
-    ephod: [g[1], g[2], g[3]],
-    "shoulder-stones": g.slice(4, 10),
-    breastplate: [...meshesIn(g[10]), g[11], g[12]],
-    "urim-thummim": meshesIn(g[10]),
+    "blue-robe": all_(P.robe),
+    "bells-pomegranates": all_(P.bells),
+    ephod: all_(P.ephod),
+    "shoulder-stones": all_(P.onyx),
+    breastplate: all_(P.breastplate),
+    // kept inside the folded breastplate (Exodus 28:30)
+    "urim-thummim": meshesIn(P.breastplate[0]),
     mitre: headCloth,
     "golden-plate": findPlate(person)
   };
@@ -254,10 +253,11 @@ export function createStage(canvas, { drag = true, offsetX = 0, offsetY = 0, isA
   // the glory garments in the order Moses put them on Aaron (Leviticus 8:7-9)
   const glory = figures.high.children.length && findGlory(figures.high);
   const plate = findPlate(figures.high);
-  const layerParts = glory && {
-    "blue-robe": [glory.children[0], glory.userData.lower],
-    ephod: [glory.children[1], glory.children[2], glory.children[3], ...glory.children.slice(4, 10)],
-    breastplate: [glory.children[10], glory.children[11], glory.children[12]],
+  const GP = glory && glory.userData.parts;
+  const layerParts = GP && {
+    "blue-robe": [...GP.robe.filter(m => m.parent === glory), glory.userData.lower],
+    ephod: [...GP.ephod.filter(m => m.parent === glory), glory.userData.ephodLower, ...GP.onyx],
+    breastplate: GP.breastplate,
     "golden-plate": plate
   };
 

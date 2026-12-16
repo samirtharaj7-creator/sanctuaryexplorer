@@ -85,6 +85,97 @@ function ellipsoid(parent, mat, rx, ry, rz, x = 0, y = 0, z = 0, lo = false) {
   return mesh(parent, lo ? SPHERE_LO : SPHERE, mat, x, y, z, [rx, ry, rz]);
 }
 
+// a long linen band wound round and round the head, each turn lapping the one below, as the priests'
+// caps were wound (Exodus 28:40; 39:28). radius(h) shapes the cap; each turn is a soft roll of cloth.
+function woundCap(turns, h0, h1, width, radius, roll = 0.014, tilt = 0.022) {
+  const N = Math.round(turns * 60), M = 6;
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, a = Math.PI + t * turns * Math.PI * 2; // the band starts and ends at the back
+    const hc = h0 + (h1 - h0) * t;
+    for (let j = 0; j <= M; j++) {
+      const sj = j / M - 0.5;
+      // the turns cross: each one dips over the brow and rises behind, the next the other way
+      const h = hc + sj * width + tilt * Math.cos(a * 0.5 - Math.PI * 0.5);
+      const r = radius(h) + roll * Math.cos(Math.PI * sj);
+      pos.push(Math.sin(a) * r, h, Math.cos(a) * r);
+      uv.push(t * turns * 4, j / M);
+    }
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+    const k = i * (M + 1) + j;
+    idx.push(k, k + 1, k + M + 1, k + 1, k + M + 2, k + M + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+// a strip of cloth hanging along a path (path(v) -> [x, y, z] for v from 0 at the top to 1),
+// narrowing from w0 to w1, with a soft fold across it
+function hangingStrip(path, w0, w1, segs = 22) {
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= segs; i++) {
+    const v = i / segs, [x, y, z] = path(v), w = w0 + (w1 - w0) * v;
+    for (const sj of [-0.5, 0, 0.5]) {
+      pos.push(x + sj * w, y, z + 0.008 * Math.cos(sj * Math.PI) - 0.004);
+      uv.push(sj + 0.5, v * 3);
+    }
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < 2; j++) {
+    const k = i * 3 + j;
+    idx.push(k, k + 3, k + 1, k + 1, k + 3, k + 4);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+// a garment surface fitted to the body: rows of [height, half width, front, back], each ring an ellipse
+// whose front and back can differ (the chest stands further forward than the back); angle 0 is the front
+function fittedSurface(rows, { segs = 64, from = 0, to = Math.PI * 2, folds = 0, amp = 0 } = {}) {
+  const pos = [], uv = [], idx = [];
+  rows.forEach(([y, hx, f, b], i) => {
+    const deep = rows.length > 1 ? i / (rows.length - 1) : 0;
+    for (let j = 0; j <= segs; j++) {
+      const a = from + (to - from) * j / segs, c = Math.cos(a);
+      const k = 1 + amp * deep * Math.sin(folds * a);
+      pos.push(Math.sin(a) * hx * k, y, c * (c >= 0 ? f : b) * k);
+      uv.push(j / segs * (to - from) / Math.PI, deep);
+    }
+  });
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < segs; j++) {
+    const a = i * (segs + 1) + j, b = a + segs + 1;
+    idx.push(a, a + 1, b, a + 1, b + 1, b);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+// a flat strap of the given width along a path of points, lying across x
+function ribbon(path, width) {
+  const pos = [], uv = [], idx = [];
+  path.forEach(([x, y, z], i) => {
+    pos.push(x - width / 2, y, z, x + width / 2, y, z);
+    uv.push(0, i / 6, 1, i / 6);
+  });
+  for (let i = 0; i < path.length - 1; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
 // a lathe whose surface has soft folds that deepen toward the hem
 function foldedLathe(profile, { folds = 12, amp = 0.02, segs = 44, flare = 1, phiStart = 0, phiLength = Math.PI * 2 } = {}) {
   const g = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), segs, phiStart, phiLength);
@@ -212,17 +303,21 @@ const eyeTex = once("eye-tex", () => canvasTexture(64, 64, (g, w, h) => {
   g.fillStyle = iris; g.fillRect(0, 0, w, h * 0.13);
 }));
 eyeTex.flipY = false; // the glTF layout runs top-down
-function hairMaterial(color) {
-  return once(`realhair-${color}`, () => {
+function hairMaterial(color, beard = false) {
+  return once(`realhair-${color}-${beard}`, () => {
     const m = new THREE.MeshStandardMaterial({ color, map: hairTex, roughness: 0.62, side: THREE.DoubleSide, alphaTest: 0.5 });
     // each fur shell keeps fewer strands the further out it sits (its layer is in the vertex colour)
     m.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 color;\nvarying float vLayer; varying float vEdge;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLayer = color.r; vEdge = color.g;");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vLayer; varying float vEdge;")
-        .replace("#include <alphatest_fragment>", "if (diffuseColor.a < 0.04 + vLayer * 0.55 + (1.0 - vEdge) * 0.45) discard;\ndiffuseColor.rgb *= 0.45 + 0.7 * vLayer;");
+        .replace("#include <alphatest_fragment>", beard
+          // a beard: the first shell is solid (soft only at its edge), so no skin shows through as
+          // speckles; the strands lie over it
+          ? "if (vLayer < 0.2 ? vEdge < 0.12 : (vEdge < 0.5 || diffuseColor.a < 0.02 + vLayer * 0.5 + (1.0 - vEdge) * 0.6)) discard;\ndiffuseColor.rgb *= 0.55 + 0.55 * vLayer;"
+          : "if (diffuseColor.a < 0.04 + vLayer * 0.55 + (1.0 - vEdge) * 0.45) discard;\ndiffuseColor.rgb *= 0.45 + 0.7 * vLayer;");
     };
-    m.customProgramCacheKey = () => "realhair";
+    m.customProgramCacheKey = () => beard ? "realbeard" : "realhair";
     return m;
   });
 }
@@ -250,7 +345,7 @@ function dressReal(info, o, parts) {
     } else if (n.startsWith("robe")) {
       m.material = once(`realrobe-${o.tunic}`, () => new THREE.MeshPhysicalMaterial({ color: robeColor, roughness: 0.9, sheen: 0.5, sheenRoughness: 0.75, sheenColor: 0xfff4e4, side: THREE.DoubleSide }));
     } else if (n.startsWith("hair")) {
-      m.material = hairMaterial(o.hair);
+      m.material = hairMaterial(o.hair, m.name.startsWith("beard"));
       m.castShadow = false;
       if (m.name.startsWith("beard") && (o.kind === "youth" || o.kind === "woman")) m.visible = false;
     } else if (n.startsWith("eye")) {
@@ -376,18 +471,39 @@ export function createPerson(opts = {}) {
   const meshesNow = () => { const a = []; root.traverse(m => m.isMesh && a.push(m)); return a; };
   const sculpted = new Set(meshesNow()); // legs, the tunic and the torso
 
-  // girdle / sash
+  // girdle / sash: a woven band a hand's breadth wide, wound twice round the waist over the tunic
+  // and tied in front (Exodus 28:39; 39:29). It rides with the hips, sized to the tunic's waist.
   const sashTex = stripes(o.sash, o.sash.join(""), 4);
-  const sashMat = once(`sash-${o.sash.join("")}`, () => new THREE.MeshStandardMaterial({ map: sashTex, roughness: 0.85 }));
-  const belt = mesh(spine, new THREE.TorusGeometry(0.37, 0.05, 10, 40), sashMat, 0, 0.06, 0);
-  belt.rotation.x = Math.PI / 2;
+  const sashMat = once(`sash-${o.sash.join("")}`, () => new THREE.MeshStandardMaterial({ map: sashTex, roughness: 0.85, side: THREE.DoubleSide }));
+  // round the waist the coloured threads run along the band
+  const bandMat = once(`sashband-${o.sash.join("")}`, () => {
+    const t = sashTex.clone();
+    t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; t.repeat.set(1, 6); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 });
+  });
+  const sash = new THREE.Group();
+  // the tunic's waist, half its width and depth (a woman's is narrower and deeper)
+  const [wx, wz] = female ? [0.415, 0.318] : [0.358, 0.284];
+  sash.position.set(0, 0.15, 0.055);
+  pelvis.add(sash);
+  const band = (h, r) => new THREE.LatheGeometry([[r - 0.012, -h / 2], [r, -h / 2 + 0.012], [r, h / 2 - 0.012], [r - 0.012, h / 2]].map(([x, y]) => new THREE.Vector2(x, y)), 56);
+  const wrap1 = mesh(sash, band(0.11, 1), bandMat, 0, 0, 0, [wx, 1, wz]);
+  const wrap2 = mesh(sash, band(0.07, 1), bandMat, 0, 0.022, 0, [wx + 0.009, 1, wz + 0.009]);
+  wrap2.rotation.z = 0.035;
+  const sashParts = [wrap1, wrap2];
   if (priestly) {
-    // the long ends of the girdle hang in front (Exodus 39:29)
-    for (const dx of [-0.07, 0.07]) {
-      const end = mesh(spine, new THREE.BoxGeometry(0.1, 1.1, 0.02), sashMat, dx, -0.5, 0.4);
-      end.rotation.x = -0.08;
+    // the knot, and the two ends hanging down the front of the tunic
+    sashParts.push(ellipsoid(sash, bandMat, 0.05, 0.042, 0.03, 0.035, 0.004, wz + 0.007));
+    // just clear of the tunic's front, which slopes out below the waist
+    const front = y => wz + 0.012 + Math.max(0, -y - 0.15) * 0.07;
+    for (const [x0, x1, len, w] of [[0.045, 0.085, 0.66, 0.07], [0.015, -0.01, 0.56, 0.065]]) {
+      sashParts.push(mesh(sash, hangingStrip(v => {
+        const y = -0.02 - v * len;
+        return [x0 + (x1 - x0) * v, y, front(y) + 0.006 * Math.sin(v * 5 + x0 * 40)];
+      }, w, w * 0.85), sashMat));
     }
   }
+  for (const m of sashParts) m.userData.garment = "sash";
 
   // arms
   const beforeArms = new Set(meshesNow());
@@ -465,73 +581,152 @@ export function createPerson(opts = {}) {
       band.rotation.x = Math.PI / 2;
     }
   } else if (o.head === "bonnet" || o.head === "mitre") {
+    // a linen band wound round the head: the priests' rounded cap, the high priest's taller mitre
     const tall = o.head === "mitre";
-    const turban = mesh(cover, foldedLathe([[0.21, 0.04], [0.25, 0.12], [0.26, tall ? 0.34 : 0.26], [0.22, tall ? 0.44 : 0.33], [0.06, tall ? 0.47 : 0.36]], { folds: 14, amp: 0.012, flare: 0.2 }), cloth(0xf7f2e6));
-    turban.position.y = 0.02;
-    for (let i = 0; i < (tall ? 4 : 3); i++) {
-      const wrap = mesh(cover, new THREE.TorusGeometry(0.245 + i * 0.004, 0.02, 8, 30), cloth(0xefe8d8), 0, 0.12 + i * 0.075, -0.01);
-      wrap.rotation.set(Math.PI / 2 + (i % 2 ? 0.12 : -0.12), 0, 0);
-    }
+    const lerp = (pts, h) => {
+      if (h <= pts[0][0]) return pts[0][1];
+      for (let i = 1; i < pts.length; i++) if (h <= pts[i][0]) { const [h0, r0] = pts[i - 1], [h1, r1] = pts[i]; return r0 + (r1 - r0) * (h - h0) / (h1 - h0); }
+      return pts[pts.length - 1][1];
+    };
+    const shape = tall ? [[0.0, 0.228], [0.12, 0.248], [0.36, 0.25], [0.46, 0.226]] : [[0.0, 0.226], [0.1, 0.244], [0.2, 0.238], [0.29, 0.205], [0.36, 0.16]];
+    const top = tall ? 0.4 : 0.29;
+    const capParts = [mesh(cover, woundCap(tall ? 5.5 : 4, 0.05, top, tall ? 0.1 : 0.095, h => lerp(shape, h)), cloth(0xf7f2e6, true))];
+    // the crown, its cloth gathered under the last turns of the band
+    const rTop = lerp(shape, top);
+    capParts.push(mesh(cover, new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), cloth(0xefe8d8), 0, top - 0.01, 0, [rTop, tall ? 0.075 : 0.11, rTop]));
+    for (const m of capParts) m.userData.garment = "cap";
     if (tall) {
-      // the golden plate, "HOLINESS TO THE LORD", on a lace of blue (Exodus 28:36-37)
-      parts.plate = mesh(cover, new THREE.BoxGeometry(0.2, 0.07, 0.012), plateMaterial(), 0, 0.2, 0.255);
-      parts.plateLace = mesh(cover, new THREE.TorusGeometry(0.255, 0.008, 6, 30), plain(0x2c4a96, 0.6), 0, 0.2, 0);
+      // the golden plate, "HOLINESS TO THE LORD", on a lace of blue (Exodus 28:36-37), on the mitre's front
+      const r = lerp(shape, 0.2) + 0.024;
+      parts.plate = mesh(cover, new THREE.BoxGeometry(0.2, 0.07, 0.012), plateMaterial(), 0, 0.2, r + 0.006);
+      parts.plateLace = mesh(cover, new THREE.TorusGeometry(r, 0.008, 6, 40), plain(0x2c4a96, 0.6), 0, 0.2, 0);
       parts.plateLace.rotation.x = Math.PI / 2;
     }
   }
 
-  // the high priest's garments of glory (Exodus 28), shown or hidden with setOutfit
+  // the high priest's garments of glory (Exodus 28), shown or hidden with setOutfit. They are fitted
+  // to the body under them: each ring is [height, half width, front, back], measured off the linen
+  // tunic and set a little outside it (heights on the spine from 2.28 up, on the hips from 2.0 up).
   if (o.kind === "highPriest") {
     const glory = new THREE.Group();
-    const blue = cloth(0x23408e, true);
-    // robe of the ephod: blue, to below the knee, with pomegranates and bells on the hem
     spine.add(glory);
-    // sloping from the neck over rounded shoulders, not a flat-topped drum
-    mesh(glory, foldedLathe([[0.16, 1.03], [0.27, 1.0], [0.38, 0.95], [0.45, 0.87], [0.48, 0.76], [0.48, 0.45], [0.44, 0.0]], { folds: 10, amp: 0.008 }), blue);
-    const lower = new THREE.Group();
+    const lower = new THREE.Group(); // the robe's skirt, with the bells and pomegranates
     pelvis.add(lower);
-    mesh(lower, foldedLathe([[0.42, 0.28], [0.47, -0.2], [0.55, -0.7], [0.6, -1.08]], { folds: 14, amp: 0.025, flare: 1.3 }), blue);
+    const ephodLower = new THREE.Group(); // the ephod below its band
+    pelvis.add(ephodLower);
+    const blue = cloth(0x23408e, true);
+    const tag = (list, ...ms) => { list.push(...ms); return ms[0]; };
+    const P = { robe: [], bells: [], ephod: [], onyx: [], breastplate: [] };
+
+    // robe of the ephod: all of blue, with a woven binding round the head opening, to below the knee
+    // (Exodus 28:31-35)
+    // over the shoulders it reaches out across the tops of the arms; the sleeves of the tunic come out below
+    const robeTop = [[0.9, 0.2, 0.2, 0.16], [0.86, 0.31, 0.245, 0.205], [0.8, 0.42, 0.28, 0.24], [0.74, 0.54, 0.3, 0.255], [0.68, 0.58, 0.32, 0.265],
+      [0.62, 0.58, 0.34, 0.27], [0.55, 0.53, 0.37, 0.275], [0.47, 0.46, 0.39, 0.275], [0.32, 0.43, 0.39, 0.26], [0.17, 0.41, 0.375, 0.25], [0, 0.4, 0.365, 0.25], [-0.13, 0.4, 0.36, 0.26]];
+    tag(P.robe, mesh(glory, fittedSurface(robeTop, { folds: 10, amp: 0.006 }), blue));
+    const binding = mesh(glory, new THREE.TorusGeometry(1, 0.06, 6, 40), blue, 0, 0.9, 0, [0.2, 0.16, 1]);
+    binding.rotation.x = Math.PI / 2;
+    binding.scale.set(0.2, 0.18, 0.12);
+    tag(P.robe, binding);
+    const skirt = [[0.28, 0.4, 0.365, 0.25], [0.15, 0.4, 0.36, 0.26], [0, 0.455, 0.36, 0.305], [-0.1, 0.485, 0.35, 0.385], [-0.3, 0.515, 0.37, 0.405],
+      [-0.5, 0.525, 0.4, 0.425], [-0.7, 0.53, 0.44, 0.445], [-0.9, 0.555, 0.47, 0.48], [-1.08, 0.58, 0.49, 0.49]];
+    tag(P.robe, mesh(lower, fittedSurface(skirt, { folds: 14, amp: 0.03 }), blue));
     const bell = new THREE.SphereGeometry(0.032, 10, 8);
     const pom = new THREE.SphereGeometry(0.038, 10, 8);
     const pomMats = [plain(0x2c4a96, 0.6), plain(0x5f2a70, 0.6), plain(0xa3292b, 0.6)];
     for (let i = 0; i < 36; i++) {
-      const a = (i / 36) * Math.PI * 2;
-      const r = 0.6;
-      mesh(lower, i % 2 ? bell : pom, i % 2 ? GOLD() : pomMats[(i / 2) % 3 | 0], Math.sin(a) * r, -1.12, Math.cos(a) * r);
+      const a = (i / 36) * Math.PI * 2, c = Math.cos(a);
+      P.bells.push(mesh(lower, i % 2 ? bell : pom, i % 2 ? GOLD() : pomMats[(i / 2) % 3 | 0], Math.sin(a) * 0.59, -1.12, c * (c >= 0 ? 0.5 : 0.5)));
     }
-    // ephod of gold, blue, purple, scarlet and fine twined linen
+
+    // the ephod of gold, blue, purple, scarlet and fine twined linen, its band of the same work, and its
+    // two shoulder pieces (Exodus 28:6-8)
     const ephodTex = stripes(["#d9b04f", "#2c4a96", "#d9b04f", "#5f2a70", "#d9b04f", "#a3292b", "#efe8d8"], "ephod", 3);
-    const ephodMat = new THREE.MeshStandardMaterial({ map: ephodTex, roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide });
-    for (const [start, len] of [[-0.95, 1.9], [Math.PI - 0.95, 1.9]]) {
-      const panel = mesh(glory, new THREE.CylinderGeometry(0.46, 0.5, 0.78, 24, 1, true, start, len), ephodMat, 0, -0.28, 0);
+    const ephodMat = once("ephod", () => new THREE.MeshStandardMaterial({ map: ephodTex, roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide }));
+    const ephodBandMat = once("ephod-band", () => {
+      const t = ephodTex.clone();
+      t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; t.repeat.set(1, 4); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;
+      return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide });
+    });
+    const below = [[0.36, 0.43, 0.39, 0.275], [0.15, 0.425, 0.385, 0.285], [0, 0.475, 0.385, 0.325], [-0.1, 0.505, 0.375, 0.405], [-0.25, 0.53, 0.39, 0.42], [-0.38, 0.54, 0.405, 0.43]];
+    for (const [from, to] of [[-0.95, 0.95], [Math.PI - 0.95, Math.PI + 0.95]]) {
+      const panel = tag(P.ephod, mesh(ephodLower, fittedSurface(below, { from, to, segs: 24 }), ephodMat));
       panel.castShadow = true;
     }
-    const girdle = mesh(glory, new THREE.TorusGeometry(0.47, 0.045, 8, 40), ephodMat, 0, 0.1, 0);
-    girdle.rotation.x = Math.PI / 2;
-    // shoulder pieces with onyx stones
-    for (const s of [-1, 1]) {
-      mesh(glory, new THREE.BoxGeometry(0.16, 0.05, 0.46), ephodMat, s * 0.27, 0.99, 0).rotation.z = -s * 0.35;
-      mesh(glory, new THREE.CylinderGeometry(0.06, 0.06, 0.03, 16), GOLD(), s * 0.27, 1.02, 0.05).rotation.z = -s * 0.35;
-      setStone(glory, 0x1e2a26, 0.045, s * 0.27, 1.04, 0.05, -Math.PI / 2).rotation.y = s * 0.35;
+    // the band, flat and close round the body just under the breastplate (28:8, 28)
+    const BAND = [0.06, 0.145];
+    tag(P.ephod, mesh(glory, fittedSurface([[BAND[1], 0.415, 0.385, 0.265], [BAND[1] - 0.01, 0.428, 0.398, 0.278], [BAND[0] + 0.01, 0.428, 0.398, 0.278], [BAND[0], 0.415, 0.385, 0.265]]), ephodBandMat));
+    // the shoulder pieces: from the band at the front, up over each shoulder and down to the band behind
+    const at = (rows, y) => {
+      if (y >= rows[0][0]) return rows[0].slice(1);
+      for (let i = 1; i < rows.length; i++) if (y >= rows[i][0]) {
+        const [y0, ...a] = rows[i - 1], [y1, ...b] = rows[i], k = (y - y0) / (y1 - y0);
+        return a.map((v, j) => v + (b[j] - v) * k);
+      }
+      return rows[rows.length - 1].slice(1);
+    };
+    const SX = 0.25;
+    const onBody = (y, front) => {
+      const [hx, f, b] = at(robeTop, y);
+      const e = Math.sqrt(Math.max(0, 1 - (SX / hx) ** 2));
+      return front ? f * e + 0.014 : -b * e - 0.014;
+    };
+    let yTop = 0.9;
+    while (at(robeTop, yTop)[0] < SX + 0.005) yTop -= 0.002;
+    for (const sx of [-1, 1]) {
+      const path = [];
+      for (let k = 0; k <= 24; k++) { const y = BAND[0] + (yTop - BAND[0]) * k / 24; path.push([sx * SX, y, onBody(y, true)]); }
+      for (let k = 0; k <= 8; k++) { const z = onBody(yTop, true) * (1 - k / 8) + onBody(yTop, false) * (k / 8); path.push([sx * SX, yTop + 0.016 * Math.sin(Math.PI * k / 8), z]); }
+      for (let k = 24; k >= 0; k--) { const y = BAND[0] + (yTop - BAND[0]) * k / 24; path.push([sx * SX, y, onBody(y, false)]); }
+      tag(P.ephod, mesh(glory, ribbon(path, 0.1), ephodMat));
+      // an onyx stone in a setting of gold on each, toward the front (28:9-12)
+      const yo = yTop - 0.09, zo = onBody(yo, true), slope = (onBody(yo + 0.01, true) - onBody(yo - 0.01, true)) / 0.02;
+      P.onyx.push(setStone(glory, 0x1e2a26, 0.05, sx * SX, yo, zo + 0.012, Math.atan(slope)));
     }
-    // breastplate of judgment with twelve stones in four rows (Exodus 28:15-21)
+
+    // the breastplate of judgment: a span square, folded double, of the ephod's work, with four rows of
+    // three stones set in gold (28:15-21). It lies over the heart, bound down to the ephod just above
+    // its band (28:26-29); a span is half a cubit, and the figure is measured in cubits.
+    const SPAN = 0.48, H = SPAN / 2;
+    const bpY = BAND[1] + 0.012 + H; // its lower edge sits just above the band
+    const bpZ = 0.408;
+    const surf = y => bpZ - 0.7 * y * y - 0.06 * y; // folded cloth, eased round the chest
     const bp = new THREE.Group();
-    bp.position.set(0, 0.6, 0.47);
-    bp.rotation.x = -0.12;
+    bp.position.y = bpY;
     glory.add(bp);
-    mesh(bp, new THREE.BoxGeometry(0.36, 0.36, 0.03), ephodMat);
-    mesh(bp, new THREE.BoxGeometry(0.38, 0.38, 0.02), GOLD(), 0, 0, -0.006);
+    const bpGeo = new THREE.BoxGeometry(SPAN, SPAN, 0.03, 1, 12, 1);
+    const bpos = bpGeo.attributes.position;
+    for (let i = 0; i < bpos.count; i++) bpos.setZ(i, bpos.getZ(i) + surf(bpos.getY(i)));
+    bpGeo.computeVertexNormals();
+    mesh(bp, bpGeo, ephodMat);
     const stones = [0xb3262b, 0xd9b23a, 0x2f8a4e, 0x2a7a5a, 0x2b4fb0, 0xdfe6ea, 0xd8742a, 0x8a6a5a, 0x7a3fa0, 0x9fb04a, 0x1c1c1c, 0x6c8a3a];
-    // each stone cut flat and "set in gold in their inclosings" (28:20)
     stones.forEach((c, i) => {
-      const row = Math.floor(i / 3), col = i % 3;
-      setStone(bp, c, 0.034, (col - 1) * 0.1, 0.13 - row * 0.088, 0.018, 0);
+      const row = Math.floor(i / 3), col = i % 3, y = 0.15 - row * 0.1;
+      setStone(bp, c, 0.04, (col - 1) * 0.135, y, surf(y) + 0.02, Math.atan(-1.4 * y - 0.06));
     });
-    for (const s of [-1, 1]) {
-      const chain = mesh(glory, cyl(0.008, 0.008, 0.32, 6), GOLD(), s * 0.22, 0.82, 0.42);
-      chain.rotation.z = s * 0.35;
+    P.breastplate.push(bp);
+    // rings of gold: two at its upper corners, two inside its lower corners, and two on the shoulder
+    // pieces low at the front, just above the band (28:23-27)
+    const RING = new THREE.TorusGeometry(0.02, 0.0055, 6, 16);
+    const ring = (parent, x, y, z) => mesh(parent, RING, GOLD(), x, y, z);
+    for (const sx of [-1, 1]) {
+      const top = [sx * (H - 0.025), H - 0.02, surf(H - 0.02) + 0.018];
+      ring(bp, ...top);
+      ring(bp, sx * (H - 0.025), -H + 0.02, surf(-H + 0.02) - 0.02);
+      const eY = BAND[1] + 0.03, eZ = onBody(eY, true) + 0.006;
+      P.breastplate.push(ring(glory, sx * (H - 0.025), eY, eZ));
+      // wreathen chains of pure gold from the upper rings to the onyx settings on the shoulders (28:22-25)
+      const yo = yTop - 0.09, zo = onBody(yo, true) + 0.03;
+      const a = new THREE.Vector3(top[0], bpY + top[1], top[2]), b = new THREE.Vector3(sx * SX, yo - 0.04, zo);
+      const mid = a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, -0.015, 0.012));
+      P.breastplate.push(mesh(glory, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a, mid, b]), 16, 0.008, 6), GOLD()));
+      // a lace of blue binding the lower rings to the ephod's rings, so it is not loosed (28:28)
+      const c = new THREE.Vector3(sx * (H - 0.025), bpY - H + 0.02, surf(-H + 0.02) - 0.02), d = new THREE.Vector3(sx * (H - 0.025), eY, eZ);
+      P.breastplate.push(mesh(glory, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([c, c.clone().lerp(d, 0.5).add(new THREE.Vector3(0, 0, 0.012)), d]), 8, 0.007, 6), plain(0x2c4a96, 0.6)));
     }
     glory.userData.lower = lower;
+    glory.userData.ephodLower = ephodLower;
+    glory.userData.parts = P;
     parts.glory = glory;
   }
 
@@ -576,6 +771,7 @@ export function createPerson(opts = {}) {
     const g = name === "glory";
     parts.glory.visible = g;
     parts.glory.userData.lower.visible = g;
+    parts.glory.userData.ephodLower.visible = g;
     if (parts.plate) parts.plate.visible = g;
     if (parts.plateLace) parts.plateLace.visible = g;
   }

@@ -572,7 +572,7 @@ function ensureAttireStage() {
   if (attireStage) return Promise.resolve(attireStage);
   if (attireStageLoad) return attireStageLoad;
   const canvas = qs("#attire-canvas");
-  attireStageLoad = import("./attire-stage.js?v=7")
+  attireStageLoad = import("./attire-stage.js?v=8")
     .then(({ createStage }) => {
       const narrow = window.matchMedia("(max-width: 860px)");
       attireStage = createStage(canvas, {
