@@ -29,6 +29,7 @@ export const offerings = [
       {
         author: "Andreasen",
         quote: "On every ceremony and on every service was stamped the lesson: Sin means death.",
+        page: 7,
         text: "Andreasen calls this the first lesson God taught Israel through the sacrifices. Every service ended in a death, and the fire on the altar kept the cost of sin in front of the people even as it told them God would accept a substitute."
       },
       {
@@ -70,7 +71,8 @@ export const offerings = [
       },
       {
         author: "Andreasen",
-        quote: "In the meal offerings, as in other offerings, salt was used.",
+        quote: "In the meal offerings, as in other offerings, salt [w]as used.",
+        page: 38,
         text: "Andreasen notices the salt. Leviticus 2:13 calls it \"the salt of the covenant of thy God,\" so every grain offering came to the altar as a covenant gift, a sign of faithfulness and of something meant to last."
       },
       {
@@ -112,6 +114,7 @@ export const offerings = [
       {
         author: "Andreasen",
         quote: "God, priest, and offerer partake",
+        page: 43,
         text: "Andreasen reads the shared meal as fellowship you could see. Because of the altar, God, priest and worshiper could meet in peace. He notes that the offerer could invite any clean person to join him, and that the meal had to be eaten with rejoicing before the Lord."
       },
       {
@@ -154,6 +157,7 @@ export const offerings = [
       {
         author: "Andreasen",
         quote: "forgiveness of sin can be obtained only through confession and the ministration of blood",
+        page: 7,
         text: "Andreasen keeps confession and priestly ministry together. The wrong is named honestly, and forgiveness comes by way of the blood God has appointed."
       },
       {
@@ -196,6 +200,7 @@ export const offerings = [
       {
         author: "Andreasen",
         quote: "They appear to be such sins as admit of restitution, which is required in each case.",
+        page: 58,
         text: "Andreasen spells out what this means for conduct. Forgiveness sends us back to the people we have harmed, ready to restore whatever can be restored."
       },
       {
