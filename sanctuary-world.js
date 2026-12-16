@@ -873,9 +873,13 @@ export function buildWorld({ renderer, scene, layers, register }) {
     for (const [x, z] of [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]]) mesh(horn, M.bronze, x, 3.35, z, altar, "altar");
     const pole = new THREE.CylinderGeometry(0.1, 0.1, 8, 8);
     for (const s of [-1, 1]) { const p = mesh(pole, M.bronze, 0, 1.5, s * 2.85, altar, "altar"); p.rotation.z = Math.PI / 2; }
-    const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.lineTo(9, 0); shape.lineTo(0, 1.55); shape.closePath();
+    // the ramp rises on the south side, centred on it: it starts against the altar's face (z 2.5) and
+    // its top is level with the top of the ledge (1.61), so the priest steps straight onto the ledge
+    const shape = new THREE.Shape(); shape.moveTo(0, 0); shape.lineTo(9, 0); shape.lineTo(0, 1.61); shape.closePath();
     // the ramp is packed earth, the same ground as the court floor, a little darker where feet have worn it
-    const ramp = mesh(new THREE.ExtrudeGeometry(shape, { depth: 2.4, bevelEnabled: false }), new THREE.MeshStandardMaterial({ map: rep(tex.sand, 0.33, 0.33), color: 0xcdb898, ...bump(nrm.sand, 0.33, 0.33, 0.5), roughness: 1 }), -1.2, 0, 2.6, altar, "altar");
+    const ramp = mesh(new THREE.ExtrudeGeometry(shape, { depth: 2.4, bevelEnabled: false }), new THREE.MeshStandardMaterial({ map: rep(tex.sand, 0.33, 0.33), color: 0xcdb898, ...bump(nrm.sand, 0.33, 0.33, 0.5), roughness: 1 }), 1.2, 0, 2.5, altar, "altar");
+    // an unseen box over the fire, so pointing at the flames names the altar, not the fence behind it
+    mesh(new THREE.BoxGeometry(4.4, 2, 4.4), hidden, 0, 4, 0, altar, "altar", false);
     scannedSand(renderer, [ramp.material], () => [0.33, 0.33]);
     ramp.rotation.y = -Math.PI / 2;
     // the bed of the fire: lumps of charcoal with heat glowing in the cracks between them, grey ash
