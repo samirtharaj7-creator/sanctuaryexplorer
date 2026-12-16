@@ -416,9 +416,13 @@ export function createPerson(opts = {}) {
 
   for (const m of meshesNow()) if (!beforeArms.has(m)) sculpted.add(m);
 
-  // outer mantle for lay people, open at the front
+  // outer mantle for lay people, open at the front, in two parts as real cloth hangs: the top lies over the
+  // shoulders and back and bends with them; the skirt falls from the hips and stays upright when a person
+  // stoops, instead of the whole cloak swinging out behind like a board. (The spine joint is 0.28 above the hips.)
   if (o.mantle) {
-    parts.mantle = mesh(spine, foldedLathe([[0.16, 1.02], [0.47, 0.84], [0.52, 0.45], [0.54, -0.3], [0.6, -1.25]], { folds: 9, amp: 0.035, flare: 1.2, phiStart: 0.75, phiLength: Math.PI * 2 - 1.5 }), cloth(o.mantle, true));
+    const lathe = (profile, folds) => foldedLathe(profile, { folds, amp: 0.035, flare: 1.2, phiStart: 0.75, phiLength: Math.PI * 2 - 1.5 });
+    parts.mantle = mesh(spine, lathe([[0.16, 1.02], [0.47, 0.84], [0.52, 0.45], [0.54, 0.02], [0.545, -0.12]], 9), cloth(o.mantle, true));
+    parts.mantleSkirt = mesh(pelvis, lathe([[0.56, 0.3], [0.57, 0.0], [0.6, -0.6], [0.64, -0.97]], 9), cloth(o.mantle, true));
   }
 
   const beforeHead = new Set(meshesNow());
@@ -619,7 +623,9 @@ export function createPerson(opts = {}) {
     cover.position.set(h.x, h.y - 3.61, h.z);
     cover.scale.setScalar(0.8);
     // the outer mantle hangs closer round a real body
-    if (parts.mantle) parts.mantle.scale.set(0.84, 1, 0.8);
+    // (with room enough that the striding legs and the tunic under it don't push through the cloth)
+    if (parts.mantle) parts.mantle.scale.set(0.86, 1, 0.82);
+    if (parts.mantleSkirt) parts.mantleSkirt.scale.set(0.9, 1, 0.88);
     body = { info, inst, bones, order: [] };
     const walk = b => { body.order.push(b); for (const c of b.children) if (c.isBone) walk(c); };
     inst.traverse(b => { if (b.isBone && !(b.parent && b.parent.isBone)) walk(b); });

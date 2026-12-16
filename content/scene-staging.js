@@ -34,7 +34,8 @@ export const INTERIOR_VIEWS = {
   shewbread: { camera: [-4.6, 4.3, 2.5], target: [-11, 1.8, -3.0] },
   incense: { camera: [-9.8, 4.3, 2.7], target: [-18.4, 2.3, 0] },
   innerVeil: { camera: [-10.5, 4.6, 2.4], target: [-19.8, 3.8, 0] },
-  ark: { camera: [-20.7, 4.1, 3.95], target: [-25, 2.3, -0.3] },
+  // from just inside the veil, so the two cherubim are seen side on, facing each other over the mercy seat
+  ark: { camera: [-20.6, 4.0, 2.1], target: [-25, 2.3, -0.2] },
   // when the high priest stands at the ark, look across him from the north-east corner
   arkScene: { camera: [-20.4, 5.0, -4.0], target: [-24.6, 2.0, 0.7] },
   entranceVeil: { camera: [-9.5, 4.4, -2.6], target: [0.3, 4.2, 0] }

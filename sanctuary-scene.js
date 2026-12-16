@@ -71,7 +71,7 @@ const OBSTACLES = [
   [21.0, 24.2, 3.4, 11.8], // the altar's ramp
   [9.9, 14.1, -2.1, 2.1], // laver
   [-19.2, -17.8, -0.7, 0.7], // altar of incense
-  [-27.6, -22.2, -1.4, 1.4], // ark and its staves
+  [-26.4, -23.6, -3.0, 2.6], // ark and its staves, set across the room (north to south)
   [-12.2, -9.8, 2.5, 3.9], // lampstand
   [-12.2, -9.8, -3.9, -2.5] // table
 ];
@@ -837,10 +837,20 @@ export class SanctuaryThreeScene {
 
   pick(event) {
     const rect = this.canvas.getBoundingClientRect();
-    this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-    this.raycaster.setFromCamera(this.pointer, this.camera);
-    const hits = this.raycaster.intersectObjects(this.selectables.filter(object => this.isVisibleDeep(object)), false);
+    const visible = this.selectables.filter(object => this.isVisibleDeep(object));
+    const cast = (dx, dy) => {
+      this.pointer.x = ((event.clientX + dx - rect.left) / rect.width) * 2 - 1;
+      this.pointer.y = -((event.clientY + dy - rect.top) / rect.height) * 2 + 1;
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      return this.raycaster.intersectObjects(visible, false);
+    };
+    let hits = cast(0, 0);
+    // a finger is wide and a pillar far off is a few pixels thin: if the tap itself finds nothing,
+    // look a little around it before deciding it fell on open ground
+    for (const r of [10, 22]) {
+      if (hits.length) break;
+      for (let k = 0; k < 8 && !hits.length; k++) hits = cast(Math.cos(k * Math.PI / 4) * r, Math.sin(k * Math.PI / 4) * r);
+    }
     const visibleInteriorHit = hits.find(hit => INTERIOR_ARTICLE_IDS.has(hit.object.userData.articleId));
     const frontHitId = hits[0]?.object.userData.articleId;
     if (visibleInteriorHit && VEIL_ARTICLE_IDS.has(frontHitId)) return visibleInteriorHit;
@@ -968,15 +978,16 @@ export class SanctuaryThreeScene {
         points.push(DOOR_IN, DOOR_OUT);
         if (to.y > 25) points.push(HIGH);
       } else if (tz === "most") points.push(VEIL_OUT, VEIL_IN);
-    } else if (fz === "most") {
+    } else if (fz === "most" && tz !== "most") {
       points.push(VEIL_IN, VEIL_OUT);
       if (tz === "out") {
         points.push(DOOR_IN, DOOR_OUT);
         if (to.y > 25) points.push(HIGH);
       }
-    } else {
+    } else if (fz === "out") {
       points.push(arcMid(from, to, 0.12, 14));
     }
+    // moving within the Most Holy Place: straight, under the roof
     points.push(to);
     const clean = points.filter((p, k) => k === 0 || k === points.length - 1 || p.distanceTo(points[k - 1]) > 1.5);
     const curve = new THREE.CatmullRomCurve3(clean, false, "centripetal");
@@ -1623,7 +1634,9 @@ export class SanctuaryThreeScene {
     if (this.mode !== "tour") return;
     const rect = { w: this.width, h: this.height };
     const camPos = this.camera.position;
-    this.pins.forEach(pin => {
+    // the wall test is costly (the hangings are dense), so each pin repeats it only every fourth frame, in turn
+    const tick = (this.pinTick = (this.pinTick || 0) + 1);
+    this.pins.forEach((pin, index) => {
       if (!pin) return;
       const p = this.tmpA.copy(pin.point).project(this.camera);
       let hidden = p.z > 1 || Math.abs(p.x) > 1.05 || Math.abs(p.y) > 1.05;
@@ -1631,11 +1644,13 @@ export class SanctuaryThreeScene {
       if (!hidden && distance > 260) hidden = true;
       if (!hidden) {
         // hide pins that sit behind walls and hangings
-        this.raycaster.set(camPos, this.tmpB.copy(pin.point).sub(camPos).normalize());
-        this.raycaster.far = distance - 0.8;
-        const hit = this.raycaster.intersectObjects(this.occluders, false)[0];
-        if (hit) hidden = true;
-        this.raycaster.far = Infinity;
+        if (pin.blocked === undefined || (tick + index) % 4 === 0) {
+          this.raycaster.set(camPos, this.tmpB.copy(pin.point).sub(camPos).normalize());
+          this.raycaster.far = distance - 0.8;
+          pin.blocked = !!this.raycaster.intersectObjects(this.occluders, false)[0];
+          this.raycaster.far = Infinity;
+        }
+        if (pin.blocked) hidden = true;
       }
       pin.button.classList.toggle("sx-hide", hidden);
       pin.button.tabIndex = hidden ? -1 : 0;
@@ -1741,7 +1756,9 @@ export class SanctuaryThreeScene {
   // shadows less often; if there is plenty of room again for a while, step back up.
   tuneQuality() {
     const now = performance.now();
-    const q = this.quality || (this.quality = { level: 0, since: now, frames: 0, last: now, good: 0 });
+    const q = this.quality || (this.quality = { level: 0, since: now, frames: 0, last: now, good: 0, changes: 0 });
+    // each change resizes the canvas, so it must not see-saw: after a few it settles where it is
+    if (q.changes >= 4) return;
     q.frames++;
     const span = now - q.since;
     if (span < 2500) return;
@@ -1753,13 +1770,16 @@ export class SanctuaryThreeScene {
     const max = levels.length - 1;
     let level = q.level;
     if (ms > 26 && level < max) { level++; q.good = 0; }
-    else if (ms < 17.5) { if (++q.good >= 3 && level > 0) { level--; q.good = 0; } }
+    else if (ms < 17.5) { if (++q.good >= 6 && level > 0) { level--; q.good = 0; } }
     else q.good = 0;
     if (level === q.level) return;
     q.level = level;
+    q.changes++;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, levels[level]));
     this.renderer.shadowMap.autoUpdate = level < 2;
     this.finish.setQuality(level);
     this.resize();
+    // resizing clears the canvas: draw again now, or the screen shows that blank frame (a flash)
+    this.finish.render(this.scene, this.camera);
   }
 }

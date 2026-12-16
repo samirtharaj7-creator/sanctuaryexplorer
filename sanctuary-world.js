@@ -37,8 +37,11 @@ function assetURL(name) {
 // Every baked piece is tracked, so the page can hold its poster until the finished scene is ready
 // instead of showing the plain stand-in shapes first.
 const pendingAssets = [];
-function trackAsset(p) { pendingAssets.push(p.catch(() => {})); return p; }
+let settledAssets = 0;
+function trackAsset(p) { pendingAssets.push(p.catch(() => {}).finally(() => { settledAssets++; })); return p; }
 export function assetsSettled() { return Promise.all(pendingAssets.slice()); }
+// how much of the baked scene has arrived, 0 to 1, for a loading bar
+export function assetProgress() { return pendingAssets.length ? settledAssets / pendingAssets.length : 0; }
 function loadGLB(name) { return trackAsset(new GLTFLoader().loadAsync(assetURL(name))); }
 const texLoader = new THREE.TextureLoader();
 function bakedTexture(renderer, name, colour) {
@@ -264,10 +267,15 @@ function normalTex(renderer, w, h, draw, strength = 2) {
   c.width = w;
   c.height = h;
   const g = c.getContext("2d");
-  draw(g, w, h);
-  const src = g.getImageData(0, 0, w, h).data;
+  // a draw that sets every pixel writes heights straight into an array with px(x, y, v), which is far
+  // faster than painting the canvas one pixel at a time; one that paints shapes uses the canvas
+  const field = new Float32Array(w * h);
+  let usedPx = false;
+  const px = (x, y, v) => { usedPx = true; field[y * w + x] = Math.min(1, Math.max(0, v)); };
+  draw(g, w, h, px);
+  if (!usedPx) { const src = g.getImageData(0, 0, w, h).data; for (let i = 0; i < w * h; i++) field[i] = src[i * 4] / 255; }
   const out = g.createImageData(w, h), o = out.data;
-  const H = (x, y) => src[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
+  const H = (x, y) => field[((y + h) % h) * w + ((x + w) % w)];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const dx = (H(x - 1, y) - H(x + 1, y)) * strength, dy = (H(x, y + 1) - H(x, y - 1)) * strength;
     const l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
@@ -284,28 +292,27 @@ function makeNormals(renderer) {
   const N = (w, h, d, s) => normalTex(renderer, w, h, d, s);
   return {
     // wind ripples in the sand, with loose grains over them
-    sand: N(256, 256, (g, w, h) => {
+    sand: N(256, 256, (g, w, h, px) => {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const tau = Math.PI * 2, warp = 5 * Math.sin(x * tau / 128) + 3 * Math.sin((x + y) * tau / 64);
-        g.fillStyle = grey(0.5 + 0.28 * Math.sin((y + warp) * tau / 21.333) + (R() - 0.5) * 0.35);
-        g.fillRect(x, y, 1, 1);
+        px(x, y, 0.5 + 0.28 * Math.sin((y + warp) * tau / 21.333) + (R() - 0.5) * 0.35);
       }
     }, 1.6),
     // woven threads, over and under
-    weave: N(128, 128, (g, w, h) => {
+    weave: N(128, 128, (g, w, h, px) => {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const warp = Math.sin((x % 4) / 4 * Math.PI), weft = Math.sin((y % 4) / 4 * Math.PI);
         const over = ((x >> 2) + (y >> 2)) % 2 ? warp : weft;
-        g.fillStyle = grey(0.25 + 0.6 * over + (R() - 0.5) * 0.12); g.fillRect(x, y, 1, 1);
+        px(x, y, 0.25 + 0.6 * over + (R() - 0.5) * 0.12);
       }
     }, 2.2),
     // coarse goat hair, spun and woven in long strips
-    hair: N(128, 128, (g, w, h) => {
-      for (let x = 0; x < w; x++) { const b = 0.4 + R() * 0.3; for (let y = 0; y < h; y++) { g.fillStyle = grey(b + Math.sin(y * 0.8 + x) * 0.1 + (R() - 0.5) * 0.25 + ((y % 32) < 2 ? -0.3 : 0)); g.fillRect(x, y, 1, 1); } }
+    hair: N(128, 128, (g, w, h, px) => {
+      for (let x = 0; x < w; x++) { const b = 0.4 + R() * 0.3; for (let y = 0; y < h; y++) { px(x, y, b + Math.sin(y * 0.8 + x) * 0.1 + (R() - 0.5) * 0.25 + ((y % 32) < 2 ? -0.3 : 0)); } }
     }, 1.8),
     // acacia grain running along the board
-    grain: N(64, 256, (g, w, h) => {
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { g.fillStyle = grey(0.5 + 0.3 * Math.sin(x * 0.9 + fbm(x * 0.1, y * 0.02, 3) * 9) + (R() - 0.5) * 0.1); g.fillRect(x, y, 1, 1); }
+    grain: N(64, 256, (g, w, h, px) => {
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { px(x, y, 0.5 + 0.3 * Math.sin(x * 0.9 + fbm(x * 0.1, y * 0.02, 3) * 9) + (R() - 0.5) * 0.1); }
     }, 1.4),
     // metal beaten out by hand: shallow overlapping dents
     hammered: N(128, 128, (g, w, h) => {
@@ -320,8 +327,8 @@ function makeNormals(renderer) {
       }
     }, 2.4),
     // tanned skins: creased and uneven
-    hide: N(128, 128, (g, w, h) => {
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { g.fillStyle = grey(ridged(x * 0.05, y * 0.05, 4) + (R() - 0.5) * 0.08); g.fillRect(x, y, 1, 1); }
+    hide: N(128, 128, (g, w, h, px) => {
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { px(x, y, ridged(x * 0.05, y * 0.05, 4) + (R() - 0.5) * 0.08); }
     }, 2.6)
   };
 }
@@ -415,6 +422,21 @@ function makeTextures(renderer) {
       for (let i = 0; i < 4; i++) { g.fillStyle = c[i % 3]; g.fillRect(0, i * 128 + 54, w, 20); }
       for (let y = 0; y < 4; y++) for (let x = 0; x < 2; x++) cherubMotif(g, x * 256 + 128 + (y % 2) * 128, y * 128 + 50, 34, c[(x + y) % 3]);
       weave(g, w, h, 0.07);
+    }),
+    // one of the ten linen curtains seen from above (Exodus 26:1-6): four cubits across, blue loops along
+    // both edges where they were coupled, and cherubim worked in blue, purple and scarlet
+    curtain: T(512, 512, (g, w, h) => {
+      g.fillStyle = LINEN; g.fillRect(0, 0, w, h);
+      for (const x of [0, w - 34]) {
+        g.fillStyle = BLUE; g.fillRect(x, 0, 34, h);
+        g.strokeStyle = "rgba(236,228,211,.7)"; g.lineWidth = 3;
+        for (let y = 8; y < h; y += 28) { g.beginPath(); g.arc(x + 17, y + 10, 8, 0, Math.PI * 2); g.stroke(); }
+      }
+      const c = [BLUE, PURPLE, SCARLET];
+      g.fillStyle = PURPLE; g.fillRect(34, 0, 14, h); g.fillRect(w - 48, 0, 14, h);
+      g.fillStyle = SCARLET; g.fillRect(48, 0, 8, h); g.fillRect(w - 56, 0, 8, h);
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 2; x++) cherubMotif(g, 170 + x * 172, 110 + y * 170 + (x % 2) * 60, 62, c[(x + y) % 3]);
+      weave(g, w, h, 0.08);
     }),
     goldBoard: T(128, 512, (g, w, h) => {
       const grd = g.createLinearGradient(0, 0, w, 0);
@@ -601,7 +623,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
 
   // Show a detailed baked mesh in place of a simple one. The simple one stays, unseen, for the scene's
   // per-frame tests (is a marker behind a wall? what was clicked?), which would be slow against the folds.
-  const hidden = new THREE.MeshBasicMaterial({ visible: false });
+  // double-sided so taps (raycasts) still find the plain stand-in from either side once a baked piece covers it
+  const hidden = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
   function dressWith(m, geometry, material) {
     const d = new THREE.Mesh(geometry, material);
     d.castShadow = m.castShadow; d.receiveShadow = true;
@@ -652,6 +675,15 @@ export function buildWorld({ renderer, scene, layers, register }) {
   // ---------- the court ----------
   // the sanctuary taken apart from the outside in, one layer at a time (see setPeel)
   const peel = { camp: [], court: [], tachash: [], ram: [], goat: [], linen: [], boards: [], veils: [], courtFurniture: [], holyFurniture: [] };
+  // the coverings drawn apart: [piece, resting height, place in the stack from the linen up]
+  const exploded = [];
+  const explode = { want: 0, now: 0 };
+  const EXPLODE_GAP = 3.4;
+  // drawn apart, each covering shows as its roof alone, a sheet over the one beneath; the parts that hang
+  // down the walls are put away so they do not hide the layers inside
+  const hangsDown = new Set();
+  let cutawayOn = false, sheetsOnly = false;
+  const showPiece = m => { m.visible = !(cutawayOn && cutaway.includes(m)) && !(sheetsOnly && hangsDown.has(m)); };
   const court = layers.get("court"); peel.court.push(court);
   {
     const ground = mesh(new THREE.PlaneGeometry(100, 50), new THREE.MeshStandardMaterial({ map: rep(tex.sand, 8, 4), color: 0xeee6d8, ...bump(nrm.sand, 7, 3.5, 0.12), roughness: 1 }), 0, 0.03, 0, env, null, false);
@@ -926,12 +958,12 @@ export function buildWorld({ renderer, scene, layers, register }) {
       { name: "tachash", off: 0.21, hem: 5.0, front: 0.58 }
     ];
     const layerMat = {
-      linen: new THREE.MeshStandardMaterial({ map: rep(tex.ceiling, 1.8, 1.8), roughness: 0.9, side: THREE.DoubleSide }),
+      linen: new THREE.MeshStandardMaterial({ map: rep(tex.curtain, 9 / 4, 1), roughness: 0.9, side: THREE.DoubleSide }), // a curtain every four cubits
       goat: new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: 1, side: THREE.DoubleSide }),
       ram: new THREE.MeshStandardMaterial({ color: 0x7a2418, roughness: 0.85, side: THREE.DoubleSide }),
       tachash: new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 0.9, side: THREE.DoubleSide })
     };
-    for (const L of LAYERS) {
+    for (const [i, L] of LAYERS.entries()) {
       const m = layerMat[L.name];
       const top = mesh(drape("roof", 1, L.off, L.hem, L.front), m, 0, 0, 0, coverings, "coverings");
       occluders.push(top); cutaway.push(top); peel[L.name].push(top);
@@ -942,10 +974,13 @@ export function buildWorld({ renderer, scene, layers, register }) {
       }
       const back = mesh(drape("back", 1, L.off, L.hem, L.front), m, 0, 0, 0, coverings, "coverings");
       occluders.push(back); peel[L.name].push(back);
+      // taking it apart lifts each covering clear of the one beneath, so all four can be seen at once
+      for (const piece of peel[L.name]) exploded.push([piece, piece.position.y, i + 1]);
+      for (const piece of peel[L.name]) if (piece !== top && piece !== ceil) hangsDown.add(piece);
     }
     // the sixth goats' hair curtain, doubled over the forefront of the tent (26:9)
     const valance = mesh(new THREE.PlaneGeometry(12.1, 1.6), layerMat.goat, 0.82, 9.65, 0, coverings, "coverings"); valance.rotation.y = Math.PI / 2;
-    cutaway.push(valance); peel.goat.push(valance);
+    cutaway.push(valance); peel.goat.push(valance); exploded.push([valance, valance.position.y, 2]); hangsDown.add(valance);
     const pts = [];
     for (let x = -29; x <= -1; x += 4) for (const s of [-1, 1]) pts.push(x, 0.9, s * 6.1, x, 0.05, s * 9.5);
     const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
@@ -961,12 +996,13 @@ export function buildWorld({ renderer, scene, layers, register }) {
     textured(["ram-color.webp", "ram-normal.webp", "ram-orm.webp"], layerMat.ram, 1.4, 1.4, 0.6).catch(err => console.warn("ram skins not loaded", err));
     textured(["tachash-color.webp", "tachash-normal.webp", "tachash-orm.webp"], layerMat.tachash, 1.4, 1.4, 0.6).catch(err => console.warn("tachash skins not loaded", err));
 
-    // five gilded pillars at the door on brass sockets; four at the veil on silver
+    // five gilded pillars at the door on brass sockets, standing out at the front with the screen hung
+    // behind them; four at the veil on silver
     const pil = new THREE.CylinderGeometry(0.2, 0.22, 9.6, 14);
-    for (const z of [-4.2, -2.1, 0, 2.1, 4.2]) { mesh(pil, M.gold, 0.25, 5, z, veils, "entranceVeil"); mesh(new THREE.BoxGeometry(0.6, 0.4, 0.6), M.bronze, 0.25, 0.2, z, veils, "entranceVeil"); }
+    for (const z of [-4.2, -2.1, 0, 2.1, 4.2]) { mesh(pil, M.gold, 0.66, 5, z, veils, "entranceVeil"); mesh(new THREE.BoxGeometry(0.6, 0.4, 0.6), M.bronze, 0.66, 0.2, z, veils, "entranceVeil"); }
     for (const z of [-3.75, -1.25, 1.25, 3.75]) { mesh(pil, M.goldIn, -20, 5, z, veils, "innerVeil"); mesh(new THREE.BoxGeometry(0.6, 0.4, 0.6), M.silver, -20, 0.2, z, veils, "innerVeil"); }
   }
-  const door = splitCurtain(10, 9.5, M.screen(2), 0.55, 4.95, 0, 0.12, veils, "entranceVeil");
+  const door = splitCurtain(10, 9.5, M.screen(2), 0.14, 4.95, 0, 0.12, veils, "entranceVeil"); // inside the pillars
   peel.veils.push(veils);
   const veil = splitCurtain(10, 9.6, new THREE.MeshPhysicalMaterial({ map: tex.veil, ...bump(nrm.weave, 24, 48, 0.6), roughness: 0.85, sheen: 0.8, sheenRoughness: 0.6, sheenColor: 0xc9b8ff, side: THREE.DoubleSide }), -19.8, 4.95, 0, 0.1, veils, "innerVeil");
 
@@ -1047,7 +1083,9 @@ export function buildWorld({ renderer, scene, layers, register }) {
   }).catch(err => console.warn("holy furniture not loaded", err));
 
   // ---------- most holy place ----------
-  const ark = new THREE.Group(); ark.position.set(-25, 0, 0); furniture.add(ark);
+  // the ark stands across the room, its long side to the veil, so the two cherubim kneel at the north
+  // and south ends facing each other (Exodus 25:20) and are seen side by side from the veil
+  const ark = new THREE.Group(); ark.position.set(-25, 0, 0); ark.rotation.y = Math.PI / 2; furniture.add(ark);
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameSprite, color: new THREE.Color(1.6, 1.45, 1.1), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.25 }));
   {
     const G = M.goldIn, id = "ark";
@@ -1448,6 +1486,14 @@ export function buildWorld({ renderer, scene, layers, register }) {
     }
     for (const f of fx) f(dt, t);
     if (peeled && (peelCheck += dt) > 1) { peelCheck = 0; applyPeel(); }
+    if (Math.abs(explode.want - explode.now) > 0.001) {
+      explode.now += (explode.want - explode.now) * Math.min(1, dt * 3);
+      if (Math.abs(explode.want - explode.now) < 0.002) explode.now = explode.want;
+      const e = explode.now * explode.now * (3 - 2 * explode.now);
+      for (const [piece, y, k] of exploded) piece.position.y = y + e * k * EXPLODE_GAP;
+      const only = explode.now > 0.04;
+      if (only !== sheetsOnly) { sheetsOnly = only; hangsDown.forEach(showPiece); }
+    }
     fireTime.value = t;
     // each tongue of flame turns about its upright to face the viewer
     if (camera) for (const f of altarFlames) f.rotation.y = Math.atan2(camera.position.x - 25 - f.position.x, camera.position.z - f.position.z);
@@ -1469,7 +1515,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
       // thin the cloud where the camera is looking through it
       const near = camera ? smooth(u.size * 0.35, u.size * 1.1, s.position.distanceTo(camera.position)) : 1;
       const below = camera && camera.position.y > u.y - 20 ? 1 - down : 1;
-      s.material.opacity = u.base * near * below * (1 - 0.4 * smooth(0.45, 1, nightSky.now));
+      // while the coverings are drawn apart the column would veil them, so it thins away
+      s.material.opacity = u.base * near * below * (1 - 0.4 * smooth(0.45, 1, nightSky.now)) * (1 - 0.85 * explode.now);
     }
     if (fireCore[0].visible) {
       const fire = smooth(0.45, 1, nightSky.now);
@@ -1502,8 +1549,11 @@ export function buildWorld({ renderer, scene, layers, register }) {
     applyPeel();
   }
   function setCutaway(on) {
-    for (const m of cutaway) m.visible = !on;
+    cutawayOn = on;
+    for (const m of cutaway) showPiece(m);
   }
+  // lift the four coverings apart (true) or let them settle back onto the tent
+  function setExplode(on) { explode.want = on ? 1 : 0; }
 
-  return { update, setPeel, peelOrder: PEEL_ORDER, setCutaway, setNight, daylight, occluders, curtains: { gate, door, veil }, hemi, sun, priestSpot, updaters };
+  return { update, setPeel, setExplode, peelOrder: PEEL_ORDER, setCutaway, setNight, daylight, occluders, curtains: { gate, door, veil }, hemi, sun, priestSpot, updaters };
 }
