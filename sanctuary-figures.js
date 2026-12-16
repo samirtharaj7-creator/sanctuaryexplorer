@@ -308,14 +308,16 @@ function hairMaterial(color, beard = false) {
     const m = new THREE.MeshStandardMaterial({ color, map: hairTex, roughness: 0.62, side: THREE.DoubleSide, alphaTest: 0.5 });
     // each fur shell keeps fewer strands the further out it sits (its layer is in the vertex colour)
     m.onBeforeCompile = sh => {
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 color;\nvarying float vLayer; varying float vEdge;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLayer = color.r; vEdge = color.g;");
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 shell;\nvarying float vLayer; varying float vEdge;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLayer = shell.r; vEdge = shell.g;");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vLayer; varying float vEdge;")
         .replace("#include <alphatest_fragment>", beard
           // a beard: the first shell is solid (soft only at its edge), so no skin shows through as
-          // speckles; the strands lie over it
-          ? "if (vLayer < 0.2 ? vEdge < 0.12 : (vEdge < 0.5 || diffuseColor.a < 0.02 + vLayer * 0.5 + (1.0 - vEdge) * 0.6)) discard;\ndiffuseColor.rgb *= 0.55 + 0.55 * vLayer;"
-          : "if (diffuseColor.a < 0.04 + vLayer * 0.55 + (1.0 - vEdge) * 0.45) discard;\ndiffuseColor.rgb *= 0.45 + 0.7 * vLayer;");
+          // speckles; it takes the plain hair colour, since the strand texture is pale between strands;
+          // the strands lie over it
+          ? "if (vLayer < 0.2 ? vEdge < 0.2 : (vEdge < 0.12 + vLayer * 0.45 || diffuseColor.a < 0.02 + vLayer * 0.5 + (1.0 - vEdge) * 0.35)) discard;\nif (vLayer < 0.2) diffuseColor.rgb = diffuse * 0.5; else diffuseColor.rgb *= 0.55 + 0.55 * vLayer;"
+          // hair: the same, a solid first shell under thinning strands, so the hairline reads clean
+          : "if (vEdge < 0.1 || (vLayer >= 0.25 && diffuseColor.a < 0.04 + vLayer * 0.55 + (1.0 - vEdge) * 0.45)) discard;\nif (vLayer < 0.25) diffuseColor.rgb = diffuse * 0.45; else diffuseColor.rgb *= 0.45 + 0.7 * vLayer;");
     };
     m.customProgramCacheKey = () => beard ? "realbeard" : "realhair";
     return m;
@@ -345,6 +347,9 @@ function dressReal(info, o, parts) {
     } else if (n.startsWith("robe")) {
       m.material = once(`realrobe-${o.tunic}`, () => new THREE.MeshPhysicalMaterial({ color: robeColor, roughness: 0.9, sheen: 0.5, sheenRoughness: 0.75, sheenColor: 0xfff4e4, side: THREE.DoubleSide }));
     } else if (n.startsWith("hair")) {
+      // the export carries a blank colour set first; the shells' layer and edge are in the second
+      const g = m.geometry;
+      if (!g.attributes.shell) g.setAttribute("shell", g.attributes.color_1 || g.attributes.color);
       m.material = hairMaterial(o.hair, m.name.startsWith("beard"));
       m.castShadow = false;
       if (m.name.startsWith("beard") && (o.kind === "youth" || o.kind === "woman")) m.visible = false;
