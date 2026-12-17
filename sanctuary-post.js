@@ -170,11 +170,10 @@ export class FinishPass {
     this.material.uniforms.resolution.value.copy(size);
   }
 
-  // quality 0 (best) .. 3: fewer effects as the device struggles
+  // quality 0 (best) .. 3. The grade, curve and glow stay on at every level: they are the look of the picture,
+  // and cost little. Only the last step gives up the soft contact shading.
   setQuality(level) {
-    this.material.uniforms.aoStrength.value = level >= 2 ? 0 : 0.55;
-    this.material.uniforms.bloom.value = level >= 2 ? 0 : 1;
-    this.enabled = level < 3;
+    this.material.uniforms.aoStrength.value = level >= 3 && !this.keepShading ? 0 : 0.55;
   }
 
   render(scene, camera) {

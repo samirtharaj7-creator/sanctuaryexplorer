@@ -721,7 +721,7 @@ export const documentChronicleStories = [
       chronicleScene(
         "The evening begins",
         "The Camp Grows Still",
-        "Ten days earlier the trumpets had sounded for the first day of the seventh month, and since then we had all known what was coming. At sunset on the ninth day the work stopped. My wife let the cooking fire die down and did not build it up again. The children were told there would be no bread until the next evening, and for once they did not argue. The Sabbath of rest had begun, the day we were to humble our souls, and the whole camp went into it quietly. Before the next sunset atonement would be made for us, and the sanctuary would be cleansed before the Lord.",
+        "Nine days earlier the trumpets had sounded for the first day of the seventh month, and since then we had all known what was coming. At sunset on the ninth day the work stopped. My wife let the cooking fire die down and did not build it up again. The children were told there would be no bread until the next evening, and for once they did not argue. The Sabbath of rest had begun, the day we were to humble our souls, and the whole camp went into it quietly. Before the next sunset atonement would be made for us, and the sanctuary would be cleansed before the Lord.",
         "KJV: Leviticus 23:26-32; Leviticus 23:24."
       ),
       chronicleScene(

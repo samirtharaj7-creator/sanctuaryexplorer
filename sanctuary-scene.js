@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CINEMATIC_PATHS, STUDY_PATHS } from "./content/scene-paths.js";
 import { CHRONICLE_PATHS } from "./content/chronicle-tours.js";
-import { mapPoint, INTERIOR_VIEWS, ARTICLE_VIEWS, STEP_EXTRAS, TOUR_STOPS } from "./content/scene-staging.js";
+import { mapPoint, INTERIOR_VIEWS, ARTICLE_VIEWS, STEP_EXTRAS, STATIONS, TOUR_STOPS } from "./content/scene-staging.js";
 import { buildWorld, ARTICLE_POINTS, heightAt, SUN_DIR, assetsSettled } from "./sanctuary-world.js";
 const SUN_X = SUN_DIR.x * 300, SUN_Y = SUN_DIR.y * 300, SUN_Z = SUN_DIR.z * 300;
 import { createPerson, createAnimal, preloadFigures } from "./sanctuary-figures.js";
@@ -73,7 +73,8 @@ const OBSTACLES = [
   [-19.2, -17.8, -0.7, 0.7], // altar of incense
   [-26.4, -23.6, -3.0, 2.6], // ark and its staves, set across the room (north to south)
   [-12.2, -9.8, 2.5, 3.9], // lampstand
-  [-12.2, -9.8, -3.9, -2.5] // table
+  [-12.2, -9.8, -3.9, -2.5], // table
+  ...STATIONS.x.map(x => [x - 1.6, x + 1.6, STATIONS.z - 0.78, STATIONS.z + 0.78]) // the tables of slaying
 ];
 // boards and hangings a walker cannot pass: the tent's three board walls, the inner veil and the door
 // pillars (each open in the middle, where the curtain is drawn aside), and the court hangings with the gate open
@@ -86,6 +87,52 @@ const WALLS = [
   [49.6, 50.6, 10.2, 25.6], [49.6, 50.6, -25.6, -10.2]
 ];
 const SOLIDS = [...OBSTACLES, ...WALLS];
+// what stands between the camera and a person, with its height, for choosing a guided view: the fire counts as
+// part of the altar; the court's hangings are five cubits high and the gate stands open
+const SCREENS = [
+  [21.6, 28.4, -3.4, 3.4, 3.1], [22.6, 27.4, -2.4, 2.4, 7], [21.0, 24.2, 3.4, 11.8, 1.6], [10.1, 13.9, -1.9, 1.9, 3.1],
+  [-19.2, -17.8, -0.7, 0.7, 2.2], [-26.4, -23.6, -1.4, 1.4, 3.4], [-12, -10, 2.5, 3.9, 4], [-12.2, -9.8, -3.9, -2.5, 2], ...STATIONS.x.map(x => [x - 1.5, x + 1.5, STATIONS.z - 0.7, STATIONS.z + 0.7, 1.1]),
+  [-31, 0.8, 4.8, 5.8, 10.5], [-31, 0.8, -5.8, -4.8, 10.5], [-31, -29.8, -5.8, 5.8, 10.5],
+  [-20.2, -19.4, 1.7, 5.7, 10], [-20.2, -19.4, -5.7, -1.7, 10], [-0.4, 0.6, 2.6, 5.7, 10], [-0.4, 0.6, -5.7, -2.6, 10],
+  [-50.5, 50.5, 24.6, 25.4, 5.3], [-50.5, 50.5, -25.4, -24.6, 5.3], [-50.4, -49.6, -25, 25, 5.3], [49.6, 50.6, 8.6, 25, 5.3], [49.6, 50.6, -25, -8.6, 5.3],
+  [49.8, 50.5, -3.7, -3, 5.2], [49.8, 50.5, 3, 3.7, 5.2]
+];
+// The lead rope: twisted cord of one length, so it hangs slack between the hand and the collar and lies on the
+// ground when they stand close.
+function leadRope(length = 3.5, turns = 34, round = 7, thick = 0.026) {
+  const n = (turns + 1) * round, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), index = [];
+  for (let i = 0; i < turns; i++) for (let j = 0; j < round; j++) { const a = i * round + j, b = i * round + (j + 1) % round; index.push(a, b, a + round, b, b + round, a + round); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute("normal", new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
+  for (let i = 0; i <= turns; i++) for (let j = 0; j < round; j++) { uv[(i * round + j) * 2] = j / round; uv[(i * round + j) * 2 + 1] = i / turns; }
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  g.setIndex(index);
+  const m = new THREE.MeshStandardMaterial({ color: 0x9a7b52, roughness: 0.95 });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vLay;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLay = uv;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vLay;").replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= 0.62 + 0.5 * abs(sin(3.14159 * (vLay.x * 3.0 + vLay.y * 95.0)));");
+  };
+  const rope = new THREE.Mesh(g, m), P = Array.from({ length: turns + 1 }, () => V()), t = V(), side = V(), up = V();
+  rope.castShadow = true; rope.receiveShadow = true;
+  rope.userData.run = (from, to) => {
+    const span = from.distanceTo(to), slack = Math.max(0, length - span), sag = Math.sqrt(slack * Math.max(span, 0.6) * 0.375) + 0.04;
+    P.forEach((p, i) => { const k = i / turns; p.lerpVectors(from, to, k); p.y = Math.max(p.y - 4 * sag * k * (1 - k), groundAt(p.x, p.z) + thick); });
+    P.forEach((p, i) => {
+      t.subVectors(P[Math.min(turns, i + 1)], P[Math.max(0, i - 1)]).normalize();
+      side.set(-t.z, 0, t.x).normalize(); up.crossVectors(side, t);
+      for (let j = 0; j < round; j++) {
+        const w = j / round * Math.PI * 2, c = Math.cos(w), s = Math.sin(w), k = (i * round + j) * 3;
+        for (const [q, a] of [[0, "x"], [1, "y"], [2, "z"]]) { nor[k + q] = side[a] * c + up[a] * s; pos[k + q] = p[a] + nor[k + q] * thick; }
+      }
+    });
+    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
+  };
+  return rope;
+}
+const LEADING = new Set(["walk", "stand", "lead"]); // the poses in which a man still has the rope in his hand
+const TALL = { lamb: 1.7, goatA: 1.9, liveGoat: 1.9, ram: 2.1, bull: 3.2, familyB: 3.1 };
+const MERCY_SEAT = 1.88; // the height of its top, where sprinkled blood comes to rest
 const BODY = 0.38; // half a walker's width
 const solidAt = (x, z, r = BODY) => SOLIDS.some(([x0, x1, z0, z1]) => x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r);
 const clearLine = (a, b) => {
@@ -136,6 +183,8 @@ export class SanctuaryThreeScene {
     this.canvas = canvas;
     this.openArticle = options.openArticle || (() => {});
     this.isActive = options.isActive || (() => true);
+    // sharpness (pixels drawn per point of screen) from best to lightest; the app asks for more than the website
+    this.sharpness = options.sharpness || [1.5, 1.25, 1, 0.8];
     this.frame = canvas.closest(".scene-frame");
     this.caption = document.querySelector("#scene-path-caption");
     this.tooltip = document.querySelector("#scene-tooltip");
@@ -193,9 +242,11 @@ export class SanctuaryThreeScene {
   // ---------- setup ----------
   init() {
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.sharpness[0]));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = false; // redrawn every second frame (see renderFrame)
+    this.renderer.shadowMap.needsUpdate = true;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
@@ -236,12 +287,43 @@ export class SanctuaryThreeScene {
       new Promise(resolve => setTimeout(resolve, 20000))
     ]).then(() => {
       this.renderer.shadowMap.needsUpdate = true;
+      // loading is slow on any device and says nothing about its speed, so the timing starts after it
+      setTimeout(() => {
+        Promise.race([this.warmActors(), new Promise(resolve => setTimeout(resolve, 12000))])
+          .catch(() => {}).then(() => { this.settled = true; });
+      }, 2000);
       return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
 
     this.addPriest();
     this.addCinematicActors();
     this.addCampLife();
+  }
+
+  // The people of the guided scenes are hidden until a scene calls them. Ready their materials and pictures
+  // beforehand, a little in each frame, so that no scene pauses at the moment they first appear.
+  async warmActors() {
+    const r = this.renderer, before = r.getRenderTarget();
+    let job;
+    try {
+      // the same target the scene is drawn into, or the programs made here would not be the ones used
+      r.setRenderTarget(this.finish.target);
+      job = r.compileAsync(this.actorsGroup, this.camera, this.scene);
+    } catch (error) {
+      console.warn("could not ready the figures beforehand", error);
+    } finally {
+      r.setRenderTarget(before);
+    }
+    await job;
+    const textures = new Set();
+    this.actorsGroup.traverse(object => {
+      [].concat(object.material || []).forEach(m => Object.values(m).forEach(v => { if (v && v.isTexture && v.image) textures.add(v); }));
+    });
+    for (const texture of textures) {
+      await new Promise(resolve => setTimeout(resolve, 40));
+      r.initTexture(texture);
+    }
+    this.warmed = true;
   }
 
   addPriest() {
@@ -279,7 +361,7 @@ export class SanctuaryThreeScene {
     put(man({ tunic: 0x8c7a62, mantle: 0x3e342c, sash: ["#4f3a28"], headColor: 0xd9ccb1, skin: 0x8a5a38 }), 55.5, -8.2, 57, -6.6, "stand");
     put(man({ tunic: 0xd2c2a4, sash: ["#2f3e5e"], headColor: 0xefe5d0, skin: 0x9c6b45 }), 57, -6.6, 55.5, -8.2, "receive");
     // a mother and son at the mouth of a tent of the sons of Aaron
-    put(createPerson({ kind: "woman", tunic: 0x5f4a6e, sash: ["#a3292b"], headColor: 0xc8b496, skin: 0xa77551 }), 63.6, -17.4, 58, -10, "stand");
+    put(createPerson({ kind: "woman", tunic: 0xb9a486, mantle: 0x5d3b46, sash: ["#8a3b2a"], headColor: 0xd8c8ab, skin: 0xa77551 }), 63.6, -17.4, 58, -10, "stand");
     put(createPerson({ kind: "youth", tunic: 0xbf966a, sash: ["#6e4c2e"], headColor: 0xe6d8bf, scale: 0.78 }), 64.9, -16.5, 58, -10, "stand");
     // a shepherd driving his flock across the way
     put(man({ tunic: 0x7d6a52, mantle: 0x4a3a2e, sash: ["#3d2f22"], headColor: 0xcbbd9f, skin: 0x8f603d }), 79, 4.5, 70, 11, "lead");
@@ -304,7 +386,7 @@ export class SanctuaryThreeScene {
       priestActor: () => createPerson({ kind: "priest", head: "bonnet", sash: temple }),
       highPriest: () => createPerson({ kind: "highPriest", head: "mitre", sash: ["#efe8d8"], skin: 0xa3714d }),
       fitMan: () => createPerson({ kind: "man", tunic: 0x9c7b5a, sash: ["#4f3a28"], headColor: 0xd8c8a8, skin: 0x8f603d }),
-      familyA: () => createPerson({ kind: "woman", tunic: 0x6e4f7a, sash: ["#a3292b"], headColor: 0xcdb79a, skin: 0xa77551 }),
+      familyA: () => createPerson({ kind: "woman", tunic: 0xc2ab8a, mantle: 0x3f4d63, sash: ["#8a3b2a"], headColor: 0xcdb79a, skin: 0xa77551 }),
       familyB: () => createPerson({ kind: "youth", tunic: 0xc49a6c, sash: ["#6e4c2e"], headColor: 0xe6d8bf, scale: 0.78 }),
       lamb: () => createAnimal("lamb"),
       goatA: () => createAnimal("goat"),
@@ -322,11 +404,15 @@ export class SanctuaryThreeScene {
       this.actors.set(id, actor);
       this.actorsGroup.add(actor);
     });
-    const ropeGeo = new THREE.BufferGeometry().setFromPoints([V(), V()]);
-    this.rope = new THREE.Line(ropeGeo, new THREE.LineBasicMaterial({ color: 0x6a5238 }));
-    this.rope.visible = false;
-    this.rope.frustumCulled = false;
-    this.actorsGroup.add(this.rope);
+    this.servantLight = new THREE.PointLight(0xffdcb0, 0, 8, 1.4);
+    this.scene.add(this.servantLight);
+    // who leads which animals, each pair with its own cord
+    this.ropes = [["fitMan", ["liveGoat"]], ["sinner", ["lamb", "ram", "goatA"]]].map(([man, beasts]) => {
+      const rope = leadRope();
+      rope.visible = false; rope.frustumCulled = false;
+      this.actorsGroup.add(rope);
+      return { man, beasts, rope };
+    });
   }
 
   buildOverlay() {
@@ -509,11 +595,23 @@ export class SanctuaryThreeScene {
     // keep about the same width of view on tall, narrow screens
     const wideFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(24)) * 1.6);
     const fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(wideFov / 2) / this.camera.aspect));
-    this.camera.fov = THREE.MathUtils.clamp(fov, 48, 70);
+    this.lens = THREE.MathUtils.clamp(fov, 48, 70);
+    this.camera.fov = Math.max(this.lens, this.wide || 0);
     this.renderer.setSize(width, height, false);
     this.frame.classList.toggle("sx-narrow", width < 760);
     this.measureOffset();
     this.applyOffset();
+  }
+
+  // a view that must hold a whole room on a narrow screen may ask for a wider lens (degrees, up and down)
+  setLens(wide = 0) {
+    this.wide = this.width < this.height ? wide || 0 : 0;
+  }
+  updateLens(dt) {
+    const want = Math.max(this.lens, this.wide || 0);
+    if (Math.abs(want - this.camera.fov) < 0.02) return;
+    this.camera.fov += (want - this.camera.fov) * Math.min(1, dt * 2.2);
+    this.camera.updateProjectionMatrix();
   }
 
   // keep the subject in the open part of the frame, beside or above the card
@@ -819,7 +917,7 @@ export class SanctuaryThreeScene {
     if (!hit) return;
     const id = hit.object.userData.articleId;
     if (!id) return;
-    this.pulse(id, hit.point);
+    this.pulse(hit.point);
     if (this.mode !== "free") {
       this.openArticle(id);
       return;
@@ -909,8 +1007,8 @@ export class SanctuaryThreeScene {
     this.highlightId = id;
   }
 
-  // a soft glow that swells and fades over what was just tapped, so it is clear what will open
-  pulse(id, point) {
+  // a small soft glow that swells and fades under the fingertip, so it is clear the tap was taken
+  pulse(point) {
     if (!this.pulseSprite) {
       const c = document.createElement("canvas");
       c.width = c.height = 64;
@@ -920,33 +1018,25 @@ export class SanctuaryThreeScene {
       g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
       const map = new THREE.CanvasTexture(c);
       map.colorSpace = THREE.SRGBColorSpace;
-      this.pulseSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: new THREE.Color(1.4, 1.2, 0.85), blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true, opacity: 0 }));
+      this.pulseSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: new THREE.Color(0.9, 0.75, 0.5), blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true, opacity: 0 }));
       this.pulseSprite.renderOrder = 10;
       this.scene.add(this.pulseSprite);
     }
     const sprite = this.pulseSprite;
-    const objects = this.selectableObjects.get(id) || [];
-    const spread = id === "camp" || id === "levites" || id === "posts" || objects.length === 0;
-    let size = 6;
-    // a glow sized for the spot tapped: close up, a fixed size would cover half the screen
-    if (spread) { sprite.position.copy(point); size = THREE.MathUtils.clamp(this.camera.position.distanceTo(point) * 0.1, 0.8, 6); }
-    else {
-      const box = new THREE.Box3();
-      objects.forEach(o => box.expandByObject(o));
-      box.getCenter(sprite.position);
-      size = THREE.MathUtils.clamp(box.getSize(this.tmpA).length() * 1.1, 2.5, 14);
-    }
-    sprite.userData = { t: 0, size };
+    sprite.position.copy(point);
+    sprite.userData = { t: 0 };
   }
 
   updatePulse(dt) {
     const sprite = this.pulseSprite;
     if (!sprite || sprite.userData.t >= 1) return;
     const d = sprite.userData;
-    d.t = Math.min(1, d.t + dt / 1.1);
+    d.t = Math.min(1, d.t + dt / 0.6);
     const swell = Math.sin(Math.PI * d.t);
-    sprite.material.opacity = swell;
-    const k = d.size * (0.9 + 0.4 * d.t);
+    sprite.material.opacity = swell * 0.55;
+    // the same small size on screen wherever the camera stands, even as it flies in: a glow sized to
+    // the piece (the veil, say) washed out the whole view from close up
+    const k = this.camera.position.distanceTo(sprite.position) * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2) * (0.13 + 0.06 * d.t);
     sprite.scale.set(k, k, 1);
   }
 
@@ -1029,6 +1119,7 @@ export class SanctuaryThreeScene {
   }
 
   updateCamera(dt, time) {
+    this.updateLens(dt);
     const flight = this.flight;
     if (flight) {
       if (flight.delay > 0) flight.delay -= dt;
@@ -1073,6 +1164,8 @@ export class SanctuaryThreeScene {
   }
 
   updateFreeCamera(dt) {
+    this.wide = 0;
+    this.updateLens(dt);
     const tween = this.freeTween;
     if (tween) {
       tween.t = Math.min(1, tween.t + dt / tween.duration);
@@ -1185,7 +1278,7 @@ export class SanctuaryThreeScene {
     this.world.setCutaway(false);
     this.world.curtains.gate.want = 1;
     this.setGuidedClasses();
-    this.setCinematicActorMode(this.pathIsCinematic);
+    this.setCinematicActorMode(this.pathIsCinematic || Boolean(STEP_EXTRAS[pathId]));
     this.ui.card.setAttribute("aria-label", this.pathLabel);
     this.ui.pause.hidden = false;
     this.setPaused(false, false);
@@ -1208,7 +1301,9 @@ export class SanctuaryThreeScene {
     const transition = step.transition ?? settings.transition ?? STUDY_PATH_SETTINGS.default.transition;
     const total = this.pathSteps.length;
 
+    const composed = STEP_EXTRAS[this.pathId]?.[index];
     if (this.pathIsCinematic) this.stageCinematicStep(step, index, transition);
+    else if (composed) this.stageCinematicStep({ ...step, focusId: step.id, camera: composed.camera, target: composed.target }, index, transition);
     else this.stageStudyStep(step, transition);
 
     this.showCard({
@@ -1255,6 +1350,8 @@ export class SanctuaryThreeScene {
   }
 
   stageStudyStep(step, transition) {
+    this.setLens(0);
+    if (STEP_EXTRAS[this.pathId]) this.showActors([]);
     const id = step.id;
     const view = ARTICLE_VIEWS[id];
     if (!view) return;
@@ -1283,9 +1380,13 @@ export class SanctuaryThreeScene {
     }
     if (extras.camera) camera = extras.camera;
     if (extras.target) target = extras.target;
-    const ids = [...(step.actors || []), ...(extras.actors || [])];
+    const gone = extras.without || []; // actors the words have left behind
+    const ids = [...(step.actors || []), ...(extras.actors || [])].filter(id => !gone.includes(id));
+    const marks = [];
     this.showActors(ids);
     const states = { ...(step.actorStates || {}), ...(extras.actorStates || {}) };
+    for (const id of gone) delete states[id];
+    this.setLens(extras.lens);
     let insideActor = false;
     let mostHolyActor = false;
     Object.entries(states).forEach(([actorId, state]) => {
@@ -1300,20 +1401,114 @@ export class SanctuaryThreeScene {
         if (zone !== "out") insideActor = true;
         if (zone === "most") mostHolyActor = true;
       }
+      if (mapped.position) {
+        const p = mapped.on ? vector(mapped.position) : this.keepClear(vector(mapped.position)), yaw = this.rotationToward(p, mapped.lookAt);
+        marks.push({ p, tall: TALL[actorId] || 3.95, yaw: Number.isFinite(yaw) ? yaw : null });
+      }
       this.applyActorState(actorId, mapped, transition);
     });
     // the high priest keeps his four outer garments on the Day of Atonement too; only the linen
     // beneath them is plain (Exodus 28:29-38; Davidson, A Song for the Sanctuary, 255-256; Ellen White, Early Writings 36, 55, 251)
     this.actors.get("highPriest").userData.figure.setOutfit(extras.outfit?.highPriest || "glory");
-    this.world.setNight(step.night ?? extras.night ?? 0, transition === 0);
+    this.world.setNight(extras.night ?? step.night ?? 0, transition === 0);
     this.highlight(step.focusId || null);
     this.doorHeld = insideActor || step.focusId === "entranceVeil";
     this.veilHeld = mostHolyActor;
     const curtains = this.world.curtains;
     if (this.doorHeld) curtains.door.want = 1;
     if (this.veilHeld) curtains.veil.want = 1;
-    if (camera && target) this.flyTo(vector(camera), vector(target), landing ? { instant: true } : { duration: transition });
+    // what the step is about, besides the people, must be in the picture too
+    for (const [x, z, tall] of extras.show || []) marks.push({ p: V(x, 0, z), tall, yaw: null, thing: true });
+    if (camera && target) {
+      this.staged = { exact: !!extras.exact, camera: vector(camera), target: vector(target), marks, transition, at: performance.now() };
+      const view = this.framePeople(this.staged);
+      this.flyTo(view.camera, view.target, landing ? { instant: true } : { duration: transition });
+    }
     if (!this.flight) this.settleCurtains();
+  }
+
+  // On a tall, narrow screen with a card over its lower part, the view written for a wide screen can cut off a
+  // head or hide the priest. Try the written view turned and drawn back by degrees, and keep the first choice
+  // that shows everyone from head to foot in the open part, with nothing in the way and faces toward us.
+  // `this.open` = { top, bottom }: how many points of the screen are covered above and below.
+  framePeople({ camera, target, marks, exact }) {
+    if (exact) {
+      // composed for a tall phone with the card over its lower part; where less is open, the same view from a little further back
+      const o = this.open;
+      if (!o) return { camera, target };
+      const k = Math.min(zoneOf(camera) === "out" ? 1.4 : 1.12, Math.max(1, 0.43 / ((this.height - o.top - o.bottom) / this.height), 0.44 / (this.width / this.height)));
+      return { camera: camera.clone().sub(target).multiplyScalar(k).add(target), target };
+    }
+    // the people the step is about stand near the point it was written to look at; onlookers further off may
+    // fall outside, or everyone would be small
+    const off = marks.map(({ p }) => Math.hypot(p.x - target.x, p.z - target.z)), folk = off.filter((_, i) => marks[i].tall > 3), near = Math.min(...(folk.length ? folk : off));
+    marks = marks.filter((m, i) => m.thing || off[i] <= Math.max(5.5, near + 2.5));
+    const open = this.open;
+    if (!open || !marks.length) return { camera, target };
+    const H = this.height, W = this.width, tan = Math.tan(THREE.MathUtils.degToRad(this.lens) / 2), focal = H / 2 / tan;
+    const halfH = (H - open.top - open.bottom) / 2 * 0.9, halfW = W / 2 * 0.86;
+    const points = [], heart = V();
+    for (const { p, tall } of marks) {
+      const y = groundAt(p.x, p.z), side = tall > 3 ? 0.6 : 0.9;
+      for (const [dx, dz] of [[side, 0], [-side, 0], [0, side], [0, -side]]) points.push(V(p.x + dx, y, p.z + dz), V(p.x + dx, y + tall, p.z + dz));
+      heart.add(V(p.x, y + tall * 0.5, p.z));
+    }
+    heart.multiplyScalar(1 / marks.length);
+    const room = zoneOf(camera), arm = camera.clone().sub(target), probe = new THREE.PerspectiveCamera(), q = V();
+    const hidden = (from, to) => {
+      for (let i = 1; i < 40; i++) {
+        q.lerpVectors(from, to, i / 40);
+        if (SCREENS.some(([x0, x1, z0, z1, h]) => q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1 && q.y < h)) return true;
+      }
+      return false;
+    };
+    let best = null;
+    for (const turn of [0, 15, -15, 30, -30, 45, -45, 65, -65, 90, -90, 120, -120, 150, -150]) for (const k of [0.6, 0.75, 0.9, 1, 1.15, 1.35, 1.6, 1.9, 2.3, 2.8]) for (const lift of [0, 1.5, 3.5]) {
+      const from = arm.clone().applyAxisAngle(V(0, 1, 0), THREE.MathUtils.degToRad(turn)).multiplyScalar(k).add(heart);
+      from.y = Math.max(groundAt(from.x, from.z) + 3, Math.min(from.y, heart.y + 9)) + lift;
+      if (room === "holy" && !(from.x > -18.6 && from.x < -1.2 && Math.abs(from.z) < 4.1 && from.y < 8)) continue;
+      if (room === "most" && !(from.x > -29 && from.x < -20.6 && Math.abs(from.z) < 4.1 && from.y < 8)) continue;
+      if (room === "out" && (from.x > -33 && from.x < 2.5 && Math.abs(from.z) < 8 || SCREENS.some(([x0, x1, z0, z1, h]) => from.x > x0 - 1 && from.x < x1 + 1 && from.z > z0 - 1 && from.z < z1 + 1 && from.y < h + 1))) continue;
+      // look at the middle of the group as it appears from here
+      const look = heart.clone();
+      let w = 0, h = 0, depth = 0, behind = false;
+      for (let pass = 0; pass < 2; pass++) {
+        probe.position.copy(from); probe.lookAt(look); probe.updateMatrixWorld();
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        depth = from.distanceTo(look);
+        for (const p of points) {
+          q.copy(p).applyMatrix4(probe.matrixWorldInverse.copy(probe.matrixWorld).invert());
+          if (q.z > -0.8) { behind = true; break; }
+          const x = q.x / -q.z * focal, y = q.y / -q.z * focal;
+          x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        }
+        if (behind) break;
+        w = (x1 - x0) / 2; h = (y1 - y0) / 2;
+        look.add(V((x0 + x1) / 2 / focal * depth, (y0 + y1) / 2 / focal * depth, 0).applyQuaternion(probe.quaternion));
+      }
+      if (behind) continue;
+      const over = Math.max(0, h / halfH - 1) + Math.max(0, w / halfW - 1), small = Math.max(0, 0.62 - Math.max(h / halfH, w / halfW));
+      let cost = Math.abs(turn) / 70 + lift * 0.12 + over * 9 + small * 2.5;
+      for (const { p, tall, yaw } of marks) {
+        const y = groundAt(p.x, p.z);
+        if (hidden(from, V(p.x, y + tall * 0.9, p.z))) cost += 4;
+        if (hidden(from, V(p.x, y + tall * 0.45, p.z))) cost += 2;
+        // a face turned away tells nothing
+        if (yaw !== null && tall > 3) cost += 0.9 * (1 - (Math.sin(yaw) * (from.x - p.x) + Math.cos(yaw) * (from.z - p.z)) / Math.hypot(from.x - p.x, from.z - p.z)) / 2 * 1.6;
+      }
+      if (!best || cost < best.cost) best = { cost, camera: from, target: look, turn, k, over };
+    }
+    return best || { camera, target };
+  }
+  // the card's size changed (each step has its own text): frame the same step again for the new opening
+  setOpen(top, bottom) {
+    const was = this.open;
+    if (was && Math.abs(was.top - top) < 6 && Math.abs(was.bottom - bottom) < 6) return;
+    this.open = { top, bottom };
+    this.measureOffset();
+    if (this.mode !== "path" || !this.pathIsCinematic || !this.staged) return;
+    const view = this.framePeople(this.staged), early = performance.now() - this.staged.at < 900;
+    this.flyTo(view.camera, view.target, early && this.staged.transition <= 0.05 ? { instant: true } : { duration: early ? this.staged.transition : 1.2 });
   }
 
   // day or night outside guided scenes, as the viewer chose (0 day, 1 night)
@@ -1458,11 +1653,20 @@ export class SanctuaryThreeScene {
     actor.visible = true;
     if (this.actorsGroup) this.actorsGroup.visible = true;
     const figure = actor.userData.figure;
-    const end = state.position ? this.keepClear(vector(state.position)) : actor.position.clone();
-    end.y = groundAt(end.x, end.z);
+    // `on`: laid on something that stands this high
+    const end = state.position ? (state.on ? vector(state.position) : this.keepClear(vector(state.position))) : actor.position.clone();
+    end.y = groundAt(end.x, end.z) + (state.on || 0);
     const endYaw = this.rotationToward(end, state.lookAt);
     const pose = state.pose || "stand";
     const travel = actor.position.distanceTo(end);
+
+    // blood sprinkled toward the ark lands on the mercy seat where it meets it
+    if (figure.setLanding) figure.setLanding(p => (Math.abs(p.x + 25) < 0.75 && Math.abs(p.z) < 1.2 && p.y > 1 ? MERCY_SEAT : groundAt(p.x, p.z)));
+    // an offered animal is shown already lying there; nobody sees it fall
+    const still = pose === "offered" || actor.userData.lying;
+    actor.userData.lying = pose === "offered";
+    actor.userData.staged = pose;
+    if (still) actor.userData.wasVisible = false;
 
     if (!actor.userData.wasVisible || duration <= 0.05 || travel < 0.15) {
       if (!actor.userData.wasVisible || travel >= 0.15) actor.position.copy(end);
@@ -1596,18 +1800,13 @@ export class SanctuaryThreeScene {
       data.figure.update(dt, moving);
     });
 
-    // the fit man's lead rope
-    const fitMan = this.actors.get("fitMan");
-    const goat = this.actors.get("liveGoat");
-    const show = fitMan.visible && goat.visible && fitMan.position.distanceTo(goat.position) < 4.5 && (fitMan.userData.move || goat.userData.move);
-    this.rope.visible = Boolean(show);
-    if (show) {
-      const hand = fitMan.userData.figure.handWorld(1);
-      const head = goat.userData.figure.headWorld();
-      const positions = this.rope.geometry.attributes.position;
-      positions.setXYZ(0, hand.x, hand.y, hand.z);
-      positions.setXYZ(1, head.x, head.y - 0.1, head.z);
-      positions.needsUpdate = true;
+    // the lead ropes: on while the man leads, off once his hands are on the animal's head or it is laid on the table
+    for (const { man, beasts, rope } of this.ropes) {
+      const leader = this.actors.get(man), beast = beasts.map(b => this.actors.get(b)).find(b => b.visible);
+      const led = Boolean(leader.visible && beast && leader.position.distanceTo(beast.position) < 14 && (man === "fitMan" || LEADING.has(leader.userData.staged)) && beast.userData.staged !== "offered");
+      rope.visible = led;
+      if (beast) beast.userData.figure.setCollar(led || beast === this.actors.get("liveGoat"));
+      if (led) rope.userData.run(leader.userData.figure.handWorld(1), beast.userData.figure.collarWorld());
     }
   }
 
@@ -1619,7 +1818,7 @@ export class SanctuaryThreeScene {
       actor.userData.figure.setPose("stand");
     });
     if (this.actorsGroup) this.actorsGroup.visible = false;
-    if (this.rope) this.rope.visible = false;
+    for (const { rope } of this.ropes || []) rope.visible = false;
     this.setCinematicActorMode(false);
   }
 
@@ -1697,26 +1896,42 @@ export class SanctuaryThreeScene {
     if (this.mode === "free") this.updateFreeCamera(delta);
     else this.updateCamera(delta, time);
 
+    // out of doors nothing comes closer than a hand's breadth; a further near limit keeps depth exact far off
+    const near = zoneOf(this.mode === "free" ? this.camera.position : this.camPos) === "out" ? 0.3 : 0.1;
+    this.world.clearRail(this.camera.position);
+    if (this.camera.near !== near) { this.camera.near = near; this.camera.updateProjectionMatrix(); }
+
     // inside the tent only the lamps and the glory give light
     const view = this.mode === "free" ? this.camera.position : this.camPos;
     const inside = zoneOf(view) === "out" ? 0 : 1;
     this.interior += (inside - this.interior) * Math.min(1, delta * 2.5);
     const day = this.world.daylight();
-    this.world.hemi.intensity = (0.55 - 0.47 * this.interior) * (this.interior > 0.5 ? 1 : day);
+    this.world.hemi.intensity = (0.8 - 0.72 * this.interior) * (this.interior > 0.5 ? 1 : day);
     this.scene.environmentIntensity = (0.55 - 0.4 * this.interior) * (0.35 + 0.65 * day);
     this.renderer.toneMappingExposure = 0.95 + 0.35 * this.interior;
+
+    this.lightServant();
 
     this.world.update(delta, time, this.camera);
     this.standingPriest.userData.figure.update(delta, false);
     if (this.campLife) {
       // the guided stories bring their own people along this way, so the bystanders step aside while one plays
       const show = !this.actorsGroup?.visible;
-      for (const f of this.campLife) {
+      const awake = show && this.layers.get("camp")?.visible;
+      this.beat = (this.beat || 0) + 1;
+      this.campLife.forEach((f, i) => {
         f.visible = show;
-        if (show && this.layers.get("camp")?.visible) f.userData.figure.update(delta, false);
-      }
+        if (!awake) return;
+        // the far ones breathe and stir at a third of the pace of the picture; nobody can tell
+        const d = f.position.distanceTo(this.camera.position);
+        f.userData.figure.detail(d);
+        if (d < 45) f.userData.figure.update(delta, false);
+        else if ((this.beat + i) % 3 === 0) f.userData.figure.update(delta * 3, false);
+      });
     }
     this.updateActors(delta);
+    this.standingPriest.userData.figure.detail(this.standingPriest.position.distanceTo(this.camera.position));
+    this.actors.forEach(actor => { if (actor.visible) actor.userData.figure.detail(actor.position.distanceTo(this.camera.position)); });
 
     const o = this.offset;
     if (Math.abs(o.tx - o.x) > 0.3 || Math.abs(o.ty - o.y) > 0.3) {
@@ -1728,16 +1943,32 @@ export class SanctuaryThreeScene {
     this.updatePins();
     this.updatePulse(delta);
     this.followShadow();
-    if (!this.renderer.shadowMap.autoUpdate) this.renderer.shadowMap.needsUpdate = (this.frameCount = (this.frameCount || 0) + 1) % 3 === 0;
+    if (!this.renderer.shadowMap.autoUpdate) this.renderer.shadowMap.needsUpdate = (this.frameCount = (this.frameCount || 0) + 1) % ((this.quality?.level || 0) < 1 ? 2 : 3) === 0;
     this.finish.render(this.scene, this.camera);
     this.tuneQuality();
+  }
+
+  // Within the tent a soft warm light, as of the lamps, falls from the viewer's side on the one who serves there,
+  // so his face and hands are never lost in the dark.
+  lightServant() {
+    const light = this.servantLight;
+    let who = null, best = 7;
+    if (this.mode === "path" && this.interior > 0.02) this.actors.forEach(a => {
+      if (!a.visible || a.userData.figure.kind !== "person" || a.position.x > 2.5) return;
+      const d = Math.hypot(a.position.x - this.camLook.x, a.position.z - this.camLook.z);
+      if (d < best) { best = d; who = a; }
+    });
+    light.intensity = who ? (who.position.x < -19.8 ? 5 : 9) * this.interior : 0;
+    if (!who) return;
+    const dx = this.camPos.x - who.position.x, dz = this.camPos.z - who.position.z, d = Math.hypot(dx, dz) || 1;
+    light.position.set(who.position.x + dx / d * 2.8, who.position.y + 4.6, who.position.z + dz / d * 2.8);
   }
 
   // The sun's shadow map covers the ground round what the camera looks at, smaller (so sharper) when the
   // camera is close, larger when it pulls back. The centre moves in whole shadow texels so edges don't crawl.
   followShadow() {
     const sun = this.world.sun, cam = sun.shadow.camera;
-    const focus = this.mode === "free" ? this.camera.position : (this.controls ? this.controls.target : null);
+    const focus = this.mode === "free" ? this.camera.position : this.mode === "path" ? this.camLook : (this.controls ? this.controls.target : null);
     if (!focus) return;
     const dist = this.camera.position.distanceTo(focus);
     const half = THREE.MathUtils.clamp(dist * 0.85 + 8, 22, 80);
@@ -1752,13 +1983,18 @@ export class SanctuaryThreeScene {
     sun.target.updateMatrixWorld();
   }
 
-  // Keep the frame rate steady: if frames run slow for a few seconds, render fewer pixels and update the
+  // Keep the frame rate steady: if frames run slow for a few seconds, draw fewer pixels and update the
   // shadows less often; if there is plenty of room again for a while, step back up.
   tuneQuality() {
+    if (!this.settled) return;
     const now = performance.now();
-    const q = this.quality || (this.quality = { level: 0, since: now, frames: 0, last: now, good: 0, changes: 0 });
+    const gap = now - (this.tunedAt || now);
+    this.tunedAt = now;
+    // one long pause is something loading, not a slow device: begin the count again rather than blur the picture
+    if (gap > 180 && this.quality) { this.quality.since = now; this.quality.frames = 0; return; }
+    const q = this.quality || (this.quality = { level: 0, since: now, frames: 0, good: 0, changes: 0, before: 0 });
     // each change resizes the canvas, so it must not see-saw: after a few it settles where it is
-    if (q.changes >= 4) return;
+    if (q.changes >= 5) return;
     q.frames++;
     const span = now - q.since;
     if (span < 2500) return;
@@ -1766,17 +2002,20 @@ export class SanctuaryThreeScene {
     q.since = now;
     q.frames = 0;
     if (document.hidden || ms > 250) return; // a paused or hidden page says nothing about speed
-    const levels = [1.5, 1.25, 1, 0.8];
-    const max = levels.length - 1;
+    const levels = this.sharpness;
     let level = q.level;
-    if (ms > 26 && level < max) { level++; q.good = 0; }
+    if (q.before && ms > q.before * 0.93 && level > 0) {
+      // fewer pixels did not make it faster (a phone saving battery holds every page to 30 frames a second),
+      // so the blur bought nothing: give the sharpness back and leave it
+      level--; q.changes = 5;
+    } else if (ms > 27 && level < levels.length - 1) { level++; q.good = 0; }
     else if (ms < 17.5) { if (++q.good >= 6 && level > 0) { level--; q.good = 0; } }
     else q.good = 0;
+    q.before = level > q.level ? ms : 0;
     if (level === q.level) return;
     q.level = level;
     q.changes++;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, levels[level]));
-    this.renderer.shadowMap.autoUpdate = level < 2;
     this.finish.setQuality(level);
     this.resize();
     // resizing clears the canvas: draw again now, or the screen shows that blank frame (a flash)

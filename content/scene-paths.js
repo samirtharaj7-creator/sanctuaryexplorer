@@ -83,7 +83,7 @@ export const CINEMATIC_PATHS = {
         title: "The Sinner Enters the Gate",
         text:
           "A worshiper approaches from the camp with a lamb at his side. His pace slows near the entrance. The gate is open, but beyond it stands the altar. God has made a way back, and that way begins with sacrifice.",
-        scripture: "Leviticus 1:3; John 10:9",
+        scripture: "Leviticus 4:32; John 10:9",
         camera: [68, 8, 13],
         target: [49, 2.2, 0],
         focusId: "gate",
@@ -115,8 +115,8 @@ export const CINEMATIC_PATHS = {
       {
         title: "Hands Rest on the Substitute",
         text:
-          "Beside the altar, the worshiper leans over the lamb and rests his hand on its head. The scene is still, and nothing violent is shown. Guilt has been confessed, and an innocent substitute now stands in the sinner's place.",
-        scripture: "Leviticus 1:4; Isaiah 53:6",
+          "North of the altar, the worshiper kneels by the lamb and lays his hand on its head. He confesses what he has done, and an innocent substitute now stands in his place.",
+        scripture: "Leviticus 4:33; 5:5; Isaiah 53:6",
         camera: [35, 6.8, -11.6],
         target: [27.5, 1.5, -4.5],
         focusId: "altar",
@@ -146,8 +146,8 @@ export const CINEMATIC_PATHS = {
       {
         title: "Blood and Fire Speak of Costly Mercy",
         text:
-          "Smoke rises from the bronze altar as the priest ministers with a basin nearby. The lamb is no longer shown. Together the blood at the altar and the fire on the offering tell him his pardon is free, because God has accepted the cost of a substitute.",
-        scripture: "Leviticus 1:5; Romans 3:24-25",
+          "With his finger the priest puts the blood on the horns of the bronze altar. The rest he pours out at its base, and he burns the fat on the fire. Together the blood and the fire tell the man his pardon is free, because God has accepted the cost of a substitute.",
+        scripture: "Leviticus 4:34-35; Romans 3:24-25",
         camera: [31, 8.3, 10.2],
         target: [25, 2.4, 0],
         focusId: "altar",
@@ -156,6 +156,20 @@ export const CINEMATIC_PATHS = {
         actorStates: {
           sinner: { position: [35, 0, 4.9], lookAt: [25, 0, 0], pose: "reverent" },
           priestActor: { position: [20, 0, -4.2], lookAt: [25, 0, 0], pose: "carryBasin" }
+        }
+      },
+      {
+        title: "The Priest Bears the Guilt",
+        text:
+          "Because this lamb's blood was not carried into the Holy Place, the priest eats its flesh here in the court. God gave him this portion \"to bear the iniquity of the congregation\" (Leviticus 10:17). The sin the man confessed is now carried by the priest who serves for him.",
+        scripture: "Leviticus 6:25-26, 30; 10:17",
+        camera: [22, 4.8, -14],
+        target: [5, 1.6, -6],
+        focusId: "laver",
+        actors: ["priestActor"],
+        hold: 11600,
+        actorStates: {
+          priestActor: { position: [5, 0, -6.4], lookAt: [7, 0, -14], pose: "eat" }
         }
       },
       {
@@ -187,18 +201,17 @@ export const CINEMATIC_PATHS = {
         }
       },
       {
-        title: "The Priest Bears the Guilt",
+        title: "The Blood Carried Inside",
         text:
-          "Inside, the priest tends the lamps of the daily ministry, but this lamb's blood was not carried here. For a leader or a common Israelite, the blood went on the horns of the bronze altar, and the priest ate the flesh, bearing the guilt himself (Leviticus 10:17). Only for the priest's or the whole congregation's sin was blood carried before the veil. Either way, the confessed sin was taken up into a ministry that moved toward final cleansing.",
-        scripture: "Leviticus 4:32-35; 10:17",
-        camera: [-18.8, 5.4, 8.4],
-        target: [-24, 2.2, 3.15],
-        focusId: "lampstand",
-        actors: ["sinner", "priestActor"],
+          "This lamb's blood stayed at the altar in the court. When the anointed priest or the whole congregation sinned, the blood was carried in here, sprinkled seven times before the veil, and put on the horns of the altar of incense. Either way, confessed sin was borne into the sanctuary until the Day of Atonement.",
+        scripture: "Leviticus 4:5-7, 16-18; 16:16",
+        camera: [-26.5, 5.8, 7.4],
+        target: [-33.8, 2.6, 0],
+        focusId: "innerVeil",
+        actors: ["highPriest"],
         hold: 13200,
         actorStates: {
-          sinner: { position: [34.5, 0, 4.2], lookAt: [-24, 0, 0], pose: "reverent" },
-          priestActor: { position: [-22.1, 0, 1.9], lookAt: [-24, 0, 3.2], pose: "tend" }
+          highPriest: { position: [-32.4, 0, 1.4], lookAt: [-35, 0, 1.3], pose: "sprinkle" }
         }
       },
       {
@@ -371,8 +384,8 @@ export const CINEMATIC_PATHS = {
       {
         title: "The High Priest Washes and Dresses in Linen",
         text:
-          "The high priest begins by bathing and putting on plain linen. He comes without display. Before he can represent the camp, he too must stand under God's mercy.",
-        scripture: "Leviticus 16:4",
+          "The high priest bathes and puts on the holy linen. Over it he still wears the garments that carry Israel's names on his shoulders and over his heart. Before he can represent the camp, he too must stand under God's mercy.",
+        scripture: "Leviticus 16:4; Exodus 28:29",
         camera: [16, 6.4, 8.4],
         target: [5, 1.8, 0],
         focusId: "laver",
@@ -389,14 +402,13 @@ export const CINEMATIC_PATHS = {
         text:
           "The bull is presented for the high priest and his household; it will be slain after the lots are cast. He needs mercy himself, and he receives it first, before he carries it on behalf of others.",
         scripture: "Leviticus 16:6, 11",
-        camera: [31, 6.8, 8.5],
-        target: [25, 2.4, 0],
+        camera: [31, 6.4, -16.5],
+        target: [24, 2.2, -3],
         focusId: "altar",
-        actors: ["highPriest", "goatA", "liveGoat"],
+        actors: ["highPriest", "bull"],
         actorStates: {
-          highPriest: { position: [20.6, 0, -3.9], lookAt: [25, 0, 0], pose: "reverent" },
-          goatA: { position: [34, 0, -4.1], lookAt: [25, 0, 0], pose: "stand" },
-          liveGoat: { position: [36, 0, 4.2], lookAt: [25, 0, 0], pose: "stand" }
+          highPriest: { position: [29.31, 0, -5.45], lookAt: [28.72, 0, -6.54], pose: "handsOnHigh" },
+          bull: { position: [30.5, 0, -7.5], lookAt: [24, 0, -4], pose: "bow" }
         }
       },
       {
@@ -417,8 +429,8 @@ export const CINEMATIC_PATHS = {
       {
         title: "Incense Covers the Approach Within the Veil",
         text:
-          "Carrying coals and incense, the high priest crosses the inner veil. A fragrant cloud forms over the mercy seat before blood is sprinkled, reminding him that no one approaches the Holy One on personal merit.",
-        scripture: "Leviticus 16:12-13",
+          "The bull has been slain. Carrying coals and incense, the high priest first crosses the inner veil. A fragrant cloud forms over the mercy seat before blood is sprinkled, reminding him that no one approaches the Holy One on personal merit.",
+        scripture: "Leviticus 16:11-13",
         camera: [-32.5, 5.8, 6.6],
         target: [-39.2, 2.3, 0],
         focusId: "ark",
@@ -444,7 +456,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Lord's Goat Is Given for the People",
         text:
-          "The goat chosen for the Lord is offered for Israel. The camera stays reverent and shows only a basin, the altar and the priest's measured movements. No gore is needed to make the point: the people's cleansing depends on a life God has provided.",
+          "The goat on which the Lord's lot fell is slain for Israel, and the high priest takes its blood in a basin. He will carry it behind the veil, as he did the blood of the bull. The people's cleansing depends on a life God has provided.",
         scripture: "Leviticus 16:15; Hebrews 9:22",
         camera: [34, 6.8, -8.6],
         target: [25, 2.4, 0],
@@ -512,7 +524,7 @@ export const CINEMATIC_PATHS = {
         actorStates: {
           highPriest: { position: [39, 0, 2.3], lookAt: [42, 0, 2], pose: "reverent" },
           liveGoat: { position: [42.6, 0, 2.1], lookAt: [39, 0, 2.2], pose: "stand" },
-          fitMan: { position: [45.5, 0, 1.4], lookAt: [42.6, 0, 2.1], pose: "stand" },
+          fitMan: { position: [43.5, 0, -0.1], lookAt: [41.4, 0, 2.1], pose: "stand" },
           familyA: { position: [47, 0, -4], lookAt: [42.6, 0, 2], pose: "stand" },
           familyB: { position: [48.5, 0, -2.5], lookAt: [42.6, 0, 2], pose: "stand" }
         }
@@ -530,7 +542,7 @@ export const CINEMATIC_PATHS = {
         actorStates: {
           highPriest: { position: [40.91, 0, 1.14], lookAt: [40.95, 0, 2.15], pose: "handsOn" },
           liveGoat: { position: [42.4, 0, 2.1], lookAt: [39.6, 0, 2.2], pose: "bow" },
-          fitMan: { position: [45.6, 0, 1.4], lookAt: [42.4, 0, 2.1], pose: "reverent" },
+          fitMan: { position: [43.5, 0, -0.1], lookAt: [41.4, 0, 2.1], pose: "reverent" },
           familyA: { position: [47, 0, -4], lookAt: [42.4, 0, 2.1], pose: "reverent" },
           familyB: { position: [48.5, 0, -2.5], lookAt: [42.4, 0, 2.1], pose: "reverent" }
         }
@@ -547,8 +559,8 @@ export const CINEMATIC_PATHS = {
         hold: 10800,
         actorStates: {
           highPriest: { position: [39, 0, 1.8], lookAt: [54, 0, 1.5], pose: "reverent" },
-          fitMan: { position: [54, 0, 1.3], lookAt: [70, 0, 0], pose: "walk" },
-          liveGoat: { position: [56.2, 0, 1.6], lookAt: [70, 0, 0], pose: "walk" },
+          fitMan: { position: [56.6, 0, 0.9], lookAt: [70, 0, -0.4], pose: "walk" },
+          liveGoat: { position: [54.3, 0, 1.7], lookAt: [70, 0, 0.2], pose: "walk" },
           familyA: { position: [46.5, 0, -4], lookAt: [54, 0, 1], pose: "stand" },
           familyB: { position: [48, 0, -2.5], lookAt: [54, 0, 1], pose: "stand" }
         }

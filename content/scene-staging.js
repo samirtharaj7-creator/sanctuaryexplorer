@@ -57,31 +57,185 @@ export const ARTICLE_VIEWS = {
   ark: INTERIOR_VIEWS.ark
 };
 
+// The places of slaying: tables in a row on the north side of the altar (Leviticus 1:11; tables for the work are
+// named in Ezekiel 40:39-43). [x of each, from the gate inward], the line they stand on, the height of the top.
+export const STATIONS = { x: [33, 27, 21, 15, 9], z: -11, top: 1.5 };
+// the second of them, beside the altar, is where the stories' offerings are slain: the animal lies on its side
+// along the table with its throat at the gate end, where the priest stands upright and takes the blood in the bowl
+const OFFERED = { position: [27.22, 0, -10.65], lookAt: [40, 0, -10.65], pose: "offered", on: STATIONS.top };
+const TAKES_BLOOD = { position: [29.75, 0, -11.2], lookAt: [20, 0, -11.2], pose: "collectTable" };
+const SLAIN_VIEW = { exact: true, camera: [29.9, 5, -19], target: [28.05, 2, -10.6] };
+
+// Views composed for a tall phone, its card over the lower part: each shows the faces and what the hands do.
+// `who` is the actor who serves in it, since several stories share the same acts.
+const shot = (camera, target, actorStates, more = {}) => ({ exact: true, camera, target, actorStates, ...more });
+const at = (position, lookAt, pose) => ({ position, lookAt, pose });
+const washes = who => shot([17.4, 5.5, 2.9], [12.1, 2.7, 1.5], { [who]: at([12.1, 0, 2.4], [12, 0, 0], "wash") });
+// seen from within as he comes in by the door, the court and the altar's fire behind him
+const entersTent = (who, pose = "stand", x = -0.6, more = {}) => shot([-7.4, 3.7, -1.0], [-0.6, 2.5, 0.5], { [who]: at([x, 0, 0.95], [-12, 0, 0.2], pose), ...more });
+const tendsLamps = (who, more) => shot([-16.9, 3.9, -2.1], [-10.8, 2.5, 2.75], { [who]: at([-9.3, 0, 2.0], [-11, 0, 3.0], "tend") }, more);
+const setsBread = who => shot([-16.3, 4.2, 1.4], [-10.7, 2.1, -2.6], { [who]: at([-9.6, 0, -1.9], [-11, 0, -3.2], "receive") });
+const atIncense = (who, pose) => shot([-18.5, 3.8, -4.7], [-17.85, 2.3, 0.2], { [who]: at([-17.0, 0, 0.5], [-18.6, 0, 0], pose) }, { lens: 68 });
+// the anointed priest with the blood of his own or the congregation's offering, sprinkled before the veil (Leviticus 4:6, 17)
+const bloodBeforeVeil = () => shot([-14.6, 4.5, 4.5], [-17.5, 2.5, 1.0], { highPriest: at([-16.7, 0, 1.6], [-20, 0, 1.6], "sprinkle") }, { lens: 72 });
+// the holy flesh eaten in the court of the tent (Leviticus 6:26)
+const eatsPortion = who => shot([14.4, 4.3, -13.2], [12.3, 2.2, -6.6], { [who]: at([12, 0, -6.4], [14, 0, -14], "eat") });
+const beforeVeil = (who, pose) => shot([-9.6, 4.4, 1.9], [-18.6, 3.2, -0.1], { [who]: at([-16.2, 0, 1.5], [-20, 0, 1.2], pose) });
+// with the fire between him and the evening or morning sky
+const byFire = (who, pose, more) => shot([32.4, 4.5, -6.5], [26.2, 2.9, -2.7], { [who]: at([26.2, 0, -4.1], [28.4, 0, 0], pose) }, more);
+// the same from the tent's side, looking out to the gate
+const byFireWest = (who, pose, more) => shot([17.8, 4.5, -6.5], [23.9, 2.9, -2.7], { [who]: at([23.8, 0, -4.1], [21.6, 0, 0], pose) }, more);
+const entersGate = (man, beast) => shot([43.6, 3.6, 2.2], [52, 2.1, 1.1], {
+  [man]: at([57, 0, 0.6], [49, 0, 0.2], "walk"), [beast]: at([57.5, 0, 2.1], [49, 0, 1.7], "walk"),
+  familyA: at([60, 0, -2.6], [49, 0, 0], "reverent"), familyB: at([61, 0, -1.2], [49, 0, 0], "reverent")
+});
+const crossesCourt = (man, beast) => shot([48.8, 5, 5.5], [39, 2.1, 2.2], {
+  [man]: at([40, 0, 1.5], [27, 0, 0.6], "walk"), [beast]: at([40.5, 0, 2.9], [27, 0, 1.9], "walk"), priestActor: at([31.5, 0, -1], [42, 0, 1.6], "reverent")
+});
+const goesHome = () => shot([59.8, 4, 3.4], [50.6, 2.0, 0.4], {
+  sinner: at([44.5, 0, 0.6], [57, 0, 0.6], "walk"), familyA: at([51.6, 0, -1.2], [47, 0, 0.6], "stand"), familyB: at([53.2, 0, 2.3], [47, 0, 0.6], "stand")
+});
+// he puts the blood on a horn of the altar with his finger (Leviticus 4:34)
+const bloodOnHorn = (who, more) => shot([32.6, 4.9, -6.4], [26.7, 2.8, -2.7], { [who]: at([26.9, 0, -3.9], [27.2, 0, -2.3], "anoint"), ...more });
+// on the mercy seat and before it (Leviticus 16:14), from above his shoulder, so the bowl, the mercy seat and the drops are all seen
+const SPRINKLES = at([-22.2, 0, 0.5], [-25, 0, 0.1], "sprinkle");
+const bullBlood = () => shot([-20.3, 6.1, -4.2], [-23.6, 1.75, 0.2], { highPriest: SPRINKLES }, { lens: 82 });
+// the same act from the far side of the ark, his face toward us beyond the cherubim
+const goatBlood = more => shot([-28.9, 4.9, -3.3], [-23.4, 2.35, 0], { highPriest: SPRINKLES }, { lens: 80, ...more });
+const cloudOverArk = () => shot([-29.5, 5.7, 0.15], [-23.2, 2.5, 0.1], { highPriest: at([-21.9, 0, 0.1], [-25, 0, 0], "censer") }, { lens: 80 });
+const twoGoats = () => shot([42.6, 4.7, 0.2], [31, 2.0, 0], {
+  highPriest: at([30, 0, 0], [40, 0, 0], "receive"), goatA: at([32.6, 0, -1.6], [42, 0, -0.9], "stand"), liveGoat: at([32.6, 0, 1.6], [42, 0, 0.9], "stand")
+});
+const bringsBull = () => shot([19.9, 4.9, -9], [28.4, 2.1, -6.6], {
+  bull: at([30.5, 0, -7.5], [24, 0, -4], "stand"), highPriest: at([29.31, 0, -5.45], [28.72, 0, -6.54], "handsOnHigh")
+}, { actors: ["bull"] });
+// both hands on the live goat's head, the people behind with their heads bowed (Leviticus 16:21)
+const confesses = more => shot([43.9, 4.6, 10.4], [42.1, 1.9, 1.0], {
+  familyA: at([42.2, 0, -4.4], [42.4, 0, 2.1], "reverent"), familyB: at([41.5, 0, -2.9], [42.4, 0, 2.1], "reverent"), ...more
+});
+// the day's work done, he lifts his hands over the people, the altar and the tent behind him in the evening light
+const blesses = more => shot([48.3, 4.3, -5.2], [40.4, 2.2, 1.1], {
+  highPriest: at([39.5, 0, 1.8], [44.2, 0, -2], "pray"), familyA: at([42.6, 0, 1.6], [39.5, 0, 1.8], "reverent"), familyB: at([40.9, 0, -1.5], [39.5, 0, 1.8], "reverent"), ...more
+}, { night: 0.42 });
+const goatLedOut = more => shot([68.4, 3.7, 5.0], [59.6, 1.9, 1.2], {
+  fitMan: at([56.6, 0, 0.9], [70, 0, 0.5], "walk"), liveGoat: at([54.6, 0, 2.2], [70, 0, 1.8], "walk"),
+  familyA: at([46.4, 0, -2.9], [56, 0, 1], "stand"), familyB: at([47.6, 0, -1.5], [56, 0, 1], "stand"), ...more
+});
+
 // what each guided scene adds to a step, by path and step number (from 0)
 export const STEP_EXTRAS = {
   sinner: {
-    2: {
-      camera: [31.5, 4.4, -15],
-      target: [29.8, 1.6, -5.2],
-      // on the north side of the altar (Leviticus 1:11), close enough for his hand to rest on its head
-      actorStates: { lamb: { position: [30.25, 0, -5.5], lookAt: [23, 0, -1.2], pose: "stand" } }
-    }
+    0: entersGate("sinner", "lamb"),
+    1: crossesCourt("sinner", "lamb"),
+    // by the tables on the north side of the altar (Leviticus 1:11): he kneels with his hands on its head
+    2: shot([30.6, 4.5, -17.4], [29.3, 1.9, -8], {
+      lamb: at([30.05, 0, -8.6], [22.8, 0, -4.3], "stand"),
+      sinner: at([29.75, 0, -7.5], [29.22, 0, -8.1], "kneelHands"),
+      priestActor: at([27.95, 0, -7.2], [30, 0, -8.8], "reverent")
+    }),
+    // the worshipper has slain his lamb on the table (Leviticus 4:33); the priest takes the blood at its throat
+    3: { ...SLAIN_VIEW, actorStates: { lamb: OFFERED, priestActor: TAKES_BLOOD, sinner: at([27.85, 0, -9.68], [27.95, 0, -11], "slay") } },
+    4: bloodOnHorn("priestActor", { sinner: at([24.2, 0, -6.6], [26.8, 0, -3], "reverent") }),
+    5: eatsPortion("priestActor"),
+    6: washes("priestActor"),
+    // seen from within: the priest comes in by the door, and the man stays behind in the court and watches
+    7: entersTent("priestActor", "stand", -0.6, { priestActor: at([-0.6, 0, 0.62], [-12, 0, 0.2], "stand"), sinner: at([9.5, 0, 4.7], [0, 0, 1.2], "reverent") }),
+    8: bloodBeforeVeil(),
+    9: atIncense("priestActor", "censer"),
+    10: beforeVeil("priestActor", "reverent"),
+    11: goesHome()
   },
   daily: {
-    4: { camera: [-15.6, 4.3, -2.0], target: [-10.2, 2.5, 2.6] },
-    5: { camera: [-15.6, 4.3, 2.0], target: [-10.2, 1.9, -2.6] }
+    0: shot([32.6, 3.7, 5.2], [38.6, 2.3, 2.6], { priestActor: at([43, 0, 2.8], [25, 0, 2.2], "walk") }, { night: 0.6 }),
+    1: { ...SLAIN_VIEW, actorStates: { lamb: OFFERED, priestActor: TAKES_BLOOD } },
+    2: washes("priestActor"),
+    3: entersTent("priestActor"),
+    4: tendsLamps("priestActor"),
+    5: setsBread("priestActor"),
+    6: atIncense("priestActor", "censer"),
+    7: byFire("priestActor", "reverent", { night: 0.55 })
   },
   atonement: {
-    1: {
-      camera: [31, 6.4, -16.5],
-      target: [24, 2.2, -3],
-      actors: ["bull"],
-      actorStates: { bull: { position: [30.5, 0, -7.5], lookAt: [24, 0, -4], pose: "stand" } }
-    },
-    3: { poses: { highPriest: "censer" } },
-    12: { outfit: { highPriest: "glory" } },
-    13: { outfit: { highPriest: "glory" } }
+    0: washes("highPriest"),
+    1: bringsBull(),
+    2: twoGoats(),
+    3: cloudOverArk(),
+    4: bullBlood(),
+    5: { ...SLAIN_VIEW, actorStates: { goatA: { ...OFFERED, position: [26.9, 0, -10.65] }, highPriest: TAKES_BLOOD } },
+    6: goatBlood(),
+    // blood on the horns of the altar of incense, then on those of the altar in the court (Leviticus 16:18; Exodus 30:10)
+    7: atIncense("highPriest", "anoint"),
+    8: bloodOnHorn("highPriest"),
+    9: shot([44.4, 4.6, 11], [42.2, 1.9, 1.3], { highPriest: at([40.5, 0, 1.5], [43, 0, 1.9], "receive") }),
+    10: confesses(),
+    11: goatLedOut(),
+    12: byFire("highPriest", "reverent"),
+    13: blesses({})
   }
+};
+
+// the Chronicles tell the same acts in the worshipper's and the priest's own words, so they are staged the same way
+STEP_EXTRAS["commoner-daily"] = {
+  // he puts the silver in his neighbour's hands (Leviticus 6:4-5)
+  2: shot([128.2, 4, 10.8], [134, 2.2, 4.4], { sinner: at([132.8, 0, 3.4], [135.2, 0, 5.5], "receive"), fitMan: at([135.1, 0, 5.4], [132.8, 0, 3.4], "receive") }, { actors: ["fitMan"] }),
+  1: shot([129.4, 4.1, 9.6], [135, 2.1, 4.8], { sinner: at([134, 0, 4.5], [130, 0, 8], "bow") }),
+  4: entersGate("sinner", "ram"),
+  5: crossesCourt("sinner", "ram"),
+  9: {
+    ...STEP_EXTRAS.sinner[3],
+    actors: ["ram"],
+    actorStates: { ram: { ...OFFERED, position: [26.7, 0, -10.65] }, priestActor: TAKES_BLOOD, sinner: STEP_EXTRAS.sinner[3].actorStates.sinner }
+  },
+  // a trespass offering's blood went round about on the altar's sides, not on its horns (Leviticus 7:2)
+  10: shot([32.6, 4.9, -6.4], [26.7, 2.6, -2.9], { priestActor: at([26.6, 0, -4.1], [26, 0, 0], "carryBasin"), sinner: at([24.2, 0, -6.6], [26.8, 0, -3], "reverent") }),
+  11: goesHome()
+};
+STEP_EXTRAS["commoner-atonement"] = {
+  4: washes("highPriest"),
+  5: twoGoats(),
+  // early, with the whole family before the tent
+  1: shot([126.4, 4.3, 10.4], [134.6, 2.1, 4.9], { familyB: at([133.6, 0, 6.6], [130, 0, 8], "reverent") }, { night: 0.6 }),
+  2: shot([128.4, 4, 9.2], [133.8, 2.2, 4.6], { sinner: at([134, 0, 4.5], [126, 0, 8.4], "reverent") }),
+  9: confesses({ sinner: at([40.7, 0, -4.6], [42.4, 0, 2.1], "reverent") }),
+  6: STEP_EXTRAS.atonement[5],
+  8: STEP_EXTRAS.atonement[8],
+  10: goatLedOut({ sinner: at([44.9, 0, -1.9], [56, 0, 1], "stand") }),
+  11: blesses({ sinner: at([43.9, 0, 0.1], [39.5, 0, 1.8], "reverent") })
+};
+STEP_EXTRAS["priest-daily"] = {
+  0: shot([32.6, 3.7, 5.2], [38.6, 2.3, 2.6], { priestActor: at([43, 0, 2.8], [25, 0, 2.2], "walk") }, { night: 0.6 }),
+  // the ashes are laid beside the altar on its east side (Leviticus 1:16)
+  1: shot([34.4, 4.4, -5.6], [29.2, 2.6, 0.4], { priestActor: at([29.2, 0, 0.8], [25, 0, 0.4], "receive") }, { night: 0.6 }),
+  2: byFireWest("priestActor", "receive", { night: 0.35 }),
+  4: washes("priestActor"),
+  5: tendsLamps("priestActor"),
+  6: atIncense("priestActor", "censer"),
+  7: shot([38.2, 4.8, 12.2], [39.4, 2.0, 1.2], { priestActor: at([37.7, 0, 0.6], [42, 0, 1.4], "receive"), sinner: at([40.3, 0, 0.8], [36, 0, 0.6], "reverent"), goatA: at([40.6, 0, 2.4], [36, 0, 1.7], "stand") }),
+  9: STEP_EXTRAS.sinner[4],
+  10: eatsPortion("priestActor"),
+  11: tendsLamps("priestActor")
+};
+STEP_EXTRAS["priest-atonement"] = {
+  0: entersTent("highPriest", "reverent", 1.6),
+  1: washes("highPriest"),
+  2: twoGoats(),
+  3: bringsBull(),
+  4: atIncense("highPriest", "censer"),
+  5: cloudOverArk(),
+  6: bullBlood(),
+  7: goatBlood({ without: ["goatA", "liveGoat"] }),
+  8: STEP_EXTRAS.atonement[8],
+  9: confesses(),
+  10: goatLedOut(),
+  11: STEP_EXTRAS.atonement[13]
+};
+
+// each article by itself shows its meaning without people; these are shown in use
+STEP_EXTRAS.christ = {
+  0: { ...entersGate("sinner", "lamb"), actors: ["sinner", "lamb", "familyA", "familyB"] },
+  2: { ...washes("priestActor"), actors: ["priestActor"] },
+  6: shot([-10.2, 4.4, 0.9], [-19.8, 4.6, 0], {}),
+  7: shot([-20.2, 5.1, 0], [-25, 2.2, 0], {}, { lens: 80 })
 };
 
 // the walk-through tour that opens the 3D view

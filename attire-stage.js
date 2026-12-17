@@ -2,27 +2,27 @@
 // One renderer, three dressed figures, a turntable and a camera that glides to each garment.
 // Loaded on demand by app.js, like the 3D scene, so three.js only downloads when it is needed.
 import * as THREE from "three";
-import { createPerson } from "./sanctuary-figures.js";
+import { createPerson, preloadPeople } from "./sanctuary-figures.js";
 
 // Where each garment sits on the figure (world units; the figure is about 4 units tall).
 // `look` is the point the camera aims at, `dist` how close it comes, `yaw` the turn of the figure.
 export const ANCHORS = {
-  whole: { look: [0, 2.15, 0], dist: 10.5, yaw: 0 },
-  "linen-tunic": { look: [0, 2.45, 0.4], dist: 5.2, yaw: -0.25, pin: [0.18, 2.55, 0.44] },
+  whole: { look: [0, 1.98, 0], dist: 10.5, yaw: 0 },
+  "linen-tunic": { look: [0, 2.35, 0.4], dist: 5.2, yaw: -0.25, pin: [0.18, 2.55, 0.46] },
   "linen-breeches": { look: [0, 1.5, 0.4], dist: 4.6, yaw: 0.3, pin: [0.2, 1.35, 0.5] },
-  "ordinary-sash": { look: [0, 2.0, 0.35], dist: 3.6, yaw: -0.35, pin: [0.07, 1.8, 0.38] },
-  "head-covering": { look: [0, 3.78, 0.2], dist: 2.6, yaw: -0.4, pin: [0.12, 3.95, 0.24] },
-  ephod: { look: [0, 2.2, 0.45], dist: 3.8, yaw: -0.3, pin: [-0.32, 2.05, 0.42] },
-  "shoulder-stones": { look: [0.15, 3.02, 0.15], dist: 2.4, yaw: -0.6, pin: [0.25, 3.07, 0.26] },
-  breastplate: { look: [0, 2.72, 0.42], dist: 2.2, yaw: 0, pin: [0, 2.68, 0.45] },
-  "urim-thummim": { look: [0, 2.66, 0.42], dist: 1.6, yaw: 0.15, pin: [0.1, 2.56, 0.45] },
-  "blue-robe": { look: [0, 2.1, 0.4], dist: 5.4, yaw: 0.45, pin: [0.36, 2.45, 0.2] },
-  "bells-pomegranates": { look: [0, 0.95, 0.45], dist: 2.8, yaw: 0.2, pin: [0.39, 0.88, 0.4] },
-  "embroidered-tunic": { look: [0.45, 2.25, 0.1], dist: 2.8, yaw: -0.9, pin: [0.52, 2.0, 0.12] },
-  "high-priest-sash": { look: [0, 2.15, 0.35], dist: 2.8, yaw: -0.2, pin: [-0.2, 2.15, 0.3] },
-  mitre: { look: [0, 3.8, 0.15], dist: 2.6, yaw: 0.35, pin: [-0.14, 3.98, 0.24] },
-  "golden-plate": { look: [0, 3.81, 0.28], dist: 1.5, yaw: 0, pin: [0, 3.81, 0.3] },
-  "holy-linen-garments": { look: [0, 2.2, 0.3], dist: 8.5, yaw: 0.2, pin: [0.2, 2.6, 0.44] }
+  "ordinary-sash": { look: [0, 1.85, 0.35], dist: 3.6, yaw: -0.35, pin: [0.07, 1.8, 0.38] },
+  "head-covering": { look: [0, 3.5, 0.2], dist: 2.6, yaw: -0.4, pin: [0.12, 3.66, 0.3] },
+  ephod: { look: [0, 2.2, 0.45], dist: 3.8, yaw: -0.3, pin: [-0.32, 1.9, 0.46] },
+  "shoulder-stones": { look: [0.1, 2.9, 0.25], dist: 2.4, yaw: -0.35, pin: [0.36, 2.89, 0.42] },
+  breastplate: { look: [0, 2.55, 0.42], dist: 2.2, yaw: 0, pin: [0, 2.54, 0.5] },
+  "urim-thummim": { look: [0, 2.53, 0.42], dist: 1.6, yaw: 0.15, pin: [0.1, 2.44, 0.5] },
+  "blue-robe": { look: [0, 2.1, 0.4], dist: 5.4, yaw: 0.45, pin: [0.5, 1.6, 0.4] },
+  "bells-pomegranates": { look: [0, 1.0, 0.45], dist: 2.8, yaw: 0.2, pin: [0.42, 0.98, 0.45] },
+  "embroidered-tunic": { look: [0.45, 2.25, 0.1], dist: 2.8, yaw: -0.9, pin: [0.52, 2.0, 0.2] },
+  "high-priest-sash": { look: [0, 2.1, 0.35], dist: 2.8, yaw: -0.2, pin: [-0.2, 2.25, 0.36] },
+  mitre: { look: [0, 3.52, 0.15], dist: 2.6, yaw: 0.35, pin: [-0.14, 3.72, 0.3] },
+  "golden-plate": { look: [0, 3.6, 0.28], dist: 1.5, yaw: 0, pin: [0, 3.66, 0.38] },
+  "holy-linen-garments": { look: [0, 2.05, 0.3], dist: 8.5, yaw: 0.2, pin: [0.2, 2.6, 0.44] }
 };
 
 const TEMPLE = ["#2c4a96", "#efe8d8", "#5f2a70", "#efe8d8", "#a3292b", "#efe8d8"];
@@ -184,7 +184,8 @@ function meshesIn(object) {
 function mapGarments(person, kind) {
   const all = meshesIn(person);
   const byColor = color => all.filter(m => hex(m.material) === color);
-  const tunic = byColor(0xf6f1e4);
+  const tagged = (...names) => all.filter(m => names.includes(m.userData.garment));
+  const tunic = tagged("tunic");
   const under = byColor(0xf2ecdd);
   const sash = all.filter(m => m.userData.garment === "sash");
   const headCloth = all.filter(m => m.userData.garment === "cap");
@@ -194,7 +195,6 @@ function mapGarments(person, kind) {
   if (kind === "atonement") {
     return { "holy-linen-garments": [...tunic, ...sash, ...headCloth] };
   }
-  // (a copy of the figures from before the garments were tagged, still in a browser's cache, has none)
   const P = findGlory(person)?.userData.parts || { robe: [], bells: [], ephod: [], onyx: [], breastplate: [] };
   const all_ = list => list.flatMap(meshesIn);
   return {
@@ -208,16 +208,16 @@ function mapGarments(person, kind) {
     // kept inside the folded breastplate (Exodus 28:30)
     "urim-thummim": meshesIn(P.breastplate[0]),
     mitre: headCloth,
-    "golden-plate": findPlate(person)
+    "golden-plate": tagged("plate")
   };
 }
 
 // offsetX / offsetY (numbers or functions) slide the subject off-centre, in fractions of half the
 // view, so text can sit beside it (desktop) or below it (phone).
-export function createStage(canvas, { drag = true, offsetX = 0, offsetY = 0, isActive = () => true } = {}) {
+export function createStage(canvas, { drag = true, offsetX = 0, offsetY = 0, isActive = () => true, sharpness = 2 } = {}) {
   const read = v => (typeof v === "function" ? v() : v);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, sharpness));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -250,30 +250,31 @@ export function createStage(canvas, { drag = true, offsetX = 0, offsetY = 0, isA
   figures.atonement.userData.figure.setOutfit("glory");
   for (const f of Object.values(figures)) { f.visible = false; turntable.add(f); }
 
-  // the glory garments in the order Moses put them on Aaron (Leviticus 8:7-9)
-  const glory = figures.high.children.length && findGlory(figures.high);
-  const plate = findPlate(figures.high);
-  const GP = glory && glory.userData.parts;
-  const layerParts = GP && {
-    "blue-robe": [...GP.robe.filter(m => m.parent === glory), glory.userData.lower],
-    ephod: [...GP.ephod.filter(m => m.parent === glory), glory.userData.ephodLower, ...GP.onyx],
-    breastplate: GP.breastplate,
-    "golden-plate": plate
-  };
-
+  // The modelled garments arrive a moment after the figures are made and take the place of the built ones,
+  // so the lists of what makes up each garment are drawn up then (link).
   let current = "high";
   figures.high.visible = true;
-
-  const garmentMeshes = {
-    ordinary: mapGarments(figures.ordinary, "ordinary"),
-    high: mapGarments(figures.high, "high"),
-    atonement: mapGarments(figures.atonement, "atonement")
-  };
+  let layerParts = null, garmentMeshes = {};
+  let worn = null; // the glory garments the high priest has on so far; null for all of them
+  function link() {
+    garmentMeshes = Object.fromEntries(Object.entries(figures).map(([kind, f]) => [kind, mapGarments(f, kind)]));
+    const GP = findGlory(figures.high)?.userData.parts;
+    // in the order Moses put them on Aaron (Leviticus 8:7-9)
+    layerParts = GP && {
+      "blue-robe": [...GP.robe, ...GP.bells],
+      ephod: [...GP.ephod, ...GP.onyx],
+      breastplate: GP.breastplate,
+      "golden-plate": garmentMeshes.high["golden-plate"]
+    };
+  }
+  link();
   const glow = createGlow(renderer);
   let lit = [];
   let glowAmount = 0;
   let glowWanted = 0;
+  let lighted = null;
   function highlight(id) {
+    lighted = id;
     lit.forEach(mesh => mesh.layers.disable(GLOW_LAYER));
     lit = (garmentMeshes[current]?.[id] || []).filter(Boolean);
     lit.forEach(mesh => mesh.layers.enable(GLOW_LAYER));
@@ -303,14 +304,23 @@ export function createStage(canvas, { drag = true, offsetX = 0, offsetY = 0, isA
   }
   // show the high priest dressed only up to a given garment (for the dressing story)
   function dressUpTo(stepIds) {
+    worn = stepIds;
     if (!layerParts) return;
     for (const [id, parts] of Object.entries(layerParts)) {
       const on = stepIds.includes(id);
       for (const p of parts) if (p) p.visible = on;
     }
-    // the shoulder chains belong with the breastplate; the girdle of the ephod with the ephod
+    // the sash is bound over the tunic, and the robe covers it
+    for (const p of garmentMeshes.high["high-priest-sash"]) if (p.isSkinnedMesh) p.visible = !stepIds.includes("blue-robe");
   }
   function dressAll() { dressUpTo(Object.keys(layerParts || {})); }
+
+  preloadPeople().then(() => {
+    link();
+    if (worn) dressUpTo(worn);
+    if (lighted) highlight(lighted);
+    wake();
+  });
 
   const tmp = new THREE.Vector3();
   function project(id) {
@@ -406,12 +416,4 @@ function findGlory(person) {
     if (!found && o.isGroup && o.userData.lower) found = o;
   });
   return found;
-}
-function findPlate(person) {
-  const out = [];
-  person.traverse(o => {
-    if (o.isMesh && o.geometry.type === "BoxGeometry" && Math.abs(o.geometry.parameters.width - 0.2) < 1e-6 && Math.abs(o.geometry.parameters.height - 0.07) < 1e-6) out.push(o);
-    if (o.isMesh && o.geometry.type === "TorusGeometry" && Math.abs(o.geometry.parameters.tube - 0.008) < 1e-6) out.push(o);
-  });
-  return out;
 }

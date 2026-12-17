@@ -2,6 +2,7 @@
 // +x is east (the gate), -x is west (the Most Holy Place), -z is north, +z is south.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { STATIONS } from "./content/scene-staging.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const R = Math.random;
@@ -51,13 +52,8 @@ function bakedTexture(renderer, name, colour) {
     resolve(t);
   }, undefined, reject)));
 }
-async function loadBaked(renderer, name) {
-  const [buf, map, normalMap, orm] = await Promise.all([
-    trackAsset(fetch(assetURL(`${name}.bin`))).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }),
-    bakedTexture(renderer, `${name}-color.webp`, true),
-    bakedTexture(renderer, `${name}-normal.webp`, false),
-    bakedTexture(renderer, `${name}-orm.webp`, false)
-  ]);
+async function loadShape(name) {
+  const buf = await trackAsset(fetch(assetURL(`${name}.bin`))).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
   const head = new DataView(buf, 0, 12), nv = head.getUint32(4, true), ni = head.getUint32(8, true);
   const v = new Float32Array(buf, 12, nv * 8);
   const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
@@ -72,48 +68,170 @@ async function loadBaked(renderer, name) {
   g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf.slice(12 + nv * 32, 12 + nv * 32 + ni * 2)), 1));
   g.computeBoundingSphere();
+  return g;
+}
+async function loadBaked(renderer, name) {
+  const [geometry, map, normalMap, orm] = await Promise.all([
+    loadShape(name),
+    bakedTexture(renderer, `${name}-color.webp`, true),
+    bakedTexture(renderer, `${name}-normal.webp`, false),
+    bakedTexture(renderer, `${name}-orm.webp`, false)
+  ]);
   const material = new THREE.MeshStandardMaterial({ map, normalMap, aoMap: orm, roughnessMap: orm, roughness: 1, side: THREE.DoubleSide });
-  return { geometry: g, material };
+  return { geometry, material };
 }
 
-// Scanned sand (Poly Haven, CC0) on the ground. A single scan tiles visibly across a plain, so the colour
-// is sampled twice, at two scales and turned, and the two are blended by a slow noise.
-function scannedSand(renderer, materials, repeatOf, rocky = false) {
-  Promise.all([bakedTexture(renderer, "sand-color.webp", true), bakedTexture(renderer, "sand-normal.webp", false)]).then(([map, normalMap]) => {
+// How the ground of the camp is worn, seen from above and drawn once: red is how trodden it is, green, blue and
+// alpha are changes of tone from broad to fine. Covers WAYS cubits each way, with the sanctuary at the middle.
+const WAYS = 640;
+let waysMap = null;
+function wornGround(renderer) {
+  if (waysMap) return waysMap;
+  const target = new THREE.WebGLRenderTarget(1024, 1024, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+  target.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: `varying vec2 vP; void main() { vP = position.xy * ${(WAYS / 2).toFixed(1)}; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: `precision highp float; varying vec2 vP;
+    float sandHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float sandNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(sandHash(i), sandHash(i + vec2(1, 0)), f.x), mix(sandHash(i + vec2(0, 1)), sandHash(i + vec2(1, 1)), f.x), f.y); }
+    // where a people of six hundred thousand has walked: the way from the gate to the altar and the tent,
+    // round the court, down the avenues, and between the rows of tents
+    float trodden(vec2 p) {
+      vec2 a = abs(p), wob = vec2(sandNoise(p * 0.11), sandNoise(p * 0.11 + 31.0)) - 0.5;
+      float fray = sandNoise(p * 0.35) * 0.5 + sandNoise(p * 0.9) * 0.5, w = 0.0;
+      if (a.x < 50.0 && a.y < 25.0) {
+        w = (1.0 - smoothstep(2.2, 7.5, abs(p.y + wob.y * 5.0))) * smoothstep(-3.0, 4.0, p.x);
+        w = max(w, 1.0 - smoothstep(6.5, 11.5, length(p - vec2(25.0, 0.0)) + wob.x * 4.0));
+        w = max(w, 0.8 * (1.0 - smoothstep(3.0, 6.0, length(p - vec2(12.0, 0.0)) + wob.y * 2.0)));
+        w = max(w, 0.55 * (1.0 - smoothstep(1.2, 3.2, abs(a.y - 12.0 + wob.x * 5.0))) * step(a.x, 44.0));
+      } else {
+        vec2 q = a.x - 50.0 > a.y - 25.0 ? vec2(a.x, a.y) : vec2(a.y, a.x); // out from the court, and across
+        float from = a.x - 50.0 > a.y - 25.0 ? 50.0 : 25.0, out_ = q.x - from;
+        w = (1.0 - smoothstep(4.0, 10.0, q.y + wob.x * 7.0)) * (1.0 - smoothstep(220.0, 305.0, q.x));
+        w = max(w, 0.8 * (1.0 - smoothstep(2.0, 5.5, abs(max(a.x - 50.0, a.y - 25.0) - 6.5 + wob.y * 5.0))));
+        w = max(w, 0.7 * (1.0 - smoothstep(3.0, 9.0, abs(max(a.x - 50.0, a.y - 25.0) - 38.0 + wob.x * 8.0))));
+        float row = q.x - 92.0, block = mod(row, 57.6);
+        float camp = smoothstep(-8.0, 2.0, row) * (1.0 - smoothstep(165.0, 176.0, row)) * (1.0 - smoothstep(88.0, 96.0, q.y));
+        w = max(w, 0.75 * camp * (block > 51.6 ? 1.0 : smoothstep(0.55, 0.95, 0.5 - 0.5 * cos(6.28318 * block / 8.6 + wob.y * 1.6))));
+      }
+      return clamp(w * (0.55 + 0.75 * fray), 0.0, 1.0);
+    }
+    void main() { gl_FragColor = vec4(trodden(vP), sandNoise(vP * 0.045 + 8.0), sandNoise(vP * 0.16 + 4.0), sandNoise(vP * 0.23 + 40.0)); }` }));
+  quad.frustumCulled = false;
+  const scene = new THREE.Scene(); scene.add(quad);
+  const before = renderer.getRenderTarget();
+  renderer.setRenderTarget(target); renderer.render(scene, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)); renderer.setRenderTarget(before);
+  quad.geometry.dispose(); quad.material.dispose();
+  return (waysMap = target.texture);
+}
+
+// Scanned sand (Poly Haven, CC0) on the ground. One scan laid side by side shows as a pattern across a plain, so
+// each patch of ground takes its own shifted piece of the scan, and neighbouring patches melt into each other.
+// `ranges`: the baked granite of the mountains round the plain (see loadRanges), laid over the sand where it stands.
+function scannedSand(renderer, materials, repeatOf, ranges = null) {
+  Promise.all([bakedTexture(renderer, "sand-color.webp", true), bakedTexture(renderer, "sand-normal.webp", false), ranges]).then(([map, normalMap, rock]) => {
     for (const [m, [rx, ry], k] of materials.map(m => [m, repeatOf(m), m.normalScale ? m.normalScale.x : 0.4])) {
       const cm = map.clone(), nm = normalMap.clone();
       for (const t of [cm, nm]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.needsUpdate = true; }
       m.map = cm; m.normalMap = nm; m.normalScale = new THREE.Vector2(k * 1.6, k * 1.6);
       m.onBeforeCompile = sh => {
-        if (rocky) sh.vertexShader = sh.vertexShader
-          .replace("#include <common>", "#include <common>\nvarying vec3 vRockP; varying vec3 vRockN;")
-          .replace("#include <project_vertex>", "#include <project_vertex>\nvRockP = (modelMatrix * vec4(transformed, 1.0)).xyz; vRockN = normal;");
+        sh.uniforms.ways = { value: wornGround(renderer) };
+        if (rock) { sh.uniforms.rockColor = { value: rock.color }; sh.uniforms.rockSlope = { value: rock.slope }; }
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vGround;")
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xz;");
         sh.fragmentShader = sh.fragmentShader
           .replace("#include <common>", `#include <common>
-            ${rocky ? "varying vec3 vRockP; varying vec3 vRockN;" : ""}
+            ${rock ? "uniform sampler2D rockColor; uniform sampler2D rockSlope; float bareRock = 0.0;" : ""}
+            varying vec2 vGround; uniform sampler2D ways; float trod = 0.0; vec2 dent = vec2(0.0);
+            vec2 patchA, patchB, sandX, sandY; float patchMix;
             float sandHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
             float sandNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-              return mix(mix(sandHash(i), sandHash(i + vec2(1, 0)), f.x), mix(sandHash(i + vec2(0, 1)), sandHash(i + vec2(1, 1)), f.x), f.y); }`)
+              return mix(mix(sandHash(i), sandHash(i + vec2(1, 0)), f.x), mix(sandHash(i + vec2(0, 1)), sandHash(i + vec2(1, 1)), f.x), f.y); }
+            // a footprint here and there: how deep (z) and which way its sides lean (xy)
+            vec3 footprint(vec2 p) {
+              vec2 cell = floor(p / 0.95), f = p - (cell + 0.5) * 0.95; float pick = sandHash(cell + 3.7);
+              f -= (vec2(sandHash(cell), sandHash(cell + 9.1)) - 0.5) * 0.35;
+              float turn = pick * 40.0; mat2 m = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)); f = m * f;
+              vec2 e = f / vec2(0.095 + 0.025 * smoothstep(-0.2, 0.2, f.y), 0.25); float d = length(e), deep = 1.0 - smoothstep(0.65, 1.15, d);
+              float rim = smoothstep(0.6, 0.85, d) * (1.0 - smoothstep(0.95, 1.3, d));
+              return vec3((e / max(d, 0.01)) * m * rim, deep);
+            }`)
           .replace("#include <map_fragment>", `
-            vec4 sandA = texture2D(map, vMapUv);
-            vec4 sandB = texture2D(map, mat2(0.8, -0.6, 0.6, 0.8) * vMapUv * 0.27 + 0.31);
-            float sandMix = smoothstep(0.25, 0.75, sandNoise(vMapUv * 0.09));
-            vec4 sandTone = mix(sandA, sandB, sandMix);
-            ${rocky ? `
-            // the ranges: bare granite in place of sand, layered, cut by gullies running down the slopes
-            float rk = clamp(smoothstep(25.0, 200.0, vRockP.y) * 0.85 + (1.0 - normalize(vRockN).y) * 2.4, 0.0, 1.0);
-            vec2 rq = vRockP.xz * 0.03 + vRockP.y * 0.015;
-            float r1 = sandNoise(rq), r2 = sandNoise(rq * 3.3 + 7.0), r3 = sandNoise(rq * 11.0 + 3.0);
-            float strata = 0.5 + 0.5 * sin(vRockP.y * 0.2 + r1 * 5.0);
-            float gully = smoothstep(0.6, 0.92, sandNoise(vec2(vRockP.x * 0.018 + vRockP.z * 0.011, vRockP.y * 0.07)));
-            float scree = smoothstep(0.5, 0.0, abs(normalize(vRockN).y - 0.8)) * 0.15;
-            vec3 rockTone = vec3(0.62 + 0.3 * r1 + 0.16 * r2 + 0.08 * r3) * (0.8 + 0.22 * strata) * (1.0 - 0.32 * gully) + scree;
-            sandTone.rgb = mix(sandTone.rgb, rockTone, rk);` : ""}
-            diffuseColor *= sandTone;`);
+            sandX = dFdx(vMapUv); sandY = dFdy(vMapUv);
+            float piece = sandNoise(vMapUv * 0.47) * 9.0, whole = floor(piece);
+            patchA = vMapUv + sin(vec2(3.1, 7.7) * whole) * 0.5; patchB = vMapUv + sin(vec2(3.1, 7.7) * (whole + 1.0)) * 0.5;
+            patchMix = smoothstep(0.25, 0.75, piece - whole);
+            vec4 sandTone = mix(textureGrad(map, patchA, sandX, sandY), textureGrad(map, patchB, sandX, sandY), patchMix);
+            // drifts of finer, paler sand and darker gravel, some paces across
+            float drift = sandNoise(vMapUv * 0.06 + 5.0) * 0.6 + sandNoise(vMapUv * 0.17) * 0.4;
+            sandTone.rgb = pow(sandTone.rgb, vec3(0.92)) * (1.16 + 0.36 * drift);
+            // broad sweeps of ochre, pale and grey ground, hundreds of paces across and tens
+            float broad = sandNoise(vGround * 0.011 + 2.0);
+            vec4 worn = texture2D(ways, vGround / ${WAYS.toFixed(1)} + 0.5);
+            // past the camp's map the fine changes of tone are too far off to see, and settle to their average
+            worn = mix(worn, vec4(0.0, 0.5, 0.5, 0.5), smoothstep(295.0, 316.0, max(abs(vGround.x), abs(vGround.y))));
+            float near_ = worn.g, gritty = worn.b;
+            sandTone.rgb *= mix(vec3(0.86, 0.80, 0.74), vec3(1.10, 1.05, 0.98), smoothstep(0.2, 0.8, broad * 0.55 + near_ * 0.45));
+            sandTone.rgb = mix(sandTone.rgb, vec3(dot(sandTone.rgb, vec3(0.33))) * vec3(0.96, 0.87, 0.76), smoothstep(0.55, 0.85, gritty * 0.6 + near_ * 0.4) * 0.55);
+            float away = length(vViewPosition);
+            trod = worn.r;
+            // feet grind the crust to fine pale dust and press it smooth
+            float plainness = dot(sandTone.rgb, vec3(0.33));
+            sandTone.rgb = mix(sandTone.rgb * mix(0.86, 1.0, trod), vec3(1.0, 0.85, 0.66) * (0.28 + 0.78 * plainness) * 1.2, trod * 0.72);
+            if (away < 70.0) {
+              float close = (1.0 - smoothstep(30.0, 70.0, away)) * smoothstep(0.1, 0.45, trod + 0.25 * near_);
+              vec3 fa = footprint(vGround), fb = footprint(vGround * 1.07 + 17.3);
+              float busy = smoothstep(0.35, 0.75, worn.a);
+              fa *= step(0.9 - 0.45 * busy, sandHash(floor(vGround / 0.95) + 1.3)) * (0.35 + 0.65 * sandHash(floor(vGround / 0.95) + 8.8)); fb *= step(0.96 - 0.35 * busy, sandHash(floor((vGround * 1.07 + 17.3) / 0.95) + 6.1)) * 0.6;
+              dent = (fa.xy + fb.xy) * close; sandTone.rgb *= 1.0 - 0.17 * max(fa.z, fb.z) * close;
+            }
+            // ash carried out from the altar darkens the ground round it
+            sandTone.rgb = mix(sandTone.rgb, vec3(0.30, 0.28, 0.26), 0.45 * (1.0 - smoothstep(4.5, 9.5, length(vGround - vec2(25.0, 0.0)) + 3.0 * gritty)));
+            diffuseColor *= sandTone;
+            ${rock ? `
+            vec2 vRange = vGround / ${RANGE.toFixed(1)} + 0.5;
+            vec4 granite = texture2D(rockColor, vRange);
+            // the grain of the stone, finer than the picture of the whole range can hold
+            vec2 grain = vRange * 10000.0;
+            float g1 = sandNoise(grain * 0.11), g2 = sandNoise(grain * 0.37 + 9.0), g3 = sandNoise(grain * 1.3 + 4.0);
+            granite.rgb *= 0.72 + 0.28 * g1 + 0.2 * g2 + 0.12 * g3;
+            bareRock = smoothstep(0.05, 0.7, granite.a);
+            // the ranges' own shadow, lit only by the sky
+            diffuseColor.rgb = mix(diffuseColor.rgb, granite.rgb * mix(vec3(0.34, 0.37, 0.45), vec3(1.0), texture2D(rockSlope, vRange).b), bareRock);` : ""}`)
+          .replace("#include <normal_fragment_maps>", `
+            vec3 sandN = mix(textureGrad(normalMap, patchA, sandX, sandY).xyz, textureGrad(normalMap, patchB, sandX, sandY).xyz, patchMix) * 2.0 - 1.0;
+            sandN.xy *= normalScale * (1.0 - 0.55 * trod);
+            normal = normalize(tbn * sandN);
+            normal = normalize(normal + (viewMatrix * vec4(dent.x, 0.0, dent.y, 0.0)).xyz * 0.55);
+            ${rock ? `vec2 lean = texture2D(rockSlope, vRange).xy * 2.0 - 1.0;
+            vec3 rockN = vec3(lean.x, sqrt(max(0.0, 1.0 - dot(lean, lean))), lean.y);
+            normal = normalize(mix(normal, normalize((viewMatrix * vec4(rockN, 0.0)).xyz), bareRock));` : ""}`);
       };
+      m.customProgramCacheKey = () => `sand-${!!rock}`;
       m.needsUpdate = true;
     }
   }).catch(err => console.warn("scanned sand not loaded", err));
+}
+
+// The granite ranges and Sinai (sanctuary-blender/web/ranges.py): mountains raised from noise and worn by rain, as a
+// field of heights, with pictures of their colour and slopes over the whole ground.
+const RANGE = 10000;
+let rangeHeights = null;
+async function loadRanges(renderer) {
+  const [buf, color, slope] = await Promise.all([
+    trackAsset(fetch(assetURL("ranges.bin")).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })),
+    bakedTexture(renderer, "ranges-color.webp", true), bakedTexture(renderer, "ranges-normal.webp", false)
+  ]);
+  color.flipY = slope.flipY = false;
+  color.needsUpdate = slope.needsUpdate = true;
+  const n = new DataView(buf).getUint32(0, true), top = new DataView(buf).getFloat32(4, true), q = new Uint16Array(buf, 8, n * n);
+  rangeHeights = (x, z) => {
+    const u = Math.min(n - 1.001, Math.max(0, (x / RANGE + 0.5) * n - 0.5)), v = Math.min(n - 1.001, Math.max(0, (z / RANGE + 0.5) * n - 0.5));
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * n + i;
+    return ((q[k] * (1 - a) + q[k + 1] * a) * (1 - b) + (q[k + n] * (1 - a) + q[k + n + 1] * a) * b) / 65535 * top;
+  };
+  return { color, slope };
 }
 
 // A rock: a subdivided ball pushed in and out by layered noise, with cracks, a flat bedded base, and
@@ -206,24 +324,6 @@ function drape(kind, s = 1, off = 0, HEM = 0.8, front = 0.62) {
   return g;
 }
 
-// join copies of one indexed geometry (position, normal, uv) into a single geometry
-function mergeGeometries(list) {
-  let nv = 0, ni = 0;
-  for (const g of list) { nv += g.attributes.position.count; ni += g.index.count; }
-  const out = new THREE.BufferGeometry(), idx = new (nv > 65535 ? Uint32Array : Uint16Array)(ni);
-  for (const name of ["position", "normal", "uv"]) {
-    const size = list[0].attributes[name].itemSize, arr = new Float32Array(nv * size);
-    let o = 0;
-    for (const g of list) { arr.set(g.attributes[name].array, o); o += g.attributes[name].array.length; }
-    out.setAttribute(name, new THREE.BufferAttribute(arr, size));
-  }
-  let o = 0, base = 0;
-  for (const g of list) { const a = g.index.array; for (let i = 0; i < a.length; i++) idx[o++] = a[i] + base; base += g.attributes.position.count; }
-  out.setIndex(new THREE.BufferAttribute(idx, 1));
-  out.computeBoundingSphere();
-  return out;
-}
-
 // ---------- noise and terrain ----------
 function hash(i, j) { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453123; return s - Math.floor(s); }
 function vnoise(x, y) {
@@ -239,6 +339,7 @@ const courtDist = (x, z) => Math.max(Math.max(Math.abs(x) - 50, 0), Math.max(Mat
 export function heightAt(x, z) {
   const near = smooth(12, 160, courtDist(x, z));
   let h = near * (fbm(x * 0.006 + 3, z * 0.006 - 7, 4) - 0.45) * 12;
+  if (rangeHeights) return h + rangeHeights(x, z);
   const r = Math.hypot(x, z);
   h += smooth(1300, 3000, r) * (ridged(x * 0.0011, z * 0.0011, 5) * 760 + 30);
   const sd = Math.hypot(x + 2600, z + 950); // Sinai, beyond the tabernacle to the west
@@ -326,6 +427,13 @@ function makeNormals(renderer) {
         }
       }
     }, 2.4),
+    // a board's rounded edges and the slow swell of gold sheet beaten over wood
+    board: N(256, 1024, (g, w, h, px) => {
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const e = Math.min(x, w - 1 - x) / w, round = Math.sqrt(Math.min(1, e / 0.07) * (2 - Math.min(1, e / 0.07)));
+        px(x, y, 0.1 + 0.5 * round + 0.34 * vnoise(x * 0.022, y * 0.011) + 0.1 * vnoise(x * 0.05 + 7, y * 0.027));
+      }
+    }, 5),
     // tanned skins: creased and uneven
     hide: N(128, 128, (g, w, h, px) => {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { px(x, y, ridged(x * 0.05, y * 0.05, 4) + (R() - 0.5) * 0.08); }
@@ -368,16 +476,52 @@ function weave(g, w, h, a = 0.08) {
   for (let x = 0; x < w; x += 2) { g.fillStyle = `rgba(255,255,255,${R() * a})`; g.fillRect(x, 0, 1, h); }
 }
 const BLUE = "#27407f", PURPLE = "#5a2a68", SCARLET = "#a3292b", LINEN = "#ece4d3", GOLDTHREAD = "#d7b25a";
+// A cherub in needlework: a robed figure between two lifted wings, each feather its own row of gold thread,
+// worked over a backing of the curtain's colours. `s` is half the figure's height.
 function cherubMotif(g, cx, cy, s, color) {
-  g.strokeStyle = color; g.lineWidth = Math.max(2, s * 0.09); g.lineCap = "round";
+  const gold = ["#8f6420", "#c8983c", "#ecca78", "#fbe6ab"], old = g.lineCap;
+  g.lineCap = "round"; g.lineJoin = "round";
+  const feather = (x, y, a, l, w, tone) => {
+    g.save(); g.translate(x, y); g.rotate(a);
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(l * 0.3, -w, l * 0.8, -w * 0.9, l, 0); g.bezierCurveTo(l * 0.8, w * 0.65, l * 0.3, w * 0.7, 0, 0);
+    g.fillStyle = gold[tone]; g.fill(); g.lineWidth = Math.max(0.8, s * 0.014); g.strokeStyle = "#5c3c10"; g.stroke();
+    g.beginPath(); g.moveTo(l * 0.06, 0); g.lineTo(l * 0.9, 0); g.strokeStyle = gold[Math.min(3, tone + 1)]; g.stroke();
+    g.restore();
+  };
   for (const d of [-1, 1]) {
-    g.beginPath(); g.moveTo(cx + d * s * 0.12, cy);
-    g.bezierCurveTo(cx + d * s * 0.5, cy - s * 0.9, cx + d * s * 1.2, cy - s * 0.7, cx + d * s * 1.35, cy - s * 0.15); g.stroke();
-    g.beginPath(); g.moveTo(cx + d * s * 0.15, cy + s * 0.1);
-    g.bezierCurveTo(cx + d * s * 0.5, cy - s * 0.4, cx + d * s * 0.95, cy - s * 0.35, cx + d * s * 1.05, cy + s * 0.05); g.stroke();
+    g.save(); g.translate(cx, cy - s * 0.28); g.scale(d, 1);
+    // long flight feathers fanned from the shoulder, then two shorter rows over them
+    for (const [n, from, to, l, w, tone, out] of [[9, -1.28, 0.62, 1.22, 0.085, 1, 0.16], [8, -1.2, 0.5, 0.82, 0.08, 2, 0.14], [6, -1.1, 0.35, 0.48, 0.075, 3, 0.12]])
+      for (let i = n - 1; i >= 0; i--) { const t = i / (n - 1), a = from + (to - from) * t; feather(Math.cos(a) * s * out, Math.sin(a) * s * out * 0.6, a, s * l * (1 - 0.34 * t * t), s * w, tone); }
+    g.restore();
   }
-  g.beginPath(); g.arc(cx, cy - s * 0.12, s * 0.14, 0, Math.PI * 2); g.stroke();
-  g.beginPath(); g.moveTo(cx, cy + s * 0.05); g.lineTo(cx, cy + s * 0.7); g.stroke();
+  // the robe, falling in folds to a banded hem
+  g.beginPath(); g.moveTo(cx - s * 0.15, cy - s * 0.42); g.bezierCurveTo(cx - s * 0.24, cy, cx - s * 0.24, cy + s * 0.5, cx - s * 0.36, cy + s * 0.98);
+  g.quadraticCurveTo(cx, cy + s * 1.08, cx + s * 0.36, cy + s * 0.98); g.bezierCurveTo(cx + s * 0.24, cy + s * 0.5, cx + s * 0.24, cy, cx + s * 0.15, cy - s * 0.42); g.closePath();
+  g.fillStyle = color === GOLDTHREAD ? "#e9dcc0" : color; g.fill(); g.lineWidth = Math.max(1, s * 0.03); g.strokeStyle = gold[1]; g.stroke();
+  g.lineWidth = Math.max(0.8, s * 0.018); g.strokeStyle = "rgba(60,36,20,.5)";
+  for (const k of [-0.6, -0.25, 0.1, 0.45, 0.75]) { g.beginPath(); g.moveTo(cx + k * s * 0.14, cy - s * 0.1); g.quadraticCurveTo(cx + k * s * 0.2, cy + s * 0.5, cx + k * s * 0.34, cy + s * 0.96); g.stroke(); }
+  g.strokeStyle = gold[2]; g.lineWidth = s * 0.06; g.beginPath(); g.moveTo(cx - s * 0.33, cy + s * 0.9); g.quadraticCurveTo(cx, cy + s * 1.0, cx + s * 0.33, cy + s * 0.9); g.stroke();
+  g.strokeStyle = color === GOLDTHREAD ? SCARLET : gold[2]; g.lineWidth = s * 0.07; g.beginPath(); g.moveTo(cx - s * 0.18, cy - s * 0.02); g.lineTo(cx + s * 0.18, cy - s * 0.02); g.stroke();
+  // sleeves brought together before the breast
+  g.strokeStyle = color === GOLDTHREAD ? "#f5ebd4" : color; g.lineWidth = s * 0.12;
+  for (const d of [-1, 1]) { g.beginPath(); g.moveTo(cx + d * s * 0.16, cy - s * 0.34); g.quadraticCurveTo(cx + d * s * 0.24, cy - s * 0.12, cx + d * s * 0.03, cy - s * 0.2); g.stroke(); }
+  // head and hair
+  g.fillStyle = "#4a2f16"; g.beginPath(); g.ellipse(cx, cy - s * 0.62, s * 0.155, s * 0.185, 0, 0, 7); g.fill();
+  g.fillStyle = "#d9a877"; g.beginPath(); g.ellipse(cx, cy - s * 0.59, s * 0.105, s * 0.145, 0, 0, 7); g.fill();
+  g.strokeStyle = gold[2]; g.lineWidth = s * 0.035; g.beginPath(); g.arc(cx, cy - s * 0.64, s * 0.14, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+  g.lineCap = old;
+}
+// a running border of palm leaves and buds in gold thread, between two cords
+function palmBorder(g, w, y, h, ground) {
+  g.fillStyle = ground; g.fillRect(0, y, w, h);
+  g.fillStyle = "#c8983c"; g.fillRect(0, y + h * 0.05, w, h * 0.06); g.fillRect(0, y + h * 0.89, w, h * 0.06);
+  const n = Math.round(w / (h * 1.1)), step = w / n;
+  for (let i = 0; i < n; i++) {
+    const x = (i + 0.5) * step;
+    for (let k = -3; k <= 3; k++) { g.save(); g.translate(x, y + h * 0.8); g.rotate(k * 0.36); g.fillStyle = k % 2 ? "#c8983c" : "#ecca78"; g.beginPath(); g.ellipse(0, -h * 0.3, h * 0.055, h * 0.27, 0, 0, 7); g.fill(); g.restore(); }
+    g.fillStyle = "#e9dcc0"; g.beginPath(); g.arc(x + step / 2, y + h * 0.62, h * 0.1, 0, 7); g.fill();
+  }
 }
 
 function makeTextures(renderer) {
@@ -409,12 +553,19 @@ function makeTextures(renderer) {
       }
       weave(g, w, h, 0.09);
     }),
-    veil: T(512, 1024, (g, w, h) => {
-      g.fillStyle = BLUE; g.fillRect(0, 0, w, h);
-      g.fillStyle = PURPLE; g.fillRect(0, 0, w, 60); g.fillRect(0, h - 60, w, 60);
-      g.fillStyle = SCARLET; g.fillRect(0, 60, w, 18); g.fillRect(0, h - 78, w, 18);
-      for (let y = 210; y < h - 120; y += 250) for (let x = 128; x < w; x += 256) cherubMotif(g, x, y, 70, GOLDTHREAD);
-      weave(g, w, h, 0.1);
+    veil: T(1024, 2048, (g, w, h) => {
+      // blue, with purple and scarlet worked through it in wide soft bands
+      const ground = g.createLinearGradient(0, 0, w, 0);
+      for (const [k, c] of [[0, "#263f86"], [0.3, "#2b4690"], [0.5, "#4c2c6c"], [0.7, "#2b4690"], [1, "#263f86"]]) ground.addColorStop(k, c);
+      g.fillStyle = ground; g.fillRect(0, 0, w, h);
+      palmBorder(g, w, 0, 130, "#8e2328"); palmBorder(g, w, h - 170, 170, "#8e2328");
+      g.fillStyle = "#4f2763"; g.fillRect(0, 130, w, 46); g.fillRect(0, h - 216, w, 46);
+      // the bands fall behind the four pillars, and the cherubim stand whole in the bays between them
+      for (const x of [w / 4, w * 3 / 4]) { g.fillStyle = "rgba(150,38,42,.9)"; g.fillRect(x - 12, 176, 24, h - 392); g.fillStyle = "#c8983c"; g.fillRect(x - 16, 176, 4, h - 392); g.fillRect(x + 12, 176, 4, h - 392); }
+      const rows = 4, top = 176, tall = (h - 392) / rows;
+      for (let j = 0; j < rows; j++) for (const x of [0, w / 2, w]) cherubMotif(g, x, top + (j + 0.52) * tall, tall * 0.36, GOLDTHREAD);
+      for (let j = 0; j <= rows; j++) for (const x of [w / 4, w * 3 / 4]) { g.fillStyle = "#ecca78"; g.beginPath(); g.arc(x, top + j * tall, 15, 0, 7); g.fill(); }
+      weave(g, w, h, 0.13);
     }),
     ceiling: T(512, 512, (g, w, h) => {
       g.fillStyle = "#e7dcc6"; g.fillRect(0, 0, w, h);
@@ -438,13 +589,14 @@ function makeTextures(renderer) {
       for (let y = 0; y < 3; y++) for (let x = 0; x < 2; x++) cherubMotif(g, 170 + x * 172, 110 + y * 170 + (x % 2) * 60, 62, c[(x + y) % 3]);
       weave(g, w, h, 0.08);
     }),
-    goldBoard: T(128, 512, (g, w, h) => {
-      const grd = g.createLinearGradient(0, 0, w, 0);
-      grd.addColorStop(0, "#a87c2a"); grd.addColorStop(0.08, "#e4bd60"); grd.addColorStop(0.5, "#f1d27e"); grd.addColorStop(0.92, "#d6aa4c"); grd.addColorStop(1, "#8e6520");
-      g.fillStyle = grd; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 240; i++) { g.fillStyle = R() < 0.5 ? `rgba(255,240,200,${R() * 0.1})` : `rgba(110,70,15,${R() * 0.1})`; g.fillRect(R() * w, 0, 1 + R() * 2, h); }
-      g.fillStyle = "rgba(50,32,8,.85)"; g.fillRect(0, 0, 2, h); g.fillRect(w - 2, 0, 2, h);
-      g.fillStyle = "rgba(80,50,10,.35)"; g.fillRect(0, h * 0.5 - 6, w, 12);
+    goldBoard: T(256, 1024, (g, w, h) => {
+      g.fillStyle = "#ffdf92"; g.fillRect(0, 0, w, h);
+      // thin sheets lapped over the wood, each beaten a little differently
+      for (let y = 0, k = 0; y < h; k++) { const t = 120 + hash(k, 3) * 90, v = hash(k, 8); g.fillStyle = v < 0.5 ? `rgba(150,92,20,${0.05 + v * 0.16})` : `rgba(255,236,180,${(v - 0.5) * 0.3})`; g.fillRect(0, y, w, t); g.fillStyle = "rgba(110,64,10,.35)"; g.fillRect(0, y, w, 2); y += t; }
+      for (let i = 0; i < 500; i++) { const r = 6 + R() * 34; g.fillStyle = R() < 0.5 ? `rgba(255,240,200,${R() * 0.07})` : `rgba(140,84,18,${R() * 0.08})`; g.beginPath(); g.ellipse(R() * w, R() * h, r * 0.6, r, 0, 0, 7); g.fill(); }
+      const edge = g.createLinearGradient(0, 0, w, 0);
+      for (const [k, c] of [[0, "rgba(30,14,2,.95)"], [0.02, "rgba(60,32,6,.7)"], [0.07, "rgba(90,50,10,0)"], [0.93, "rgba(90,50,10,0)"], [0.98, "rgba(60,32,6,.7)"], [1, "rgba(30,14,2,.95)"]]) edge.addColorStop(k, c);
+      g.fillStyle = edge; g.fillRect(0, 0, w, h);
     }),
     skin: T(512, 512, (g, w, h) => {
       g.fillStyle = "#3a3029"; g.fillRect(0, 0, w, h);
@@ -517,6 +669,20 @@ function fabric(w, h, amp = 0.08, freq = 2.4, seg) {
   return g;
 }
 
+// a heavy curtain gathered along its top: pleats of uneven width that open and soften as they fall
+function gathered(w, h, pleats, deep) {
+  const g = new THREE.PlaneGeometry(w, h, 150, 26), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const u = p.getX(i) / w + 0.5, v = 0.5 - p.getY(i) / h;
+    const a = (u * pleats + 0.35 * Math.sin(u * 9.1) + 0.22 * Math.sin(u * 23 + 1)) * Math.PI * 2 + 0.5 * Math.sin(v * 3 + u * 7) * v;
+    const wave = Math.sin(a), fold = Math.sign(wave) * Math.pow(Math.abs(wave), 0.75);
+    p.setZ(i, fold * deep * (0.55 + 0.45 * v) * (0.75 + 0.25 * Math.sin(u * 13 + 2)) + Math.sin(a * 2 + 1) * deep * 0.16 * (1 - v));
+    p.setX(i, p.getX(i) + Math.cos(a) * deep * 0.3 * Math.min(1, u * 12, (1 - u) * 12));
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 // a simple sky dome: deep blue above, warm haze at the horizon, a glow around the sun
 function makeSky() {
   const mat = new THREE.ShaderMaterial({
@@ -529,12 +695,13 @@ function makeSky() {
       horizon: { value: new THREE.Color(0xdad8cf) },
       sunColor: { value: new THREE.Color(0xfff1d6) },
       sunDir: { value: SUN_DIR.clone() },
-      cloudColor: { value: new THREE.Color(0xfbf6ee) }
+      cloudColor: { value: new THREE.Color(0xfbf6ee) },
+      stars: { value: 0 }
     },
     vertexShader: "varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }",
     // a deep sky overhead that pales toward a hazy horizon, a soft glow round the sun and a thin
     // layer of high wispy cloud, the way a dry desert sky looks
-    fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 sunColor; uniform vec3 sunDir; uniform vec3 cloudColor; varying vec3 vDir;
+    fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 sunColor; uniform vec3 sunDir; uniform vec3 cloudColor; uniform float stars; varying vec3 vDir;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -547,6 +714,18 @@ function makeSky() {
           float wisp = fbm(uv * vec2(1.0, 3.2) + vec2(3.1, 7.7));
           float cl = smoothstep(0.52, 0.82, wisp) * smoothstep(0.02, 0.2, h) * 0.55;
           c = mix(c, cloudColor * (0.92 + 0.35 * pow(s, 4.0)), cl);
+        }
+        if (stars > 0.01 && d.y > 0.0) { // the stars of a desert night, a few bright and many faint, and the pale band across them
+          vec3 a = abs(d); vec2 f = a.y > a.x && a.y > a.z ? d.xz / a.y : a.x > a.z ? d.yz / a.x + 7.0 : d.xy / a.z + 19.0;
+          float band = exp(-pow(dot(d, normalize(vec3(0.62, 0.35, -0.7))) * 4.2, 2.0)) * (0.45 + 0.8 * fbm(f * 5.0 + 3.0)), glow = 0.0;
+          for (int k = 0; k < 2; k++) {
+            float size = k == 0 ? 46.0 : 105.0; vec2 g = f * size, i = floor(g), q = fract(g) - 0.5;
+            float pick = hash(i + float(k) * 31.0);
+            vec2 off = (vec2(hash(i + 5.3), hash(i + 9.1)) - 0.5) * 0.7;
+            float big = k == 0 ? 0.1 : 0.15, there = step(k == 0 ? 0.80 : 0.74 - band * 0.22, pick);
+            glow += there * smoothstep(big, 0.0, length(q - off)) * (k == 0 ? 0.5 + 1.6 * pow(hash(i + 2.7), 5.0) : 0.35 + 0.3 * hash(i + 1.9));
+          }
+          c += stars * smoothstep(0.0, 0.25, d.y) * (vec3(0.92, 0.95, 1.05) * glow + vec3(0.085, 0.085, 0.12) * band);
         }
         c += sunColor * (pow(s, 900.0) * 3.0 + pow(s, 64.0) * 0.18 + pow(s, 8.0) * 0.16);
         gl_FragColor = vec4(c, 1.0);
@@ -578,13 +757,13 @@ export function buildWorld({ renderer, scene, layers, register }) {
   const sky = makeSky();
   scene.add(sky);
   // the haze thickens with distance, so the far ranges fade blue-grey into the sky as they do in dry air
-  scene.fog = new THREE.FogExp2(0xd2d3cf, 0.00034);
+  scene.fog = new THREE.FogExp2(0xcbd0d2, 0.00026);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   envScene.add(makeSky());
   scene.environment = pmrem.fromScene(envScene, 0.02).texture;
   scene.environmentIntensity = 0.55;
-  const hemi = new THREE.HemisphereLight(0xe4ecf6, 0x9a7650, 0.55);
+  const hemi = new THREE.HemisphereLight(0xe4ecf6, 0xb08a60, 0.8);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffe0b4, 2.7);
   sun.position.copy(SUN_DIR).multiplyScalar(300);
@@ -596,20 +775,44 @@ export function buildWorld({ renderer, scene, layers, register }) {
   sun.shadow.normalBias = 0.06;
   scene.add(sun, sun.target);
 
+  // What polished metal sees: a warm room of light with bright openings and dark corners. Gold lit only by an even
+  // sky looks like brown paint; it is the contrast in its reflections that makes it gold.
+  const shine = (() => {
+    const room = new THREE.Scene();
+    const wall = (c, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0], c[1], c[2]), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: "varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "varying vec3 d; void main() { float h = normalize(d).y; vec3 c = mix(vec3(0.17, 0.12, 0.07), vec3(0.80, 0.70, 0.50), smoothstep(-0.5, 0.05, h)); c = mix(c, vec3(0.36, 0.33, 0.29), smoothstep(0.1, 0.7, h)); gl_FragColor = vec4(c, 1.0); }" }));
+    room.add(dome);
+    wall([5.5, 4.4, 2.9], 14, 26, 30, 8, 12); wall([4.2, 3.3, 2.2], 9, 22, -28, 10, 16); wall([3.4, 2.9, 2.2], 26, 8, 4, 30, -8);
+    wall([4.4, 3.4, 2.1], 10, 24, -14, 6, -30); wall([3.2, 2.4, 1.5], 8, 18, 22, 4, -24); wall([0.05, 0.03, 0.02], 10, 30, 8, 6, 32); wall([0.05, 0.03, 0.02], 12, 30, -32, 4, -8);
+    return pmrem.fromScene(room, 0.03).texture;
+  })();
   const M = {
     // cloth has a soft sheen at grazing angles and a visible weave; metals are hand-beaten, not machined
     linen: (rx, ry, dusty = false) => new THREE.MeshPhysicalMaterial({ map: rep(dusty ? tex.linenDusty : tex.linen, rx, ry), ...bump(nrm.weave, rx * 8, ry * 8, 0.55), roughness: 0.92, sheen: 0.6, sheenRoughness: 0.75, sheenColor: 0xfff6e6, side: THREE.DoubleSide }),
     screen: rx => new THREE.MeshPhysicalMaterial({ map: rep(tex.screen, rx, 1), ...bump(nrm.weave, rx * 16, 16, 0.6), roughness: 0.88, sheen: 0.7, sheenRoughness: 0.7, sheenColor: 0xf3e6d0, side: THREE.DoubleSide }),
-    gold: new THREE.MeshStandardMaterial({ color: 0xe6b95a, ...bump(nrm.hammered, 1, 1, 0.18), metalness: 1, roughness: 0.26, envMapIntensity: 0.9 }),
-    goldIn: new THREE.MeshStandardMaterial({ color: 0xe8bb5c, ...bump(nrm.hammered, 1, 1, 0.18), metalness: 1, roughness: 0.3, envMapIntensity: 0.32 }),
-    silver: new THREE.MeshStandardMaterial({ color: 0xd8dade, ...bump(nrm.hammered, 1, 1, 0.2), metalness: 1, roughness: 0.32 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xffc55e, ...bump(nrm.hammered, 1, 1, 0.22), metalness: 1, roughness: 0.27, envMap: shine, envMapIntensity: 0.85 }),
+    goldIn: new THREE.MeshStandardMaterial({ color: 0xffc55e, ...bump(nrm.hammered, 1, 1, 0.2), metalness: 1, roughness: 0.28, envMap: shine, envMapIntensity: 0.5 }),
+    silver: new THREE.MeshStandardMaterial({ color: 0xe9e4da, ...bump(nrm.hammered, 1, 1, 0.3), metalness: 0.8, roughness: 0.42, envMapIntensity: 1.3 }),
     bronze: new THREE.MeshStandardMaterial({ map: tex.bronze, color: 0xffffff, ...bump(nrm.hammered, 2, 2, 0.45), metalness: 0.85, roughness: 0.5 }),
     wood: new THREE.MeshStandardMaterial({ map: tex.wood, ...bump(nrm.grain, 1, 1, 0.5), roughness: 0.8 }),
     skin: new THREE.MeshStandardMaterial({ map: rep(tex.skin, 4, 2), ...bump(nrm.hide, 8, 4, 0.7), roughness: 0.95, side: THREE.DoubleSide }),
     ram: new THREE.MeshStandardMaterial({ color: 0x7a2a20, roughness: 0.85, side: THREE.DoubleSide }),
-    bread: new THREE.MeshStandardMaterial({ color: 0xcdb58e, roughness: 0.95 }), // unleavened fine flour, baked pale (Leviticus 24:5)
+    bread: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), // unleavened fine flour, baked pale (Leviticus 24:5)
     rope: new THREE.LineBasicMaterial({ color: 0x5b4a38, transparent: true, opacity: 0.7 })
   };
+
+  // thin cloth glows with the light behind it, whichever way its folds turn
+  function lightThrough(m, amount) {
+    m.onBeforeCompile = sh => {
+      sh.fragmentShader = sh.fragmentShader.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+        #if NUM_DIR_LIGHTS > 0
+          { float facing = abs(dot(normal, directionalLights[0].direction));
+            reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * RECIPROCAL_PI * ${amount.toFixed(2)} * (0.35 + 0.65 * facing); }
+        #endif`);
+    };
+    m.customProgramCacheKey = () => `through-${amount}`;
+  }
 
   // aged bronze (make_bronze.py): hammered, sooted from the fire above, patina in the dents; metal only where it is clean
   const bronzeMats = [M.bronze];
@@ -632,6 +835,69 @@ export function buildWorld({ renderer, scene, layers, register }) {
     m.material = hidden;
   }
 
+  // Many copies of one thing (tents, trees, stones). Only those the camera can see are handed to the graphics
+  // chip, and the further ones in a lighter shape, so a phone has the power to draw what is in view at full
+  // sharpness. `lods` lists the shapes from near to far: [used from this distance, geometry].
+  const crowds = [];
+  function crowd(source, lods = [[0, source.geometry]], { margin = 6, smallest = 0.0011 } = {}) {
+    source.updateWorldMatrix(true, false);
+    source.geometry.computeBoundingSphere();
+    const ball = source.geometry.boundingSphere, n = source.count, m = new THREE.Matrix4(), c = new THREE.Vector3();
+    const balls = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      m.fromArray(source.instanceMatrix.array, i * 16).premultiply(source.matrixWorld);
+      c.copy(ball.center).applyMatrix4(m);
+      balls.set([c.x, c.y, c.z, ball.radius * m.getMaxScaleOnAxis()], i * 4);
+    }
+    const everywhere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+    const meshes = lods.map(([, geometry], k) => {
+      const im = k ? new THREE.InstancedMesh(geometry, source.material, n) : source;
+      if (k) {
+        im.castShadow = source.castShadow; im.receiveShadow = source.receiveShadow;
+        im.position.copy(source.position); im.quaternion.copy(source.quaternion); im.scale.copy(source.scale);
+        if (source.instanceColor) im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+        source.parent.add(im);
+      }
+      im.frustumCulled = false; im.boundingSphere = everywhere;
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      if (im.instanceColor) im.instanceColor.setUsage(THREE.DynamicDrawUsage);
+      return im;
+    });
+    crowds.push({ n, balls, margin, smallest, meshes, from: lods.map(l => l[0]), mats: source.instanceMatrix.array.slice(), cols: source.instanceColor?.array.slice() });
+    return meshes;
+  }
+  const seen = { at: new THREE.Vector3(1e9, 0, 0), eye: new THREE.Vector3(), turn: new THREE.Quaternion(), lens: new THREE.Matrix4(), frustum: new THREE.Frustum(), m: new THREE.Matrix4() };
+  function thinCrowds(camera) {
+    camera.updateMatrixWorld();
+    const at = seen.eye.setFromMatrixPosition(camera.matrixWorld), turn = camera.quaternion;
+    if (crowds.length === seen.count && at.distanceToSquared(seen.at) < 0.5 && Math.abs(turn.dot(seen.turn)) > 0.99996 && camera.projectionMatrix.equals(seen.lens)) return;
+    seen.count = crowds.length;
+    seen.at.copy(at); seen.turn.copy(turn); seen.lens.copy(camera.projectionMatrix);
+    // a little wider than the real view, so nothing is missing at the edge before the next check
+    const planes = seen.frustum.setFromProjectionMatrix(seen.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).planes;
+    for (const c of crowds) {
+      const counts = c.meshes.map(() => 0), b = c.balls;
+      for (let i = 0; i < c.n; i++) {
+        const x = b[i * 4], y = b[i * 4 + 1], z = b[i * 4 + 2], rad = b[i * 4 + 3];
+        const d = Math.hypot(x - at.x, y - at.y, z - at.z);
+        if (rad < d * c.smallest) continue; // smaller than a dot
+        const reach = -(rad + c.margin + d * 0.04);
+        let out = false;
+        for (let p = 0; p < 4 && !out; p++) { const q = planes[p]; out = q.normal.x * x + q.normal.y * y + q.normal.z * z + q.constant < reach; }
+        if (out) continue;
+        let k = c.from.length - 1;
+        while (k && d < c.from[k]) k--;
+        const im = c.meshes[k], to = counts[k]++;
+        for (let e = 0; e < 16; e++) im.instanceMatrix.array[to * 16 + e] = c.mats[i * 16 + e];
+        if (c.cols) for (let e = 0; e < 3; e++) im.instanceColor.array[to * 3 + e] = c.cols[i * 3 + e];
+      }
+      c.meshes.forEach((im, k) => {
+        im.count = counts[k]; im.visible = counts[k] > 0;
+        for (const [a, size] of [[im.instanceMatrix, 16], [im.instanceColor, 3]]) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, counts[k] * size); a.needsUpdate = true; }
+      });
+    }
+  }
+
   function mesh(geo, mat, x = 0, y = 0, z = 0, parent = env, id = null, shadow = true) {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
@@ -644,10 +910,19 @@ export function buildWorld({ renderer, scene, layers, register }) {
 
   // ---------- terrain ----------
   {
-    const size = 10000, seg = 360;
+    const size = RANGE, seg = 384;
     const g = new THREE.PlaneGeometry(size, size, seg, seg);
     g.rotateX(-Math.PI / 2);
     const p = g.attributes.position;
+    // closer points where the mountains stand, fewer beyond them
+    const half = seg / 2, steps = [0];
+    for (let k = 1; k <= half; k++) { const d = steps[k - 1]; steps.push(d + (d < 1250 ? 25 : d < 3700 ? 22 : 80)); }
+    const fit = size / 2 / steps[half], place = k => (k < half ? -steps[half - k] : steps[k - half]) * fit;
+    const ug = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      const x = place(i % (seg + 1)), z = place(Math.floor(i / (seg + 1)));
+      p.setX(i, x); p.setZ(i, z); ug.setXY(i, x / size + 0.5, 0.5 - z / size);
+    }
     for (let i = 0; i < p.count; i++) p.setY(i, heightAt(p.getX(i), p.getZ(i)));
     g.computeVertexNormals();
     const n = g.attributes.normal;
@@ -666,10 +941,39 @@ export function buildWorld({ renderer, scene, layers, register }) {
       col.set([c.r, c.g, c.b], i * 3);
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    const t = mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: rep(tex.sand, 520, 520), ...bump(nrm.sand, 1040, 1040, 0.42), roughness: 1 }), 0, 0, 0, env, null, false);
+    const t = mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, map: rep(tex.sand, 520, 520), ...bump(nrm.sand, 1040, 1040, 0.42), roughness: 1 }), 0, 0, 0, env, null, false);
     t.receiveShadow = true;
+    // cut into squares that share one set of points, so the squares behind the camera are never drawn
+    const cut = 12, side = seg / cut, all = g.index.array, v = V(), squares = [];
+    for (let a = 0; a < cut; a++) for (let b = 0; b < cut; b++) {
+      const own = new Uint32Array(side * side * 6);
+      for (let row = 0; row < side; row++) {
+        const start = ((a * side + row) * seg + b * side) * 6;
+        own.set(all.subarray(start, start + side * 6), row * side * 6);
+      }
+      const square = new THREE.BufferGeometry();
+      for (const name of ["position", "normal", "uv", "color"]) square.setAttribute(name, g.attributes[name]);
+      square.setIndex(new THREE.BufferAttribute(own, 1));
+      const measure = () => {
+        const box = new THREE.Box3();
+        for (const i of own) box.expandByPoint(v.fromBufferAttribute(p, i));
+        square.boundingBox = box;
+        square.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+      };
+      measure(); squares.push(measure);
+      const part = new THREE.Mesh(square, t.material);
+      part.receiveShadow = true;
+      t.add(part);
+    }
     // a scan tile of about three cubits: a metre and a half of real ground
-    scannedSand(renderer, [t.material], () => [3300, 3300], true);
+    const ranges = loadRanges(renderer).then(rock => {
+      for (let i = 0; i < p.count; i++) p.setY(i, heightAt(p.getX(i), p.getZ(i)));
+      g.computeVertexNormals();
+      p.needsUpdate = g.attributes.normal.needsUpdate = true;
+      for (const measure of squares) measure();
+      return rock;
+    }).catch(err => { console.warn("ranges not loaded", err); return null; });
+    scannedSand(renderer, [t.material], () => [3300, 3300], ranges);
   }
 
   // ---------- the court ----------
@@ -685,6 +989,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
   let cutawayOn = false, sheetsOnly = false;
   const showPiece = m => { m.visible = !(cutawayOn && cutaway.includes(m)) && !(sheetsOnly && hangsDown.has(m)); };
   const court = layers.get("court"); peel.court.push(court);
+  let gateRail;
   {
     const ground = mesh(new THREE.PlaneGeometry(100, 50), new THREE.MeshStandardMaterial({ map: rep(tex.sand, 8, 4), color: 0xeee6d8, ...bump(nrm.sand, 7, 3.5, 0.12), roughness: 1 }), 0, 0.03, 0, env, null, false);
     scannedSand(renderer, [ground.material], () => [33, 16.5]);
@@ -699,7 +1004,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
     const n = posts.length;
     const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.22, 5, 10), M.wood, n);
     const baseI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.7, 0.45, 0.7), M.bronze, n);
-    const capI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.24, 0.35, 12), M.silver, n);
+    const capI = new THREE.InstancedMesh(new THREE.LatheGeometry([[0.205, -0.62], [0.25, -0.6], [0.25, -0.5], [0.205, -0.48], [0.205, -0.2], [0.27, -0.17], [0.28, -0.1], [0.225, -0.05], [0.25, 0.02], [0.33, 0.1], [0.335, 0.17], [0.27, 0.22], [0.2, 0.3], [0.1, 0.36], [0, 0.375]].map(([x, y]) => new THREE.Vector2(x, y)), 14), M.silver, n);
     const m4 = new THREE.Matrix4();
     const ropePts = [];
     posts.forEach(([x, z], i) => {
@@ -720,21 +1025,33 @@ export function buildWorld({ renderer, scene, layers, register }) {
     hang(15, 50, -17.5, -Math.PI / 2); hang(15, 50, 17.5, -Math.PI / 2);
     // the baked bay (Blender: folds gathered under the hooks, a dusty foot) repeats once between each pair of pillars
     loadBaked(renderer, "hanging").then(({ geometry, material }) => {
-      const linen = new THREE.MeshPhysicalMaterial({ map: material.map, normalMap: material.normalMap, aoMap: material.aoMap, roughnessMap: material.roughnessMap, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 1, sheen: 0.5, sheenRoughness: 0.8, sheenColor: 0xfff3e0, side: THREE.DoubleSide });
+      const linen = new THREE.MeshPhysicalMaterial({ map: material.map, normalMap: material.normalMap, aoMap: material.aoMap, roughnessMap: material.roughnessMap, normalScale: new THREE.Vector2(0.8, 0.8), aoMapIntensity: 0.55, roughness: 1, sheen: 0.35, sheenRoughness: 0.8, sheenColor: 0xfff3e0, side: THREE.DoubleSide });
+      lightThrough(linen, 0.5);
       for (const [m, w] of hangings) {
-        const n = Math.round(w / 5), parts = [];
-        for (let i = 0; i < n; i++) parts.push(geometry.clone().translate((i - (n - 1) / 2) * 5, 0, 0));
-        dressWith(m, mergeGeometries(parts), linen);
+        const n = Math.round(w / 5), bays = new THREE.InstancedMesh(geometry, linen, n), at = new THREE.Matrix4();
+        for (let i = 0; i < n; i++) bays.setMatrixAt(i, at.makeTranslation((i - (n - 1) / 2) * 5, 0, 0));
+        bays.castShadow = m.castShadow; bays.receiveShadow = true;
+        m.add(bays);
+        m.material = hidden;
+        crowd(bays, undefined, { margin: 8 });
       }
     }).catch(err => console.warn("baked hanging not loaded", err));
     const rod = new THREE.CylinderGeometry(0.05, 0.05, 1, 6);
     for (const [l, x, z, ry] of [[100, 0, -25, 0], [100, 0, 25, 0], [50, -50, 0, Math.PI / 2], [15, 50, -17.5, Math.PI / 2], [15, 50, 17.5, Math.PI / 2], [20, 50, 0, Math.PI / 2]]) {
       const r = mesh(rod, M.silver, x, 5.02, z, court, "posts"); r.scale.y = l; r.rotation.set(0, ry, Math.PI / 2);
+      // the rail over the gate thins away while the eye passes close above or below it
+      if (l === 20) { r.material = M.silver.clone(); r.material.transparent = true; gateRail = r; }
     }
   }
 
+  function clearRail(eye) {
+    const far = Math.hypot(eye.x - 50, eye.y - 5.02, Math.max(0, Math.abs(eye.z) - 10));
+    gateRail.material.opacity = THREE.MathUtils.smoothstep(far, 3, 8);
+    gateRail.visible = gateRail.material.opacity > 0.01;
+  }
+
   // curtains that can be drawn aside: two halves on pivots
-  function splitCurtain(width, height, mat, x, y, z, folds, parent, id) {
+  function splitCurtain(width, height, mat, x, y, z, folds, parent, id, heavy = null) {
     const halves = [];
     for (const side of [-1, 1]) {
       const geo = fabric(width / 2, height, folds, 3.2, 60);
@@ -745,6 +1062,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
       const m = new THREE.Mesh(geo, mat);
       m.castShadow = true; m.receiveShadow = true;
       m.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2;
+      if (heavy) dressWith(m, heavy, mat);
       pivot.add(m);
       register(id, m);
       occluders.push(m);
@@ -905,7 +1223,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
       m.castShadow = true;
     }).catch(err => console.warn("baked altar not loaded", err));
   }
-  const altarLight = new THREE.PointLight(0xff8a3a, 40, 22, 1.8); altarLight.position.set(0, 4.6, 0); altar.add(altarLight);
+  const altarLight = new THREE.PointLight(0xffb352, 13, 18, 1.8); altarLight.position.set(0, 4.6, 0); altar.add(altarLight);
   for (let i = 0; i < 11; i++) {
     const f = new THREE.Mesh(flameGeo, flameMaterial(R()));
     const big = i < 4;
@@ -915,13 +1233,88 @@ export function buildWorld({ renderer, scene, layers, register }) {
     altar.add(f); altarFlames.push(f);
   }
 
+  // The film's fire in place of the drawn one: a gas simulation seen from the side (bake_fire.py), 36 frames
+  // that loop, each melting into the next; two sheets at different moments give it depth. Under it, the wood laid
+  // in order (Leviticus 1:7), real bark charred black with the heat glowing in its cracks.
+  const simFlames = [];
+  trackAsset(Promise.all([
+    new THREE.TextureLoader().loadAsync(assetURL("fire-sheet.webp")),
+    new THREE.TextureLoader().loadAsync(assetURL("bark-normal.webp")),
+    new GLTFLoader().loadAsync(assetURL("altar-wood.glb"))
+  ])).then(([sheet, bark, crib]) => {
+    const M_ = 1 / 0.457; // metres to cubits
+    for (const o of [...altar.children]) if (o.userData.fire) altar.remove(o);
+    altarFlames.length = 0;
+    bark.wrapS = bark.wrapT = THREE.RepeatWrapping; bark.anisotropy = 4;
+    const char = new THREE.MeshStandardMaterial({ color: 0x1d1613, roughness: 0.95, normalMap: bark, normalScale: new THREE.Vector2(1.6, 1.6) });
+    char.onBeforeCompile = sh => {
+      sh.uniforms.uTime = fireTime;
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWood;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvWood = position;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vWood; uniform float uTime;\n${FIRE_NOISE}`)
+        .replace("#include <emissivemap_fragment>", `
+          // hottest low down and in the middle; grey ash on the tops that have burned longest
+          float low = 1.0 - smoothstep(0.08, 0.42, vWood.y), mid = 1.0 - smoothstep(0.35, 0.8, length(vWood.xz));
+          vec2 g = vNormalMapUv * vec2(9.0, 7.0);
+          vec2 cr = cells(g + (fbm(g * 0.6) - 0.5) * 1.5);
+          float crack = (1.0 - smoothstep(0.0, 0.07, cr.y - cr.x)) * smoothstep(0.35, 0.65, fbm(g * 0.45 + 7.0));
+          float breath = fbm(vWood.xz * 4.0 + vec2(uTime * 0.12, -uTime * 0.09));
+          float hot = crack * smoothstep(0.4, 0.95, breath + 0.4 * low + 0.25 * mid - 0.15) + 0.35 * low * mid * smoothstep(0.45, 0.8, breath);
+          totalEmissiveRadiance += mix(vec3(0.5, 0.05, 0.005), vec3(2.6, 0.75, 0.12), hot) * hot * 1.1;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.24, 0.225, 0.21), smoothstep(0.55, 0.8, fbm(vWood.xz * 9.0 + 3.0)) * (1.0 - hot) * 0.55);`);
+    };
+    let wood = null;
+    crib.scene.traverse(o => { if (o.isMesh) wood = o.geometry; });
+    const pile = mesh(wood, char, 0, 3.0, 0, altar, "altar", false);
+    pile.scale.setScalar(M_); pile.castShadow = true; pile.receiveShadow = true; pile.userData.fire = true;
+    sheet.generateMipmaps = false; sheet.minFilter = THREE.LinearFilter;
+    for (const [depth, shift, flip, size] of [[-0.55, 11, -1, 0.96], [0.35, 0, 1, 1.0]]) {
+      const f = new THREE.Mesh(flameGeo, new THREE.ShaderMaterial({
+        uniforms: { uTime: fireTime, sheet: { value: sheet }, shift: { value: shift }, flip: { value: flip } },
+        transparent: true, depthWrite: false, side: THREE.DoubleSide,
+        blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, // light over a little of its own haze
+        vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `uniform float uTime, shift, flip; uniform sampler2D sheet; varying vec2 vUv;
+          vec3 frame(float n, vec2 p) { n = mod(n, 36.0); float c = mod(n, 6.0), r = floor(n / 6.0);
+            vec3 s = texture2D(sheet, (vec2(c, 5.0 - r) + p) / 6.0).rgb; return s * s; }
+          void main() {
+            vec2 p = vec2(0.5 + (vUv.x - 0.5) * flip, vUv.y);
+            p = clamp(p, 0.012, 0.988);
+            float t = uTime * 12.0 + shift, n = floor(t);
+            vec3 c = mix(frame(n, p), frame(n + 1.0, p), fract(t));
+            c *= smoothstep(0.03, 0.2, vUv.y);
+            // the brightest parts run to yellow and white, as fire does to the eye
+            vec3 light = c * vec3(3.0, 3.5, 3.2) + vec3(0.5, 0.45, 0.22) * pow(c.r, 2.5);
+            gl_FragColor = vec4(light, clamp(c.r * 0.75, 0.0, 0.6));
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }`
+      }));
+      f.position.set(0, 2.86, 0); f.scale.set(1.76 * M_ * size, 1.76 * M_ * size, 1);
+      f.userData = { fire: true, depth }; f.renderOrder = 5; f.frustumCulled = false;
+      altar.add(f); simFlames.push(f);
+    }
+  }).catch(err => console.warn("altar fire not loaded", err));
+
   // ---------- laver ----------
   {
-    const laver = new THREE.Group(); laver.position.set(12, 0, 0); furniture.add(laver); peel.courtFurniture.push(laver);
+    const laver = new THREE.Group(); laver.position.set(12, 0, 0); laver.scale.y = 0.8; furniture.add(laver); peel.courtFurniture.push(laver); // its rim at a man's waist, where hands reach the water
     const pts = [[1.15, 0], [1.1, 0.12], [0.45, 0.45], [0.3, 0.9], [0.28, 1.7], [0.45, 1.95], [1.25, 2.3], [1.7, 2.75], [1.78, 3.0], [1.66, 3.0], [1.55, 2.78]].map(([r, y]) => new THREE.Vector2(r, y));
     const mat = M.bronze.clone(); mat.side = THREE.DoubleSide; bronzeMats.push(mat);
     mesh(new THREE.LatheGeometry(pts, 48), mat, 0, 0, 0, laver, "laver");
-    const water = mesh(new THREE.CircleGeometry(1.62, 48), new THREE.MeshStandardMaterial({ color: 0x40505a, metalness: 0.2, roughness: 0.04, envMapIntensity: 1.4 }), 0, 2.86, 0, laver, "laver", false);
+    // clear water over dark bronze: the sky in it, broken by slow ripples, and the bowl's floor showing through in the middle
+    const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x5d6f6a, roughness: 0.05, metalness: 0, envMapIntensity: 1.5, clearcoat: 1, clearcoatRoughness: 0.02 });
+    waterMat.onBeforeCompile = sh => {
+      sh.uniforms.uTime = fireTime;
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vPool;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPool = position.xy;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vPool; uniform float uTime;")
+        .replace("#include <color_fragment>", "#include <color_fragment>\n float far = length(vPool) / 1.62; diffuseColor.rgb = mix(vec3(0.05, 0.075, 0.07), vec3(0.2, 0.165, 0.105), smoothstep(0.45, 1.0, far));")
+        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+          vec2 rip = vec2(0.0);
+          for (int i = 0; i < 4; i++) { float a = float(i) * 1.9 + 0.4, f = 5.0 + 3.7 * float(i); vec2 d = vec2(cos(a), sin(a)); rip += d * cos(dot(vPool, d) * f + uTime * (1.1 + 0.3 * float(i))) * 0.035; }
+          float ring = length(vPool - vec2(0.2, 0.7)); rip += normalize(vPool - vec2(0.2, 0.7) + 1e-4) * cos(ring * 17.0 - uTime * 3.0) * 0.05 * exp(-ring * 1.3);
+          normal = normalize(normal + (viewMatrix * vec4(rip.x, 0.0, -rip.y, 0.0)).xyz);`).replace("#include <clearcoat_normal_fragment_maps>", "clearcoatNormal = normal;\n#include <clearcoat_normal_fragment_maps>");
+    };
+    const water = mesh(new THREE.CircleGeometry(1.62, 48), waterMat, 0, 2.86, 0, laver, "laver", false);
     water.rotation.x = -Math.PI / 2;
   }
 
@@ -930,7 +1323,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
   const veils = layers.get("veils");
   const structure = new THREE.Group(); env.add(structure);
   {
-    const wallMat = r => new THREE.MeshStandardMaterial({ map: rep(tex.goldBoard, r, 1), metalness: 0.95, roughness: 0.33, envMapIntensity: 0.35 });
+    const wallMat = r => new THREE.MeshStandardMaterial({ map: rep(tex.goldBoard, r, 1), ...bump(nrm.board, r, 1, 1), metalness: 1, roughness: 0.4, envMap: shine, envMapIntensity: 0.5 });
     const north = mesh(new THREE.BoxGeometry(30.7, 9.5, 0.7), wallMat(20), -15.35, 5.25, -5.35, structure, "coverings");
     const south = mesh(new THREE.BoxGeometry(30.7, 9.5, 0.7), wallMat(20), -15.35, 5.25, 5.35, structure, "coverings");
     const west = mesh(new THREE.BoxGeometry(0.7, 9.5, 11.4), wallMat(7.5), -30.35, 5.25, 0, structure, "coverings");
@@ -941,6 +1334,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
     mesh(new THREE.BoxGeometry(0.8, 0.5, 11.4), M.silver, -30.35, 0.25, 0, structure);
     const floor = mesh(new THREE.PlaneGeometry(30, 10), new THREE.MeshStandardMaterial({ map: rep(tex.sand, 3, 1), color: 0xc9b089, roughness: 1 }), -15, 0.05, 0, structure, null, false);
     floor.rotation.x = -Math.PI / 2;
+    scannedSand(renderer, [floor.material], () => [10, 3.3]);
     for (const o of structure.children) if (o !== floor) peel.boards.push(o);
 
     // the inner linen curtain with cherubim, seen from inside as the ceiling
@@ -996,19 +1390,19 @@ export function buildWorld({ renderer, scene, layers, register }) {
       Object.assign(m, { map, normalMap, normalScale: new THREE.Vector2(normalScale, normalScale), aoMap: orm, roughnessMap: orm, roughness: 1 });
       m.color.set(0xffffff); m.needsUpdate = true;
     });
-    textured(["goathair-color.webp", "goathair-normal.webp", "goathair-orm.webp"], layerMat.goat, 1.1, 1.1, 0.7, Math.PI / 2).catch(err => console.warn("goat hair not loaded", err)); // the curtains lie across the tent, so their seams do too
+    textured(["goathair-color.webp", "goathair-normal.webp", "goathair-orm.webp"], layerMat.goat, 1.1, 1.1, 0.7, Math.PI / 2).then(() => layerMat.goat.color.setRGB(2.1, 1.9, 1.75)).catch(err => console.warn("goat hair not loaded", err)); // the curtains lie across the tent, so their seams do too
     textured(["ram-color.webp", "ram-normal.webp", "ram-orm.webp"], layerMat.ram, 1.4, 1.4, 0.6).catch(err => console.warn("ram skins not loaded", err));
     textured(["tachash-color.webp", "tachash-normal.webp", "tachash-orm.webp"], layerMat.tachash, 1.4, 1.4, 0.6).catch(err => console.warn("tachash skins not loaded", err));
 
     // five gilded pillars at the door on brass sockets, standing out at the front with the screen hung
-    // behind them; four at the veil on silver
+    // behind them; four at the veil on silver, clear of its folds on the side of the Holy Place
     const pil = new THREE.CylinderGeometry(0.2, 0.22, 9.6, 14);
     for (const z of [-4.2, -2.1, 0, 2.1, 4.2]) { mesh(pil, M.gold, 0.66, 5, z, veils, "entranceVeil"); mesh(new THREE.BoxGeometry(0.6, 0.4, 0.6), M.bronze, 0.66, 0.2, z, veils, "entranceVeil"); }
-    for (const z of [-3.75, -1.25, 1.25, 3.75]) { mesh(pil, M.goldIn, -20, 5, z, veils, "innerVeil"); mesh(new THREE.BoxGeometry(0.6, 0.4, 0.6), M.silver, -20, 0.2, z, veils, "innerVeil"); }
+    for (const z of [-3.75, -1.25, 1.25, 3.75]) { mesh(pil, M.goldIn, -19.36, 5, z, veils, "innerVeil"); mesh(new THREE.BoxGeometry(0.6, 0.4, 0.6), M.silver, -19.36, 0.2, z, veils, "innerVeil"); }
   }
   const door = splitCurtain(10, 9.5, M.screen(2), 0.14, 4.95, 0, 0.12, veils, "entranceVeil"); // inside the pillars
   peel.veils.push(veils);
-  const veil = splitCurtain(10, 9.6, new THREE.MeshPhysicalMaterial({ map: tex.veil, ...bump(nrm.weave, 24, 48, 0.6), roughness: 0.85, sheen: 0.8, sheenRoughness: 0.6, sheenColor: 0xc9b8ff, side: THREE.DoubleSide }), -19.8, 4.95, 0, 0.1, veils, "innerVeil");
+  const veil = splitCurtain(10, 9.6, new THREE.MeshPhysicalMaterial({ map: tex.veil, ...bump(nrm.weave, 24, 48, 0.6), roughness: 0.85, sheen: 0.8, sheenRoughness: 0.6, sheenColor: 0xc9b8ff, side: THREE.DoubleSide }), -19.8, 4.95, 0, 0.1, veils, "innerVeil", gathered(5, 9.6, 9, 0.13).translate(2.5, 0, 0).scale(1.014, 1, 1)); // the halves lie over one another where they meet
 
   // ---------- holy place ----------
   const flameSprite = tex.soft("rgba(255,240,200,1)", "rgba(255,140,40,.6)");
@@ -1050,9 +1444,20 @@ export function buildWorld({ renderer, scene, layers, register }) {
       for (const x of [-0.82, 0.82]) { const r = mesh(new THREE.TorusGeometry(0.07, 0.018, 8, 16), G, x, 1.18, s * 0.5, table, id); r.rotation.y = Math.PI / 2; }
     }
     // round flat loaves, risen a little in the middle, the crust browner at the rim
-    const loaf = new THREE.LatheGeometry([[0, 0], [0.3, 0.004], [0.345, 0.025], [0.35, 0.05], [0.33, 0.075], [0.25, 0.09], [0.12, 0.098], [0, 0.1]].map(([r, y]) => new THREE.Vector2(r, y - 0.045)), 32);
+    const loafOf = seed => { // each shaped by hand, so never quite round; the crust darker at the rim and blistered from the fire
+      const g = loaf.clone(), P = g.attributes.position, c = new Float32Array(P.count * 3);
+      for (let i = 0; i < P.count; i++) {
+        const x = P.getX(i), y = P.getY(i), z = P.getZ(i), w = Math.atan2(z, x), r = Math.hypot(x, z);
+        const k = 1 + 0.035 * Math.sin(w * 2 + seed) + 0.02 * Math.sin(w * 5 + seed * 3), up = y > 0 ? 0.006 * Math.sin(x * 23 + seed) * Math.sin(z * 27 + seed * 2) : 0;
+        P.setXYZ(i, x * k, y + up, z * k);
+        const brown = THREE.MathUtils.clamp(0.12 + 0.6 * THREE.MathUtils.smoothstep(r, 0.22, 0.35) + 0.3 * Math.sin(x * 31 + seed * 5) * Math.sin(z * 29 + seed), 0, 1);
+        c.set([0.78 - 0.3 * brown, 0.57 - 0.29 * brown, 0.32 - 0.205 * brown], i * 3);
+      }
+      g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); return g;
+    };
+    const loaf = new THREE.LatheGeometry([[0, 0], [0.3, 0.004], [0.345, 0.025], [0.35, 0.05], [0.33, 0.075], [0.25, 0.09], [0.18, 0.095], [0.12, 0.098], [0.06, 0.1], [0, 0.1]].map(([r, y]) => new THREE.Vector2(r, y - 0.045)), 40);
     for (const x of [-0.48, 0.48]) {
-      for (let k = 0; k < 6; k++) { const l = mesh(loaf, M.bread, x, 1.59 + k * 0.088, 0, table, id); l.rotation.y = k; }
+      for (let k = 0; k < 6; k++) { const l = mesh(loafOf(k * 1.7 + x * 5), M.bread, x + 0.018 * Math.sin(k * 2.3 + x), 1.59 + k * 0.09, 0.018 * Math.cos(k * 3.1 + x), table, id); l.rotation.set(0.012 * Math.sin(k * 4), k * 1.3, 0.012 * Math.cos(k * 5)); }
       mesh(new THREE.CylinderGeometry(0.11, 0.07, 0.07, 16), G, x, 2.15, 0, table, id);
     }
   }
@@ -1063,7 +1468,19 @@ export function buildWorld({ renderer, scene, layers, register }) {
     mesh(new THREE.BoxGeometry(1, 2, 1), G, 0, 1, 0, incense, id);
     mesh(new THREE.BoxGeometry(1.12, 0.1, 1.12), G, 0, 2.0, 0, incense, id);
     for (const [x, z] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) mesh(new THREE.ConeGeometry(0.1, 0.24, 8), G, x, 2.17, z, incense, id);
-    mesh(new THREE.BoxGeometry(0.6, 0.05, 0.6), new THREE.MeshStandardMaterial({ color: 0x1a0f08, emissive: 0xff4a10, emissiveIntensity: 1.2 }), 0, 2.07, 0, incense, id, false);
+    // a bed of live coals, ash on the cooler ones, with grains of incense on them
+    mesh(new THREE.BoxGeometry(0.82, 0.03, 0.82), new THREE.MeshStandardMaterial({ color: 0x1c1512, roughness: 1 }), 0, 2.065, 0, incense, id, false);
+    const lump = new THREE.IcosahedronGeometry(0.062, 1), P = lump.attributes.position, v = new THREE.Vector3(), at = new THREE.Object3D();
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); v.multiplyScalar(1 + 0.26 * Math.sin(v.x * 95) * Math.sin(v.y * 110 + 1) * Math.sin(v.z * 88 + 2)); P.setXYZ(i, v.x, v.y * 0.8, v.z); }
+    lump.computeVertexNormals();
+    [[0x2a2320, 0xff3a0c, 0.35, 34], [0x1c1310, 0xff4d12, 1.5, 30], [0x2a130a, 0xff7426, 3.0, 14]].forEach(([color, emissive, emissiveIntensity, n], k) => {
+      const set = new THREE.InstancedMesh(lump, new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity, roughness: 1, flatShading: true }), n);
+      for (let i = 0; i < n; i++) {
+        const t = R() * Math.PI * 2, d = Math.sqrt(R()) * [0.36, 0.31, 0.22][k];
+        at.position.set(Math.cos(t) * d, 2.09 + (0.36 - d) * 0.16 + R() * 0.03, Math.sin(t) * d); at.rotation.set(R() * 6, R() * 6, R() * 6); at.scale.setScalar(0.7 + R() * 0.55); at.updateMatrix(); set.setMatrixAt(i, at.matrix);
+      }
+      incense.add(set);
+    });
     // two golden rings under the crown on each side, for the staves that carried it (Exodus 30:4-5)
     for (const s of [-1, 1]) {
       const stave = mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.8, 10), G, 0.2, 1.72, s * 0.58, incense, id); stave.rotation.z = Math.PI / 2;
@@ -1125,9 +1542,33 @@ export function buildWorld({ renderer, scene, layers, register }) {
     const src = gltf.scene.getObjectByProperty("isMesh", true);
     if (!src) return;
     ark.traverse(o => { if (o.isMesh && o.material === M.goldIn) o.material = hidden; });
-    mesh(src.geometry, M.goldIn, 0, 0, 0, ark, "ark");
+    // a softer polish than the other gold, or the light above it burns a white spot on the mercy seat
+    const g = M.goldIn.clone(); g.roughness = 0.44;
+    mesh(src.geometry, g, 0, 0, 0, ark, "ark");
   }).catch(err => console.warn("ark not loaded", err));
-  const shekinah = new THREE.PointLight(0xfff1d0, 5, 11, 1.6); shekinah.position.set(0, 3, 0); ark.add(shekinah);
+  // the tables of slaying north of the altar, built in Blender (sanctuary-blender/web/station.py)
+  loadGLB("station.glb").then(gltf => {
+    const src = gltf.scene.getObjectByProperty("isMesh", true);
+    if (!src) return;
+    const wood = new THREE.MeshStandardMaterial({ vertexColors: true, normalMap: nrm.grain, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.82, color: new THREE.Color(1.25, 1.2, 1.15) });
+    const { x: along, z: line, top } = STATIONS, at = new THREE.Object3D();
+    const tables = new THREE.InstancedMesh(src.geometry, wood, along.length);
+    const shade = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: contactTex(renderer), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, opacity: 0.8 }), along.length);
+    along.forEach((x, i) => {
+      at.position.set(x, heightAt(x, line) + 0.02, line); at.rotation.y = [0.03, 0, -0.04, 0.05, -0.02][i]; at.scale.setScalar(1); at.updateMatrix();
+      tables.setMatrixAt(i, at.matrix);
+      at.position.y += 0.03; at.scale.set(4.4, 1, 2.5); at.updateMatrix(); shade.setMatrixAt(i, at.matrix);
+    });
+    tables.castShadow = tables.receiveShadow = true; shade.renderOrder = 1;
+    court.add(tables, shade);
+    // bowls and a knife lie ready on those that no story uses
+    const bowl = new THREE.LatheGeometry([[0, 0], [0.1, 0], [0.17, 0.04], [0.23, 0.13], [0.245, 0.16], [0.232, 0.155], [0.16, 0.055], [0, 0.025]].map(([a, b]) => new THREE.Vector2(a, b)), 36);
+    const metal = M.bronze.clone(); metal.side = THREE.DoubleSide; bronzeMats.push(metal);
+    for (const [i, dx, dz, up] of [[0, -0.9, 0.2, 0], [0, -0.88, 0.22, 0.05], [2, 0.5, -0.25, 0], [3, -0.7, 0.1, 0], [3, -0.72, 0.1, 0.05], [3, -0.7, 0.12, 0.1]]) {
+      const b = new THREE.Mesh(bowl, metal); b.position.set(along[i] + dx, heightAt(along[i], line) + 0.03 + top + up, line + dz); b.castShadow = b.receiveShadow = true; court.add(b);
+    }
+  }).catch(err => console.warn("tables not loaded", err));
+  const shekinah = new THREE.PointLight(0xfff1d0, 7, 12, 1.6); shekinah.position.set(0, 5.4, 0); ark.add(shekinah);
   // the Shekinah between the cherubim (Exodus 25:22): a bright core, a wide soft halo and a faint column of light
   const glowTex = tex.glow();
   const glory = (color, opacity, sx, sy, y) => {
@@ -1198,7 +1639,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
     // the Levites: two rows a little way out from each side of the court, leaving the corners and,
     // on the east, the way to the gate open
     // tents of goats' hair, dark as the tents of Kedar (Song of Songs 1:5), each clan's a little different
-    const levites = { east: "#b6a89b", west: "#a19389", south: "#ae9e8e", north: "#9b8d81" };
+    const levites = { east: "#fff3e6", west: "#f0e2d6", south: "#fbe9d4", north: "#e6dcd4" };
     for (const [name, side] of Object.entries(sides)) {
       const half = name === "east" || name === "west" ? 22 : 47;
       const tone = tribeTones.push(levites[name]) - 1;
@@ -1212,10 +1653,10 @@ export function buildWorld({ renderer, scene, layers, register }) {
     // and Benjamin west; Dan, Asher and Naphtali north. Each tribe is a block of tents in straight rows,
     // with lanes between the rows, a wider street between tribes and an avenue toward the court.
     const camps = {
-      east: ["#918174", "#817468", "#998b7e"],
-      south: ["#76695f", "#897c70", "#7e6d60"],
-      west: ["#9e8e7e", "#8e7e71", "#847469"],
-      north: ["#74695f", "#86786a", "#938578"]
+      east: ["#f6dfca", "#e2d3c8", "#fff0dc"],
+      south: ["#d8cbc2", "#f3dcc4", "#e8cdb6"],
+      west: ["#fdebd2", "#eadac8", "#dccbbf"],
+      north: ["#d9cec8", "#efdcc6", "#f8e6d6"]
     };
     // three tribes side by side across each arm; the arms leave the corners open, so the camp is a cross
     // the arms start 92 out from the centre, so every tent stays inside |v| < 91 and neighbouring arms never share a corner
@@ -1242,23 +1683,33 @@ export function buildWorld({ renderer, scene, layers, register }) {
     const tentMeshes = [];
     for (const [id, list] of [["levites", tents.slice(0, leviteCount)], ["camp", tents.slice(leviteCount)]]) {
       const im = new THREE.InstancedMesh(g, mat, list.length);
-      tentMeshes.push(im);
       list.forEach(([x, z, turn, tone], i) => {
         const h = hash(x * 0.37, z * 0.91);
         q.setFromAxisAngle(V(0, 1, 0), turn);
-        s.set(7.4 + h * 1.3, 2.4 + hash(x, z * 3) * 0.45, 5.4 + hash(z * 2, x) * 0.8);
-        p.set(x, heightAt(x, z) - 0.1, z);
+        s.set(7.9 + h * 1.1, 4.25 + hash(x, z * 3) * 0.6, 5.6 + hash(z * 2, x) * 0.7);
+        p.set(x, heightAt(x, z) - 0.04, z);
         im.setMatrixAt(i, m4.compose(p, q, s));
         // each tribe's tents share a colour, a little lighter or darker from tent to tent
-        im.setColorAt(i, c.set(tribeTones[tone]).multiplyScalar(0.88 + hash(x * 5, z * 7) * 0.24));
+        // and, as in any real camp, not every flock is black: some cloth is brown, some grey, some undyed wool
+        const flock = hash(z * 3, x * 9), shade = 0.82 + hash(x * 5, z * 7) * 0.42;
+        c.set(tribeTones[tone]).multiplyScalar(shade);
+        if (flock < 0.4) c.multiplyScalar(1.9);
+        else if (flock < 0.68) { c.r *= 2.9; c.g *= 2.25; c.b *= 1.7; }
+        else if (flock < 0.84) c.multiplyScalar(2.8);
+        else { c.r *= 4.3; c.g *= 3.8; c.b *= 3.15; }
+        im.setColorAt(i, c);
       });
       im.castShadow = true; im.receiveShadow = true;
       camp.add(im);
-      register(id, im);
+      // the nearest tents in full; further ones wear the same cloth on a lighter shape
+      const shapes = crowd(im, [[0, g], [75, g], [210, g]], { margin: 8 });
+      tentMeshes.push(shapes);
+      for (const shape of shapes) register(id, shape);
     }
     // swap in the tent baked in Blender once it arrives; until then (or if it can't load) the simple one stands
-    loadBaked(renderer, "tent").then(({ geometry, material }) => {
-      for (const im of tentMeshes) { im.geometry = geometry; im.material = material; }
+    Promise.all([loadBaked(renderer, "tent"), loadShape("tent-mid"), loadShape("tent-far")]).then(([{ geometry, material }, mid, far]) => {
+      for (const shapes of tentMeshes) shapes.forEach((im, k) => { im.geometry = [geometry, mid, far][k]; im.material = material; });
+      material.side = THREE.FrontSide; material.envMapIntensity = 1.5;
     }).catch(err => console.warn("baked tent not loaded", err));
     // where a tent meets the sand the ground is darker: shade the light from the sky can't reach
     {
@@ -1273,21 +1724,79 @@ export function buildWorld({ renderer, scene, layers, register }) {
     // a standard over each group of three (Judah, Reuben, Ephraim, Dan) at the head of its avenue,
     // and an ensign over each tribe (Numbers 2:2)
     const standards = { east: 0xa3292b, south: 0x27407f, west: 0xd7b25a, north: 0x2f6b4a };
+    // dyed wool on the wind: each flag is held at the pole and swings wider toward its free edge
+    const flagCloth = canvasTex(renderer, 256, 160, (g, w, h) => {
+      g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+      g.fillStyle = "rgba(70,45,25,.55)"; g.fillRect(0, 9, w, 5); g.fillRect(0, h - 14, w, 5); g.fillRect(w - 16, 0, 5, h);
+      for (let y = 0; y < h; y += 2) for (let x = (y / 2 % 2) * 2; x < w; x += 4) { g.fillStyle = `rgba(0,0,0,${0.08 + R() * 0.16})`; g.fillRect(x, y, 2, 2); }
+      g.fillStyle = "rgba(90,70,45,.10)"; for (let i = 0; i < 26; i++) { g.beginPath(); g.ellipse(R() * w, R() * h, 10 + R() * 30, 6 + R() * 14, R() * 3, 0, 7); g.fill(); }
+      for (let x = 0; x < w; x += 5) { g.clearRect(w - R() * 5, x, 6, 3); }
+    });
+    const wind = { value: 0 };
+    updaters.push((dt, t) => { wind.value = t; });
+    const flagMat = (color, long) => {
+      const m = new THREE.MeshStandardMaterial({ color, map: flagCloth, alphaTest: 0.5, roughness: 0.95, side: THREE.DoubleSide });
+      m.onBeforeCompile = sh => {
+        sh.uniforms.wind = wind;
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float wind;")
+          .replace("#include <beginnormal_vertex>", `float out1 = uv.x, at1 = modelMatrix[3].x * 0.7 + modelMatrix[3].z * 0.3;
+            float ph = out1 * 7.5 - wind * 4.2 + at1 + uv.y * 1.3, ph2 = out1 * 13.0 - wind * 6.7 + at1 - uv.y * 2.1;
+            vec3 objectNormal = normalize(vec3(-out1 * (cos(ph) * 0.95 + cos(ph2) * 0.5), 0.12 * cos(ph2), 1.0));`)
+          .replace("#include <begin_vertex>", `vec3 transformed = position;
+            transformed.z = ${long.toFixed(2)} * out1 * (0.115 * sin(ph) + 0.035 * sin(ph2));
+            transformed.x -= ${long.toFixed(2)} * out1 * out1 * 0.05;
+            transformed.y -= ${long.toFixed(2)} * out1 * out1 * (0.10 + 0.03 * sin(wind * 1.3 + at1));`);
+      };
+      m.customProgramCacheKey = () => `flag-${long}`;
+      return m;
+    };
     for (const [name, side] of Object.entries(sides)) {
       const col = standards[name];
       const [x, z] = at(side, 104, 0); // in the avenue, a little way into the arm
       const y = heightAt(x, z);
-      register("camp", mesh(new THREE.CylinderGeometry(0.15, 0.2, 20, 8), M.wood, x, y + 10, z, camp));
-      const flag = mesh(fabric(6, 3.6, 0.25, 1.4, 20), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, side: THREE.DoubleSide }), x, y + 17.8, z, camp);
+      register("camp", mesh(new THREE.CylinderGeometry(0.11, 0.19, 20, 12), M.wood, x, y + 10, z, camp));
+      const flag = mesh(new THREE.PlaneGeometry(6, 3.6, 28, 8), flagMat(col, 6), x, y + 17.8, z, camp);
       flag.rotation.y = turnOf(side) + Math.PI / 2; flag.translateX(3); register("camp", flag);
       for (const [v0, v1] of blocks) {
         const [ex, ez] = at(side, 84, (v0 + v1) / 2); // before the tribe's first row
         const ey = heightAt(ex, ez);
         mesh(new THREE.CylinderGeometry(0.1, 0.14, 11, 6), M.wood, ex, ey + 5.5, ez, camp);
-        const ens = mesh(fabric(3, 2, 0.15, 1.6, 12), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, side: THREE.DoubleSide }), ex, ey + 9.8, ez, camp);
+        const ens = mesh(new THREE.PlaneGeometry(3, 2, 18, 6), flagMat(col, 3), ex, ey + 9.8, ez, camp);
         ens.rotation.y = turnOf(side) + Math.PI / 2; ens.translateX(1.5); register("camp", ens);
       }
     }
+  }
+  // Leaves: small sprays of them drawn on cards that stand at every angle through the clump, lit as one rounded
+  // mass, so the light falls on the tree and not on each card. Plain shading: leaves do not mirror the sky.
+  const foliage = new THREE.MeshLambertMaterial({ map: canvasTex(renderer, 256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const leaf = (x, y, a, l, tone) => { g.fillStyle = `rgb(${tone},${tone},${tone * 0.9 | 0})`; g.beginPath(); g.ellipse(x + Math.cos(a) * l / 2, y + Math.sin(a) * l / 2, l / 2, l / 5.5, a, 0, 7); g.fill(); };
+    for (let t = 0; t < 46; t++) { // twigs out from the middle, with leaflets in pairs along each
+      const a = R() * 6.28, far = 40 + R() * 80;
+      for (let d = 0; d < far; d += 5) {
+        const x = w / 2 + Math.cos(a + d * 0.004) * d, y = h / 2 + Math.sin(a + d * 0.004) * d, tone = 130 + R() * 125;
+        leaf(x, y, a + 1.1, 9 + R() * 6, tone); leaf(x, y, a - 1.1, 9 + R() * 6, tone);
+      }
+    }
+  }), alphaTest: 0.35, side: THREE.DoubleSide });
+  // both faces of a card take the light of the whole clump
+  foliage.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal *= faceDirection;"); };
+  function spray(cards, size) {
+    const pos = [], nor = [], uv = [], idx = [], v = V(), n = V(), q = new THREE.Quaternion();
+    for (let i = 0; i < cards; i++) {
+      const a = R() * 6.28, rr = Math.sqrt(R()) * 0.78, at = V(Math.cos(a) * rr, (R() - 0.25) * 0.9 * (1 - rr * 0.6), Math.sin(a) * rr);
+      q.setFromEuler(new THREE.Euler((R() - 0.5) * 2.4, R() * 6.28, (R() - 0.5) * 2.4));
+      for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        v.set(x * size, 0, y * size).applyQuaternion(q).add(at);
+        n.copy(v).setY(v.y * 1.5 + 0.55).normalize();
+        pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); uv.push(x / 2 + 0.5, y / 2 + 0.5);
+      }
+      idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    return g;
   }
   {
     // acacia (shittim) trees across the plain: a short trunk that forks into leaning limbs under a
@@ -1297,8 +1806,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
     const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.4, 1, 7), bark, n);
     const limbs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.2, 1, 6), bark, n * 2);
     // a lumpy, flattened clump of leaves; the lumps break up the outline
-    const leafGeo = new THREE.IcosahedronGeometry(1, 2);
-    {
+    const leaves = detail => {
+      const leafGeo = new THREE.IcosahedronGeometry(1, detail);
       const lp = leafGeo.attributes.position, v = V();
       for (let i = 0; i < lp.count; i++) {
         v.fromBufferAttribute(lp, i);
@@ -1306,8 +1815,12 @@ export function buildWorld({ renderer, scene, layers, register }) {
         lp.setXYZ(i, v.x * k, v.y * k * (v.y < 0 ? 0.35 : 1), v.z * k);
       }
       leafGeo.computeVertexNormals();
-    }
-    const crown = new THREE.InstancedMesh(leafGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), n * puffs);
+      return leafGeo;
+    };
+    const far = leaves(1), white = new Float32Array(far.attributes.position.count * 2).fill(0.5);
+    far.setAttribute("uv", new THREE.BufferAttribute(white, 2)); // the middle of the picture, solid leaf
+    const leafGeo = spray(22, 0.62);
+    const crown = new THREE.InstancedMesh(leafGeo, foliage, n * puffs);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), up = V(0, 1, 0);
     let k = 0;
     while (k < n) {
@@ -1325,7 +1838,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
         const base = V(x, y + th * 0.95, z), dir = tip.clone().sub(base), len = dir.length();
         limbs.setMatrixAt(k * 2 + l, m4.compose(base.clone().addScaledVector(dir, 0.5), q.setFromUnitVectors(up, dir.normalize()), V(1, len, 1)));
       }
-      const tone = c.setHSL(0.17 + R() * 0.05, 0.22 + R() * 0.08, 0.24 + R() * 0.06).clone();
+      const tone = c.setHSL(0.145 + R() * 0.045, 0.34 + R() * 0.1, 0.4 + R() * 0.08).clone();
       for (let j = 0; j < puffs; j++) {
         const pa = (j / puffs) * Math.PI * 2 + R(), pr = j ? w * (0.3 + R() * 0.25) : 0, ps = w * (j ? 0.42 + R() * 0.15 : 0.55);
         crown.setMatrixAt(k * puffs + j, m4.compose(V(x + Math.cos(pa) * pr, y + h + 0.3 + R() * 0.4, z + Math.sin(pa) * pr), q.setFromEuler(new THREE.Euler(0, R() * 6, 0)), V(ps, ps * 0.26, ps * (0.85 + R() * 0.3))));
@@ -1335,6 +1848,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
     }
     trunk.castShadow = limbs.castShadow = crown.castShadow = true;
     env.add(trunk, limbs, crown);
+    crowd(trunk); crowd(limbs); crowd(crown, [[0, leafGeo], [420, far]]);
   }
   {
     // the floor of the plain: stones of every size, and low grey-green desert shrubs, out on the open ground
@@ -1344,7 +1858,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
     const stoneSets = rockShapes.map(g => new THREE.InstancedMesh(g, rockMat, 260));
     const stones = { count: 1040, setMatrixAt: (i, m) => stoneSets[i % 4].setMatrixAt(i >> 2, m), setColorAt: (i, c) => stoneSets[i % 4].setColorAt(i >> 2, c) };
     const shrubGeo = new THREE.IcosahedronGeometry(1, 1);
-    const shrubs = new THREE.InstancedMesh(shrubGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), 1400);
+    const shrubs = new THREE.InstancedMesh(spray(9, 0.7), foliage, 1400); // low desert broom, grey and half dry
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
     // keep clear of the court, the Levites' ring and the rows of tents
     const inCamp = (x, z) => Math.max(Math.abs(x) - 50, Math.abs(z) - 25) < 34 || (Math.min(Math.abs(x), Math.abs(z)) < 92 && Math.max(Math.abs(x), Math.abs(z)) < 285);
@@ -1369,34 +1883,83 @@ export function buildWorld({ renderer, scene, layers, register }) {
     }
     for (const im of stoneSets) { im.castShadow = true; im.receiveShadow = true; env.add(im); }
     for (const im of pebbleSets) { im.receiveShadow = true; env.add(im); } // too small to need shadows of their own
+    stoneSets.forEach((im, k) => crowd(im, [[0, im.geometry], [45, makeRock(k, 1)]], { margin: 2 }));
+    for (const im of pebbleSets) crowd(im, undefined, { margin: 0.5 });
     for (let i = 0; i < shrubs.count;) {
       const a = R() * Math.PI * 2, r = 30 + Math.pow(R(), 0.7) * 800, x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (inCamp(x, z)) continue;
       const s = 0.4 + R() * 0.9;
       shrubs.setMatrixAt(i, m4.compose(V(x, heightAt(x, z) + s * 0.2, z), q.setFromEuler(new THREE.Euler(0, R() * 6, 0)), V(s * (1 + R() * 0.5), s * 0.5, s)));
-      shrubs.setColorAt(i, c.setHSL(0.16 + R() * 0.06, 0.14 + R() * 0.1, 0.3 + R() * 0.08));
+      shrubs.setColorAt(i, c.setHSL(0.12 + R() * 0.05, 0.24 + R() * 0.1, 0.46 + R() * 0.12));
       i++;
     }
     shrubs.castShadow = true;
     shrubs.receiveShadow = true;
     env.add(shrubs);
+    crowd(shrubs, undefined, { margin: 2 });
   }
 
   // ---------- pillar of cloud over the tabernacle (Exodus 40:34-38) ----------
-  const cloudSprite = tex.soft("rgba(255,255,255,1)", "rgba(255,255,255,.55)", 90);
-  const cloud = [], cloudLook = new THREE.Vector3();
-  for (let i = 0; i < 110; i++) {
-    const y = 24 + Math.pow(R(), 0.75) * 420;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudSprite, color: 0xfffaf2, transparent: true, depthWrite: false, opacity: 0.2 + R() * 0.16 }));
-    sp.userData = { y, a: R() * Math.PI * 2, r: R() * (7 + y * 0.05), sp: 0.04 + R() * 0.08, base: sp.material.opacity, size: 34 + y * 0.13 + R() * 20 };
-    sp.scale.setScalar(sp.userData.size);
-    env.add(sp); cloud.push(sp);
+  // Billows of real vapour (sanctuary-blender/web/billows.py), each kept with the light that soaks through it from
+  // the left, from above and from the right, so the column is lit from wherever the sun stands. Drawn as one thing.
+  const cloud = [], cloudLook = new THREE.Vector3(), BILLOWS = 120;
+  for (let i = 0; i < BILLOWS; i++) {
+    const y = 24 + (i + R()) / BILLOWS * 430;
+    cloud.push({ y, a: R() * Math.PI * 2, r: Math.sqrt(R()) * (5 + y * 0.04), sp: (0.02 + R() * 0.05) * (R() < 0.5 ? -1 : 1), size: 34 + y * 0.12 + R() * 16, roll: (R() - 0.5) * 0.8, tile: i % 8, flip: R() < 0.5 ? -1 : 1, at: new THREE.Vector3(), far: 0 });
   }
+  const billowGeo = new THREE.InstancedBufferGeometry();
+  billowGeo.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3));
+  billowGeo.setIndex([0, 1, 2, 0, 2, 3]);
+  const billowPlace = new THREE.InstancedBufferAttribute(new Float32Array(BILLOWS * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  const billowLook = new THREE.InstancedBufferAttribute(new Float32Array(BILLOWS * 4), 4).setUsage(THREE.DynamicDrawUsage); // clear, roll, tile, mirrored
+  billowGeo.setAttribute("place", billowPlace); billowGeo.setAttribute("look", billowLook);
+  billowGeo.instanceCount = 0;
+  const cloudMat = new THREE.ShaderMaterial({
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), map: { value: null }, sunWay: { value: SUN_DIR.clone() }, sunTint: { value: new THREE.Color() }, skyTint: { value: new THREE.Color() }, fireTint: { value: new THREE.Color(0, 0, 0) } },
+    transparent: true, depthWrite: false, fog: true,
+    vertexShader: `attribute vec4 place; attribute vec4 look; uniform vec3 sunWay; varying vec2 vUv; varying float vClear, vHigh; varying vec4 vFrom;
+      #include <common>
+      #include <fog_pars_vertex>
+      void main() {
+        vec2 c = position.xy + 0.5; if (look.w < 0.0) c.x = 1.0 - c.x;
+        vUv = (vec2(mod(look.z, 4.0), 1.0 - floor(look.z / 4.0)) + clamp(c, 0.01, 0.99)) / vec2(4.0, 2.0);
+        vClear = look.x; vHigh = place.y;
+        float co = cos(look.y), si = sin(look.y);
+        // the sun as this billow sees it: from the left, above, the right, and through it from behind
+        vec3 s = normalize((viewMatrix * vec4(sunWay, 0.0)).xyz);
+        s.xy = mat2(co, -si, si, co) * s.xy; if (look.w < 0.0) s.x = -s.x;
+        vFrom = vec4(max(-s.x, 0.0), max(s.y, 0.0), max(s.x, 0.0), s.z); vFrom.xyz *= vFrom.xyz; vFrom.w *= abs(vFrom.w);
+        vec4 mvPosition = modelViewMatrix * vec4(place.xyz, 1.0);
+        mvPosition.xy += mat2(co, si, -si, co) * position.xy * place.w;
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform sampler2D map; uniform vec3 sunTint, skyTint, fireTint; varying vec2 vUv; varying float vClear, vHigh; varying vec4 vFrom;
+      #include <common>
+      #include <fog_pars_fragment>
+      void main() {
+        vec4 t = texture2D(map, vUv);
+        float a = t.a * vClear; if (a < 0.004) discard;
+        float mean = dot(t.rgb, vec3(0.3333));
+        float lit = dot(t.rgb, vFrom.xyz) + max(vFrom.w, 0.0) * (0.35 + 0.65 * mean) + max(-vFrom.w, 0.0) * (pow(1.0 - t.a, 1.5) * 1.6 + 0.25 * mean);
+        vec3 c = sunTint * lit + skyTint * (0.55 + 0.45 * t.g);
+        // by night the fire burns within: brightest in the folds and low in the column
+        c += fireTint * (1.15 - 0.75 * mean) * mix(1.0, 0.3, smoothstep(40.0, 380.0, vHigh));
+        gl_FragColor = vec4(c, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`
+  });
+  const cloudMesh = new THREE.Mesh(billowGeo, cloudMat);
+  cloudMesh.frustumCulled = false; cloudMesh.raycast = () => {};
+  env.add(cloudMesh);
+  bakedTexture(renderer, "billows.webp", false).then(t => { cloudMat.uniforms.map.value = t; billowGeo.instanceCount = BILLOWS; }).catch(err => console.warn("billows not loaded", err));
 
   // ---------- evening and night ----------
   // 0 is day, 0.5 sunset, 1 night. At night the cloud over the tent shines as fire (Numbers 9:15-16).
   const palette = (top, mid, horizon, sunGlow, fog, light, cloud) => ({ top, mid, horizon, sunGlow, fog, light, cloud });
-  const DAY = palette(0x4f82c4, 0x9dbbd8, 0xdad8cf, 0xfff1d6, 0xd2d3cf, 0xffe0b4, 0xfbf6ee);
+  const DAY = palette(0x4f82c4, 0x9dbbd8, 0xdad8cf, 0xfff1d6, 0xcbd0d2, 0xffe0b4, 0xfbf6ee);
   const DUSK = palette(0x31446b, 0x8c7b8e, 0xf09a5c, 0xffb070, 0xb89a84, 0xff9a5a, 0xf6a46e);
   const NIGHT = palette(0x060a17, 0x111a2e, 0x2a2633, 0x000000, 0x171922, 0x7083b8, 0x1a1f2c);
   const nightSky = { now: 0, want: 0 };
@@ -1428,14 +1991,18 @@ export function buildWorld({ renderer, scene, layers, register }) {
     u.horizon.value.copy(mixPalette("horizon", n));
     u.sunColor.value.copy(mixPalette("sunGlow", n));
     u.cloudColor.value.copy(mixPalette("cloud", n));
+    u.stars.value = smooth(0.6, 1, n);
     scene.fog.color.copy(mixPalette("fog", n));
     sun.color.copy(mixPalette("light", n));
     sun.intensity = 2.7 * (1 - 0.94 * smooth(0.25, 0.95, n));
     const fire = smooth(0.45, 1, n);
     fireLight.intensity = 34 * fire;
-    for (const c of cloud) c.material.color.copy(cloudDay).lerp(cloudFire, fire);
+    cloudMat.uniforms.sunTint.value.copy(mixPalette("light", n)).lerp(cloudDay, 0.45).multiplyScalar(1.02 * (1 - 0.95 * smooth(0.25, 0.95, n)));
+    cloudMat.uniforms.skyTint.value.copy(mixPalette("mid", n)).multiplyScalar(0.62 * (1 - 0.75 * smooth(0.3, 1, n)));
+    cloudMat.uniforms.fireTint.value.copy(cloudFire).multiplyScalar(0.95 * fire);
     for (const f of fireCore) f.visible = fire > 0.01;
   }
+  applyNight(0);
   // how much daylight is left, for the scene's sky light and reflections
   const daylight = () => 1 - 0.82 * smooth(0.2, 1, nightSky.now);
   function setNight(value, instant = false) {
@@ -1446,23 +2013,56 @@ export function buildWorld({ renderer, scene, layers, register }) {
   // ---------- smoke and fire ----------
   const smokeSprite = tex.puff();
   function emitter(parent, { origin, count, map, color, size, life, rise, spread, opacity, additive = false, grow = 1.8, drift = 0.6, wind = 0, spin = 1, fade = false }) {
-    const items = [];
-    for (let i = 0; i < count; i++) {
-      const m = new THREE.SpriteMaterial({ map, color, transparent: true, depthWrite: false, opacity: 0, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
-      const s = new THREE.Sprite(m); s.userData = { age: R() * life, seed: R() }; parent.add(s); items.push(s);
-    }
+    // every puff is one copy of the same square, turned to the camera on the graphics chip, so a whole plume is
+    // a single thing to draw (it was one for each puff, some 250 in all)
+    const items = Array.from({ length: count }, () => ({ age: R() * life, seed: R() }));
+    const g = new THREE.InstancedBufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    const place = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage); // where, and how large
+    const look = new THREE.InstancedBufferAttribute(new Float32Array(count * 2), 2).setUsage(THREE.DynamicDrawUsage); // how clear, and turned how far
+    g.setAttribute("place", place); g.setAttribute("look", look);
+    g.instanceCount = count;
+    const puffs = new THREE.Mesh(g, new THREE.ShaderMaterial({
+      uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), map: { value: map }, tint: { value: new THREE.Color(color) } },
+      transparent: true, depthWrite: false, fog: true, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      vertexShader: `attribute vec4 place; attribute vec2 look; varying vec2 vUv; varying float vClear;
+        #include <common>
+        #include <fog_pars_vertex>
+        void main() {
+          vUv = position.xy + 0.5; vClear = look.x;
+          vec4 mvPosition = modelViewMatrix * vec4(place.xyz, 1.0);
+          float c = cos(look.y), s = sin(look.y);
+          mvPosition.xy += mat2(c, s, -s, c) * position.xy * place.w * length(modelMatrix[0].xyz);
+          gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `uniform sampler2D map; uniform vec3 tint; varying vec2 vUv; varying float vClear;
+        #include <common>
+        #include <fog_pars_fragment>
+        void main() {
+          vec4 t = texture2D(map, vUv);
+          gl_FragColor = vec4(t.rgb * tint, t.a * vClear);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          #include <fog_fragment>
+        }`
+    }));
+    puffs.frustumCulled = false; puffs.raycast = () => {};
+    puffs.userData.puffs = true;
+    parent.add(puffs);
     return (dt, t) => {
-      for (const s of items) {
-        const u = s.userData; u.age += dt;
+      items.forEach((u, i) => {
+        u.age += dt;
         if (u.age > life) { u.age -= life; u.seed = R(); }
         const k = u.age / life;
         // rising smoke slows as it climbs and leans with the wind
         const lift = fade ? 1 - Math.pow(1 - k, 1.6) : k;
-        s.position.set(origin.x + (u.seed - 0.5) * spread + Math.sin(t * 0.6 + u.seed * 6) * k * drift * spread + k * k * wind, origin.y + lift * rise, origin.z + (hash(u.seed, 1) - 0.5) * spread + k * drift * 1.5);
-        s.scale.setScalar(size * Math.max(0.1, 1 + k * grow));
-        s.material.opacity = opacity * (fade ? smooth(0, 0.12, k) * Math.pow(1 - k, 1.4) : Math.sin(Math.PI * k));
-        s.material.rotation = u.seed * 6 + k * spin;
-      }
+        place.setXYZW(i, origin.x + (u.seed - 0.5) * spread + Math.sin(t * 0.6 + u.seed * 6) * k * drift * spread + k * k * wind, origin.y + lift * rise, origin.z + (hash(u.seed, 1) - 0.5) * spread + k * drift * 1.5,
+          size * Math.max(0.1, 1 + k * grow));
+        look.setXY(i, opacity * (fade ? smooth(0, 0.12, k) * Math.pow(1 - k, 1.4) : Math.sin(Math.PI * k)), u.seed * 6 + k * spin);
+      });
+      place.needsUpdate = look.needsUpdate = true;
     };
   }
   const fx = [
@@ -1484,6 +2084,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
   const priestSpot = { position: V(10.2, 0, 1.9), lookAt: V(13, 0, 1.2) };
 
   function update(dt, t, camera = null) {
+    if (camera) thinCrowds(camera);
     if (Math.abs(nightSky.want - nightSky.now) > 0.001) {
       nightSky.now += (nightSky.want - nightSky.now) * Math.min(1, dt * 0.9);
       applyNight(nightSky.now);
@@ -1501,27 +2102,41 @@ export function buildWorld({ renderer, scene, layers, register }) {
     fireTime.value = t;
     // each tongue of flame turns about its upright to face the viewer
     if (camera) for (const f of altarFlames) f.rotation.y = Math.atan2(camera.position.x - 25 - f.position.x, camera.position.z - f.position.z);
+    if (camera) for (const f of simFlames) {
+      const a = Math.atan2(camera.position.x - 25, camera.position.z);
+      f.rotation.y = a;
+      f.position.x = Math.sin(a) * f.userData.depth; f.position.z = Math.cos(a) * f.userData.depth;
+    }
     for (const f of flames) { const k = 1 + Math.sin(t * 13 + f.userData.seed) * 0.08 + Math.sin(t * 7.3 + f.userData.seed * 2) * 0.06; f.scale.set(0.18 * k, 0.34 * k, 1); }
-    lampLight.intensity = 16 * (1 + Math.sin(t * 9) * 0.03 + Math.sin(t * 13.7) * 0.02);
-    altarLight.intensity = 40 * (1 + Math.sin(t * 11) * 0.08 + Math.sin(t * 5.3) * 0.06);
+    lampLight.intensity = 12 * (1 + Math.sin(t * 9) * 0.03 + Math.sin(t * 13.7) * 0.02);
+    altarLight.intensity = 20 * (1 + Math.sin(t * 11) * 0.08 + Math.sin(t * 5.3) * 0.06);
     const pulse = 1 + Math.sin(t * 0.9) * 0.08;
     glow.scale.set(1.8 * pulse, 1.8 * pulse, 1);
-    shekinah.intensity = 5 * pulse;
+    shekinah.intensity = 1.6 * pulse;
     for (const [sp, k] of [[gloryCore, pulse], [gloryHalo, 1 + Math.sin(t * 0.6 + 1) * 0.06], [gloryColumn, 1 + Math.sin(t * 0.45 + 2) * 0.1]]) {
       sp.scale.set(sp.userData.sx * k, sp.userData.sy * k, 1);
       sp.material.opacity = sp.userData.opacity * (0.85 + 0.15 * k);
     }
     // looking straight down from above (the top view), the column would sit between the eye and the court: clear the part below the camera
     const down = camera ? smooth(0.55, 0.85, -camera.getWorldDirection(cloudLook).y) : 0;
-    for (const s of cloud) {
-      const u = s.userData; u.a += dt * u.sp; u.y += dt * 1.2; if (u.y > 450) u.y = 22;
-      s.position.set(-25 + Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r);
-      // thin the cloud where the camera is looking through it
-      const near = camera ? smooth(u.size * 0.35, u.size * 1.1, s.position.distanceTo(camera.position)) : 1;
-      const below = camera && camera.position.y > u.y - 20 ? 1 - down : 1;
-      // while the coverings are drawn apart the column would veil them, so it thins away
-      s.material.opacity = u.base * near * below * (1 - 0.4 * smooth(0.45, 1, nightSky.now)) * (1 - 0.85 * explode.now);
+    for (const u of cloud) {
+      u.a += dt * u.sp; u.y += dt * 1.2; if (u.y > 454) u.y = 24;
+      u.at.set(-25 + Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r);
+      u.far = camera ? u.at.distanceTo(camera.position) : u.y;
     }
+    cloud.sort((a, b) => b.far - a.far); // the furthest drawn first
+    for (let i = 0; i < BILLOWS; i++) {
+      const u = cloud[i];
+      // thin the cloud where the camera is looking through it
+      const near = camera ? smooth(u.size * 0.5, u.size * 1.5, u.far) : 1;
+      const below = camera && camera.position.y > u.y - 20 ? 1 - down : 1;
+      // it gathers out of the air over the tent and thins away high up
+      const ends = smooth(24, 70, u.y) * (1 - smooth(330, 454, u.y));
+      // while the coverings are drawn apart the column would veil them, so it thins away
+      billowPlace.setXYZW(i, u.at.x, u.y, u.at.z, u.size);
+      billowLook.setXYZW(i, 0.92 * ends * near * below * (1 - 0.25 * smooth(0.45, 1, nightSky.now)) * (1 - 0.9 * explode.now), u.roll, u.tile, u.flip);
+    }
+    billowPlace.needsUpdate = billowLook.needsUpdate = true;
     if (fireCore[0].visible) {
       const fire = smooth(0.45, 1, nightSky.now);
       for (const f of fireCore) {
@@ -1559,5 +2174,5 @@ export function buildWorld({ renderer, scene, layers, register }) {
   // lift the four coverings apart (true) or let them settle back onto the tent
   function setExplode(on) { explode.want = on ? 1 : 0; }
 
-  return { update, setPeel, setExplode, peelOrder: PEEL_ORDER, setCutaway, setNight, daylight, occluders, curtains: { gate, door, veil }, hemi, sun, priestSpot, updaters };
+  return { update, clearRail, setPeel, setExplode, peelOrder: PEEL_ORDER, setCutaway, setNight, daylight, occluders, curtains: { gate, door, veil }, hemi, sun, priestSpot, updaters };
 }
