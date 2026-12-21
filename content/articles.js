@@ -43,7 +43,7 @@ export const articles = {
     ],
     process: [
       "Priests washed again and again. The sacrifice had already been made; the repeated washing prepared them to handle holy things with clean hands and feet.",
-      "Hands and feet are what a person works and walks with. So the washing reached past religious feeling to the priest's work, his choices and habits, and his daily walk.",
+      "Hands and feet are what a person works and walks with. So the washing had to do with the priest's work and his daily walk, his choices and habits.",
       "Water came after blood. Cleansing followed from atonement and could never stand in for it."
     ],
     fulfillment: [
@@ -83,7 +83,7 @@ export const articles = {
     applications: [
       "Ask for the Spirit's guidance before you read Scripture, make a difficult choice, or speak into another person's life.",
       "A faithful light can be a still one. The lampstand burned steadily, and its light helped the priest see and serve.",
-      "Let your witness grow out of friendship with Christ. You are under no pressure to look impressive.",
+      "Let your witness grow out of friendship with Christ, and let go of the pressure to look impressive.",
       "In a dark season, watch for the small ways God keeps tending your light."
     ],
     citations: "Exodus 25:31-40; Zechariah 4:1-6; John 8:12; Revelation 1:12-20"
@@ -126,7 +126,7 @@ export const articles = {
     structure: [
       "The incense altar stood just in front of the inner veil. No other object in the Holy Place was nearer to the ark.",
       "It was small next to the bronze altar, but it stood in a striking place. Its fragrant smoke rose at the entrance to the room of God's throne.",
-      "Prayer in the sanctuary came through the ministry of the priest and rested on the atonement God had provided. It was a serious way to approach God."
+      "Prayer in the sanctuary was a serious approach to God. It came through the ministry of the priest and rested on the atonement God had provided."
     ],
     process: [
       "Incense was burned morning and evening as the lamps were tended. Prayer and light marked the beginning and close of each day.",
@@ -154,9 +154,9 @@ export const articles = {
     icon: iconSvg.shield,
     structure: [
       "The ark stood at the center of the Most Holy Place, the sanctuary's throne room. It was a sturdy, beautiful chest of acacia wood covered with gold, made to hold the covenant.",
-      "The tablets of the testimony were placed inside, along with later memorials of God's provision and His chosen priesthood. So God's law lay at the very heart of His throne, at the center of His presence.",
+      "The tablets of the testimony were placed inside, along with later memorials of God's provision and His chosen priesthood. So God's law lay at the center of His throne and of His presence.",
       "A solid-gold cover, the mercy seat, rested above the law. On the Day of Atonement blood was sprinkled there. That arrangement held justice and mercy together: the law stayed in place, and atonement opened a way for the lawbreaker.",
-      "Cherubim rose over the mercy seat, and God was enthroned above them; Scripture calls the ark the footstool of His throne (1 Chr 28:2; Ps 99:5). The sanctuary was where Israel's King chose to live among His people, which made it far more than a room for religious instruction."
+      "Cherubim rose over the mercy seat, and God was enthroned above them; Scripture calls the ark the footstool of His throne (1 Chr 28:2; Ps 99:5). The sanctuary was where Israel's King chose to live among His people."
     ],
     process: [
       "Ordinary priests never entered this room. Of Aaron's line, only the high priest went in, once a year, carrying incense and blood; Moses entered when the sanctuary was inaugurated (Exod 40).",
@@ -203,7 +203,7 @@ export const articles = {
       "Come in as a guest who has been invited, with no claim of your own to be there.",
       "Let Jesus define how you approach God, whatever your own preferences.",
       "Keep the gospel welcome generous and its direction clear.",
-      "The first step toward God is to come through the open gate with the sacrifice He has provided. Nothing has to be achieved first."
+      "The first step toward God is simply to come through the open gate with the sacrifice He has provided."
     ],
     citations: "Exodus 27:16; John 10:7-9; John 14:6; Hebrews 10:19-22"
   },
@@ -264,7 +264,7 @@ export const articles = {
       "Come to God through Christ. Your prayer, confession, and worship do not depend on your ability to present yourself perfectly.",
       "Trust the whole ministry of Jesus: the death He died for us and the intercession He carries on for us now.",
       "Let His priesthood shape the way you serve others: tender toward sinners, serious about holiness, and faithful in unnoticed duties.",
-      "God has given us a Priest who intercedes, cleanses, and brings His people home. We are not left alone with our guilt."
+      "God has given us a Priest who intercedes for us, cleanses us, and brings His people home."
     ],
     citations: "Exodus 28-29; Exodus 30:17-21; Leviticus 8-10; Leviticus 16; Hebrews 4:14-16; Hebrews 7:25-28; Hebrews 8-9"
   },
@@ -314,7 +314,7 @@ export const articles = {
       "After Jesus forgives us, He brings us into daily fellowship with Him and goes on caring for us as our Priest."
     ],
     applications: [
-      "Forgiveness is not the end of the journey. Step into the fellowship God has opened.",
+      "Forgiveness begins the journey. Step into the fellowship God has opened.",
       "Approach holy things through Christ. Habit and confidence in your own religion will not bring you in.",
       "Let the laver follow you into service: bring clean hands, clean feet, and an honest heart.",
       "Sanctification is life within the provision God has already opened. You do not have to strain frantically to become acceptable."
@@ -336,7 +336,7 @@ export const articles = {
     meaning: [
       {
         term: "Blue",
-        text: "Blue at the inner curtain helped mark the room beyond as a picture of God's heavenly dwelling, something more than another chamber in a sacred tent."
+        text: "Blue at the inner curtain helped mark the room beyond as a picture of God's heavenly dwelling."
       },
       {
         term: "Purple",
@@ -344,7 +344,7 @@ export const articles = {
       },
       {
         term: "Scarlet",
-        text: "Scarlet at the threshold made one thing plain: access depended on blood. Rank, curiosity, and courage got no one through."
+        text: "Scarlet at the threshold showed that access depended on blood. No one got through by rank, curiosity, or courage."
       },
       {
         term: "Fine Linen",
@@ -397,13 +397,13 @@ export const articles = {
       "God had said, \"Let them make me a sanctuary; that I may dwell among them\" (Exodus 25:8). The camp shows what that meant: God did not live on a distant mountain while His people lived below. He pitched His tent among theirs.",
       "In Christ, God came nearer still: \"The Word was made flesh, and dwelt among us\" (John 1:14). The word for dwelt means He pitched His tent with us.",
       "The ordered camp looks ahead to the city of God. The New Jerusalem has twelve gates bearing the names of the twelve tribes, three on the east, three on the north, three on the south and three on the west, and a voice says, \"Behold, the tabernacle of God is with men, and he will dwell with them\" (Revelation 21:3, 12-13).",
-      "When Balaam looked down on Israel \"abiding in his tents according to their tribes,\" he could only bless: \"How goodly are thy tents, O Jacob\" (Numbers 24:2-5). A people gathered around God's presence is a blessing that cannot be cursed."
+      "When Balaam looked down on Israel \"abiding in his tents according to their tribes,\" he could only bless: \"How goodly are thy tents, O Jacob\" (Numbers 24:2-5). He could not curse a people gathered around God's presence."
     ],
     applications: [
       "Put God's presence at the centre and arrange the rest of life around it: work, rest, family and worship.",
       "Every tribe had its own place, and none was left out. You belong somewhere in God's people, with a place no one else fills.",
-      "Move when God leads and rest when He stays. The cloud set the pace, not the people's plans.",
-      "Order is not the opposite of grace. God's arrangements kept a huge, unruly crowd together and near Him."
+      "Move when God leads and rest when He stays. The cloud set the pace, and the people's plans followed it.",
+      "Order can serve grace. God's arrangements kept a huge, unruly crowd together and near Him."
     ],
     citations: "Exodus 25:8; Numbers 1:50-53; Numbers 2; Numbers 9:15-23; Numbers 10:11-36; Numbers 24:2-5; Deuteronomy 23:14; John 1:14; Revelation 21:3, 12-13"
   },
@@ -496,7 +496,7 @@ export const articles = {
 export const articleEnhancements = {
   altar: {
     summary:
-      "The altar is where the sanctuary gets painfully concrete: sin costs a life. Yet the first object inside the gate also announces mercy, because God accepts a substitute and lets the guilty worshiper leave forgiven.",
+      "At the altar the sanctuary teaches plainly that sin costs a life. Yet this first object inside the gate also announces mercy, because God accepts a substitute and lets the guilty worshiper leave forgiven.",
     keyTexts: "Exodus 27:1-8; Leviticus 1; Leviticus 6:8-13; John 1:29; Romans 12:1.",
     atAGlance: [
       { label: "Location", value: "Inside the gate, before every other sanctuary object." },

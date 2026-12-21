@@ -69,7 +69,7 @@ export const priestlyAttire = [
     typology:
       "Jesus is the ready Servant and our High Priest. He came to do the Father's will and is still at work for His people.",
     application:
-      "Some think grace makes people careless. In fact it gathers up our scattered attention and trains us for useful, faithful service.",
+      "Grace gathers up our scattered attention and trains us to serve carefully and faithfully.",
   },
   {
     id: "head-covering",
@@ -201,9 +201,9 @@ export const priestlyAttire = [
     description:
       "Under the colored garments, the high priest wore a finely woven linen tunic like the other priests.",
     meaning:
-      "Every splendid layer went on over plain linen. Each visible sign of honor rested on consecration.",
+      "Every splendid layer went on over plain linen, so each visible sign of honor rested on consecration.",
     typology:
-      "The glory of Jesus belongs with His holiness. His majesty is the beauty of perfect obedience and self-giving love.",
+      "The glory of Jesus belongs with His holiness. His majesty shows in His perfect obedience and self-giving love.",
     application:
       "Spiritual beauty grows out of faithfulness and a consecration others may never see.",
   },
@@ -220,7 +220,7 @@ export const priestlyAttire = [
     meaning:
       "It was practical as well as beautiful. The high priest's dignity was tied to active service.",
     typology:
-      "Christ's glory is the glory of the One who serves and saves. Exalted as He is, He stays close to His people.",
+      "Christ is glorified as the One who serves and saves. Exalted as He is, He stays close to His people.",
     application:
       "Gifts, position and honor are safest when they are fastened to service instead of show.",
   },

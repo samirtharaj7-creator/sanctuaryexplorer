@@ -24,7 +24,7 @@ export const offerings = [
         author: "Davidson",
         quote: "The blood of an innocent victim is shed instead of theirs",
         page: 128,
-        text: "Davidson puts substitution in plain, concrete terms. What rescued the worshiper was an innocent life, given up in the worshiper's own place. Someone died, and the worshiper lived because of it."
+        text: "Davidson puts substitution in plain, concrete terms. What rescued the worshiper was an innocent life, given up in the worshiper's own place."
       },
       {
         author: "Andreasen",
@@ -39,7 +39,7 @@ export const offerings = [
       }
     ],
     scholar:
-      "Read together, these features show the burnt offering as a rite in which God accepted a substitute and the worshiper gave the whole life to Him. The two belong in that order. Atonement came first (Lev 1:4), and the surrender of the whole animal followed from it. Restored fellowship begins with a life yielded to God, and the life can be yielded because God has first accepted the substitute."
+      "Read together, these features show the burnt offering as a rite in which God accepted a substitute and the worshiper gave the whole life to Him. Atonement came first (Lev 1:4), and the surrender of the whole animal followed from it. A life could be yielded to God because God had first accepted the substitute."
   },
   {
     id: "grain",
@@ -58,7 +58,7 @@ export const offerings = [
     ],
     ritualForm: [
       ["Tribute", "Here the worshiper brought produce from the field instead of an animal. The gift owned God as the giver of the harvest and of the strength used to prepare it. The Hebrew word, minchah, was also used for tribute paid to a king. An Israelite bringing flour to the altar was acknowledging whose land he farmed."],
-      ["Memorial Portion", "Only part of the offering was burned, but that memorial portion counted for the whole gift. The Hebrew term is 'azkarah, a token or reminder portion. The small portion on the altar declared that all of life belonged to God, and the handful in the fire stood for the whole bowl."],
+      ["Memorial Portion", "Only part of the offering was burned, but that memorial portion counted for the whole gift, a sign that all of life belonged to God. The Hebrew term is 'azkarah, a token or reminder portion."],
       ["Holy Remainder", "What was left went to support the priests. In the sanctuary, worship and livelihood went together, and neither was treated as less spiritual. A priest's own grain offering was different. It was burned completely (Lev 6:23), because a priest could not eat what he himself had given."],
       ["Salt and No Leaven", "\"With all thine offerings thou shalt offer salt\" (Lev 2:13). Salt was called \"the salt of the covenant of thy God,\" because it preserves and does not spoil. Leaven and honey both ferment, and neither went into the altar fire."]
     ],
@@ -82,7 +82,7 @@ export const offerings = [
       }
     ],
     scholar:
-      "The grain offering was a tribute of covenant gratitude. It usually went up alongside a burnt or peace offering, and every morning and evening it accompanied the daily lamb (Exodus 29:40-41). So thanks for bread rose from the same altar as the sacrifice for sin. Redemption reaches past our guilt to claim our work, our possessions and our daily bread."
+      "The grain offering was a tribute of covenant gratitude. It usually went up alongside a burnt or peace offering, and every morning and evening it accompanied the daily lamb (Exodus 29:40-41). So thanks for bread rose from the same altar as the sacrifice for sin, and redemption claimed the worshiper's work and possessions along with his guilt."
   },
   {
     id: "peace",
@@ -96,13 +96,13 @@ export const offerings = [
     columns: [
       ["Practical Procedure", "The worshiper brought an animal without defect from the herd or the flock, male or female. Birds were not used for this offering. He laid a hand on it and slaughtered it at the door of the tent, and the priest sprinkled the blood around the altar and burned the fat for God. A share was set aside for the priest: the breast was waved before the Lord and the right thigh given as a heave offering (Lev 7:30-34). The worshiper ate the rest with family and friends. A thank offering came with loaves and cakes and had to be eaten the same day. With a vow or freewill offering, the meat could be eaten the next day too, and anything left on the third day was burned (Lev 7:15-17)."],
       ["Sanctuary Meaning", "Sacrifice made this meal possible. Once the blood had been applied, the worshiper could eat in God's presence, and gratitude became fellowship shared with family and community. Leviticus gives the fat, the richest part, to the Lord, and forbids Israel to eat either fat or blood (Lev 3:16-17). God was served first. Then the people He had reconciled sat down to eat. Anyone who ate while ritually unclean was cut off (Lev 7:20), because this was a holy table."],
-      ["Fulfillment in Christ", "Christ makes peace with God possible through the blood of the cross. Reconciliation really changes the relationship, and it draws the redeemed into fellowship with one another. \"He is our peace,\" Paul writes, and through the cross He has broken down the wall between Jew and Gentile (Ephesians 2:14-16). In 1 Corinthians 10:16-18 Paul compares the Lord's Supper to Israel eating of the altar. Those who eat share in the sacrifice."],
+      ["Fulfillment in Christ", "Christ makes peace with God possible through the blood of the cross. Reconciliation changes the relationship with God and draws the redeemed into fellowship with one another. \"He is our peace,\" Paul writes, and through the cross He has broken down the wall between Jew and Gentile (Ephesians 2:14-16). In 1 Corinthians 10:16-18 Paul compares the Lord's Supper to Israel eating of the altar. Those who eat share in the sacrifice."],
       ["Devotional Response", "The peace offering calls us to give thanks, to be reconciled, and to share our table generously. People God has welcomed learn to make room for others. Jesus told the worshiper with a quarrel to leave his gift before the altar and \"first be reconciled to thy brother\" (Matthew 5:24)."]
     ],
     ritualForm: [
       ["Shared Portions", "The offering was divided: one portion for God, one for the priest and one for the worshiper. Atonement led on to a table where all three had a share. Gane calls it a three-way distribution, the only one of the major animal sacrifices in which the worshiper ate the meat."],
-      ["Sacred Meal", "In the meal, peace could be tasted and enjoyed with other people at a set time and place. Israel celebrated reconciliation together."],
-      ["Joy With Boundaries", "The feast was joyful, and it remained holy. Israel could celebrate in God's presence while still treating that presence with reverence."]
+      ["Sacred Meal", "At the meal, Israel enjoyed its peace with God together, at a set time and place."],
+      ["Joy With Boundaries", "The feast was joyful and still holy, so Israel celebrated in God's presence and treated that presence with reverence."]
     ],
     sourceInsights: [
       {
@@ -163,7 +163,7 @@ export const offerings = [
       {
         author: "Gane",
         quote: "remedy moral faults and physical ritual impurities",
-        text: "Gane's wording explains why it is called the purification offering. The rite dealt with the pollution that moral faults and ritual impurity caused, which went beyond a person's feeling of regret."
+        text: "Gane's wording explains why it is called the purification offering. The rite dealt with the pollution that moral faults and ritual impurity caused."
       }
     ],
     scholar:
@@ -231,10 +231,10 @@ export const specialCeremonies = [
       ["Devotional Response", "Grace comes close to forgive. It restores people to worship, to their relationships and to useful lives, and then calls every part of them back into God's service. Of the ten lepers Jesus healed, only one, a Samaritan, came back to thank Him (Luke 17:15-18)."]
     ],
     ritualForm: [
-      ["Outside the Camp", "The priest went to the place of exclusion. Restoration began when God's representative stepped outside to meet the person who could not yet come back. The leper could not walk to the sanctuary, so the sanctuary came to him."],
+      ["Outside the Camp", "The priest went to the place of exclusion. The leper could not yet come back to the sanctuary, so God's representative went out to meet him."],
       ["Death and Release", "One bird died and the other flew free, so the cost of cleansing and the joy of restored life appeared side by side. The same three items, cedar, scarlet and hyssop, appear again in the red heifer rite, another ceremony that dealt with death."],
-      ["Blood and Oil", "Blood and oil touched the ear, thumb and big toe. The person was set apart again to listen to God, serve Him and walk with Him. These were the same three places marked when Aaron and his sons were ordained (Lev 8:23-24). A healed leper was consecrated in the same way as a priest."],
-      ["Eight Days", "Cleansing came in stages over eight days. After the first washing the person could come back into the camp, though he still stayed \"out of his tent seven days\" (Lev 14:8). On the eighth day he was brought to the door of the sanctuary itself. Each stage brought him a step nearer to God's presence."]
+      ["Blood and Oil", "Blood and oil touched the ear, thumb and big toe. The person was set apart again to listen to God, serve Him and walk with Him. These were the same three places marked when Aaron and his sons were ordained (Lev 8:23-24)."],
+      ["Eight Days", "Cleansing came in stages over eight days. After the first washing the person could come back into the camp, though he still stayed \"out of his tent seven days\" (Lev 14:8). On the eighth day he was brought to the door of the sanctuary itself."]
     ],
     sourceInsights: [],
   },
@@ -301,7 +301,7 @@ export const specialCeremonies = [
     ],
     ritualForm: [
       ["People Lay Hands", "When the people laid hands on the Levites, they marked these servants as representatives of the whole congregation. In a sacrifice, the hand on the head marked who was offering the animal and for whom it stood. Here the same gesture was used on living people."],
-      ["Wave Offering People", "Here the Levites themselves were presented to God. The servants were the offering. Aaron offered them \"for an offering\" before the Lord, the same term used for portions of a sacrifice lifted and waved at the altar (Num 8:11, 21)."],
+      ["Wave Offering People", "Here the Levites themselves were presented to God as the offering. Aaron offered them \"for an offering\" before the Lord, the same term used for portions of a sacrifice lifted and waved at the altar (Num 8:11, 21)."],
       ["Firstborn Substitution", "The ceremony looked back to the Exodus. Lives that grace had spared were now given to God's service."]
     ],
     sourceInsights: [],
@@ -345,7 +345,7 @@ export const specialCeremonies = [
     ],
     ritualForm: [
       ["Birth and Mortality", "The rite held joy and frailty together. A child had been born, and blood and mortality still marked human life east of Eden."],
-      ["Poor Person's Offering", "Because birds were allowed, poor families could be restored too. Access to worship was never meant to depend on wealth. The priest made the same atonement over two pigeons as over a lamb, and the mother was declared just as clean."],
+      ["Poor Person's Offering", "Because birds were allowed, poor families could be restored too. The priest made the same atonement over two pigeons as over a lamb, and the mother was declared just as clean."],
       ["Mary's Participation", "Luke's brief mention places the Messiah within Israel's sanctuary rhythms from the start of His life. On that same visit Simeon took the child in his arms, and Anna spoke of Him to all who were waiting for redemption (Luke 2:25-38)."]
     ],
     sourceInsights: [],
@@ -390,7 +390,7 @@ export const specialCeremonies = [
     ritualForm: [
       ["Book and Blood", "God spoke the terms, and blood sealed the relationship. His word gave the covenant its shape, and sacrifice made covenant fellowship possible for sinners."],
       ["Altar and People", "The same blood touched altar and people, and in that one covenant act mercy, worship and obedience were bound together. The twelve pillars around the altar stood for the twelve tribes, so all Israel was represented at the altar."],
-      ["Covenant Meal", "The ceremony ended with a meal in God's presence, because the sacrifice was meant to bring the people near. Exodus 24:11 says God \"laid not his hand\" on the leaders who saw Him. They ate and drank, and they lived."]
+      ["Covenant Meal", "The ceremony ended with a meal in God's presence, because the sacrifice was meant to bring the people near. Exodus 24:11 says God \"laid not his hand\" on the leaders who saw Him, and they ate and drank."]
     ],
     sourceInsights: [],
   },
@@ -405,9 +405,9 @@ export const specialCeremonies = [
       "The dedication of the tabernacle and altar opened the sanctuary's ministry. Its high point came when God's glory appeared and fire from His presence consumed the offering.",
     columns: [
       ["Practical Procedure", "The sanctuary was set up on the first day of the first month of the second year after the Exodus (Exodus 40:17), then anointed and set apart. When Moses finished, the cloud covered the tent and the glory filled it so that even Moses could not go in (Exodus 40:34-35). Over twelve days each leader in turn brought an identical gift for the altar: a silver charger, a silver bowl, a golden spoon full of incense, and animals for every kind of offering (Numbers 7). On the eighth day after the ordination week, Aaron offered sacrifices for himself and for the people. Then the glory of the Lord appeared, and divine fire consumed the offering. The people saw it, and \"they shouted, and fell on their faces\" (Lev 9:22-24)."],
-      ["Sanctuary Meaning", "Israel had not invented this shrine and then asked God to bless it. God Himself accepted the altar, authorized the priesthood and filled the tent with His presence. Soon afterward Nadab and Abihu offered \"strange fire\" that God had not commanded and were killed (Lev 10:1-2). Fire of their own choosing could not stand in for the fire God had given."],
+      ["Sanctuary Meaning", "God Himself accepted the altar, authorized the priesthood and filled the tent with His presence. Soon afterward Nadab and Abihu offered \"strange fire\" that God had not commanded and were killed (Lev 10:1-2). Fire of their own choosing could not stand in for the fire God had given."],
       ["Fulfillment in Christ", "Jesus is the true meeting place of God and humanity. The Father accepted His sacrifice, vindicated His priesthood by raising Him from the dead, and now dwells among His people through the Spirit. John says the Word \"was made flesh, and dwelt among us\" (John 1:14), using a word that means He pitched His tent among us. At Pentecost, fire came again, this time resting on the disciples themselves (Acts 2:3)."],
-      ["Devotional Response", "Worship looks for God's presence and His approval, and has no use for religious spectacle. Dedication means handing the places and habits of life over to His order and use. Numbers 7 lists all twelve identical gifts in full, one after another. God took note of each one."]
+      ["Devotional Response", "Worship looks for God's presence and His approval. Dedication means handing the places and habits of life over to His order and use. Numbers 7 lists all twelve identical gifts in full, one after another. God took note of each one."]
     ],
     ritualForm: [
       ["Anointed Space", "Tent, altar, furnishings and priests were set apart together. Holy ministry needed consecrated servants and a consecrated setting."],
@@ -433,7 +433,7 @@ export const specialCeremonies = [
     ],
     ritualForm: [
       ["Memory of Exodus", "The rite made family life a testimony. Children grew up hearing that they were alive because God had shown mercy. The law expected the question: \"when thy son asketh thee in time to come, saying, What is this?\" The father answered with the story of the night in Egypt (Exodus 13:14-15)."],
-      ["Substitution", "Something else was given in place of the life being redeemed. Belonging to God began with being rescued. The five shekels did not buy the child back for his parents to own. They acknowledged that he had been God's from birth."],
+      ["Substitution", "Something else was given in place of the life being redeemed. Belonging to God began with being rescued. The five shekels acknowledged that the child had been God's from birth."],
       ["Consecrated Identity", "The first and best went back to God, and Israel learned gratitude before any thought of owning itself."]
     ],
     sourceInsights: [],

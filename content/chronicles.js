@@ -31,7 +31,7 @@ export const chronicleStories = [
       {
         "timeLabel": "At the gate",
         "title": "Do Not Hurry Holy Things",
-        "narrative": "My father served before me. At the gate he would lay a hand on my shoulder and say, \"Do not rush what is holy.\" His voice returns to me every morning. The duties grow familiar. God does not. A careless priest could teach the whole camp that sin is small and mercy costs little.",
+        "narrative": "My father served before me. At the gate he would lay a hand on my shoulder and say, \"Do not rush what is holy.\" His voice returns to me every morning. The duties grow familiar, but God never does. A careless priest could teach the whole camp that sin is small and mercy costs little.",
         "scripture": "KJV: Leviticus 10:3; Hebrews 12:28."
       },
       {
@@ -55,7 +55,7 @@ export const chronicleStories = [
       {
         "timeLabel": "At the altar",
         "title": "Blood That Tells the Truth",
-        "narrative": "I receive the blood and make myself look at it. It tells the truth without softening it: sin takes life. It says just as plainly that God has given a life to answer death. The guilty are safe because a substitute has been accepted. Heaven has not looked away from their guilt.",
+        "narrative": "I receive the blood and make myself look at it. It tells the truth without softening it: sin takes life. It says just as plainly that God has given a life to answer death. The guilty are safe because God has accepted a substitute, and He has seen their guilt plainly in doing so.",
         "scripture": "KJV: Leviticus 17:11; Romans 6:23."
       },
       {
@@ -85,13 +85,13 @@ export const chronicleStories = [
       {
         "timeLabel": "Blood ministry",
         "title": "I Go Where He Cannot",
-        "narrative": "I take the blood and follow the command of God. With my finger I put it on the horns of the altar and pour the rest at its base. Later I will eat the holy portion in the sanctuary court, bearing what he could not bear for himself. The priest must carry it for him. As I serve, I remember that I am only a faint outline of the greater Priest who will carry sinners upon His own heart.",
+        "narrative": "I take the blood and follow the command of God. With my finger I put it on the horns of the altar and pour the rest at its base. Later I will eat the holy portion in the sanctuary court, carrying what he could not bear for himself. As I serve, I remember that I am only a faint outline of the greater Priest who will carry sinners upon His own heart.",
         "scripture": "KJV: Leviticus 4:30-31; Leviticus 6:26; Leviticus 10:17; Hebrews 9:11-14."
       },
       {
         "timeLabel": "Assurance",
         "title": "You May Go in Peace",
-        "narrative": "When the rite is complete, I speak the promise God has attached to it: he is forgiven and may go in peace. His face folds with relief. He came carrying what he could neither undo nor hide. He leaves because God received the substitute. For a man in his place, news like that is life given back.",
+        "narrative": "When the rite is complete, I speak the promise God has attached to it: he is forgiven and may go in peace. His face folds with relief. He came carrying what he could neither undo nor hide, and he leaves forgiven because God received the substitute.",
         "scripture": "KJV: Leviticus 4:31; Romans 5:1."
       },
       {
@@ -161,7 +161,7 @@ export const chronicleStories = [
       {
         "timeLabel": "Before sunrise",
         "title": "Plain Linen",
-        "narrative": "Today the plain linen goes on first, next to my body, and over it the robe, the ephod and the breastplate with Israel's names. The linen searches me. Before the Holy One, office and beauty cannot carry a man. He comes low, through the mercy God has provided.",
+        "narrative": "Today the plain linen goes on first, next to my body, and over it the robe, the ephod and the breastplate with Israel's names. The plain linen humbles me. Before the Holy One, neither office nor fine garments can carry a man; he comes low, by the mercy God has provided.",
         "scripture": "KJV: Leviticus 16:4; Philippians 2:5-8."
       },
       {
@@ -203,7 +203,7 @@ export const chronicleStories = [
       {
         "timeLabel": "Inside",
         "title": "The Silence of Gold",
-        "narrative": "I pass through the veil. The room is small, yet it feels wider than the wilderness outside. Before me is the ark, with the law beneath and the mercy seat above. Here blood will speak where law has been broken. What holds me upright is obedience, and grace.",
+        "narrative": "I pass through the veil. The room is small, yet it feels wider than the wilderness outside. Before me is the ark, with the law beneath and the mercy seat above. Here blood will speak where law has been broken. Only obedience and grace hold me upright.",
         "scripture": "KJV: Exodus 25:21-22; Hebrews 9:4-5."
       },
       {
@@ -215,7 +215,7 @@ export const chronicleStories = [
       {
         "timeLabel": "For the Lord",
         "title": "The Goat That Dies",
-        "narrative": "With the bull's blood now before the mercy seat, I come out and the goat chosen for the Lord is slain. The watching people become completely still. Even the children seem to sense that this death concerns the whole camp. I carry its blood within the veil and sprinkle it as I did the bull's. No excuse will stand before that judgment, only the life God accepts.",
+        "narrative": "With the bull's blood now before the mercy seat, I come out and the goat chosen for the Lord is slain. The watching people become completely still. Even the children seem to sense that this death concerns the whole camp. I carry its blood within the veil and sprinkle it as I did the bull's. Before that judgment, only the life God accepts can answer for the guilty.",
         "scripture": "KJV: Leviticus 16:15-16; Romans 3:24-26."
       },
       {
@@ -357,7 +357,7 @@ export const chronicleStories = [
       {
         "timeLabel": "Forgiven",
         "title": "The Word That Opened My Chest",
-        "narrative": "The priest spoke gently: \"The Lord has provided atonement.\" I did not understand every part of his sentence, but I understood the kindness in his face. Nobody was driving me away as a thief. I was being sent home forgiven, and told to set right what I had damaged.",
+        "narrative": "The priest spoke gently: \"The Lord has provided atonement.\" I did not understand every part of his sentence, but I understood the kindness in his face. He sent me home forgiven and told me to set right what I had damaged.",
         "scripture": "KJV: Leviticus 6:7; Romans 5:1."
       },
       {
@@ -427,7 +427,7 @@ export const chronicleStories = [
       {
         "timeLabel": "Papa prays",
         "title": "Even Grown Men Need Mercy",
-        "narrative": "Papa prays for each of us and then begins to confess his own harshness and pride. His voice breaks, and I stare at him. I had thought strength meant never appearing weak. That morning I learned something better: strong people need mercy too, and a home becomes safer when truth can be spoken without fear.",
+        "narrative": "Papa prays for each of us and then begins to confess his own harshness and pride. His voice breaks, and I stare at him. I had thought strength meant never appearing weak. That morning I learned that strong people need mercy too, and a home becomes safer when truth can be spoken without fear.",
         "scripture": "KJV: Psalm 130:3-4; James 5:16."
       },
       {
@@ -546,12 +546,12 @@ export const chronicleCompanionNotes = {
     { promise: "Blood tells the hard truth that sin kills, and the hopeful truth that a life has been given for the guilty.", meaning: "The blood ministry grounded forgiveness in a surrendered life standing in the sinner's place." },
     { promise: "Because the offering is accepted, Israel wakes beneath the kindness of God.", meaning: "The rising smoke showed that God had received the sacrifice." },
     { promise: "Guilty people are not chased from the gate; God has made a place where their burden can be brought.", meaning: "Personal offerings carried individual guilt into the process of confession, sacrifice, and atonement." },
-    { promise: "Confession is truth spoken in hope, and it is where hidden sin finally meets mercy.", meaning: "The hand laid on the victim expressed identification, transfer, and genuine repentance." },
+    { promise: "In confession the guilty man speaks the truth in hope, and his hidden sin meets mercy.", meaning: "The hand laid on the victim expressed identification, transfer, and genuine repentance." },
     { promise: "God makes the cost of sin visible so grace will never be mistaken for indifference.", meaning: "The substitute's death shows that forgiveness answers actual guilt with an actual life." },
     { promise: "When the worshiper can go no farther, the appointed mediator continues on his behalf.", meaning: "The priest's blood ministry taught representation and anticipated Christ's work in heaven." },
     { promise: "Peace rests on what God has accepted. Nobody can talk himself out of guilt.", meaning: "The worshiper leaves forgiven because sacrifice and priestly ministry have fulfilled God's word." },
     { promise: "Eliab's limitations awaken hope for a Priest greater than any son of Aaron.", meaning: "Earthly priests were signs, and their weakness kept pointing past them to the Savior." },
-    { promise: "God does not leave forgiven people at the gate; He draws them into light, nourishment, and prayer.", meaning: "The Holy Place reveals grace sustaining the life it has already pardoned." },
+    { promise: "God does not leave forgiven people at the gate; He draws them into light, nourishment, and prayer.", meaning: "In the Holy Place, grace keeps sustaining the people it has already pardoned." },
     { promise: "Christ supplies light to people who cannot kindle spiritual life from within themselves.", meaning: "The lampstand pictured the Spirit's light and a witness meant to keep shining." },
     { promise: "The God who pardons His people also feeds them with the bread of life.", meaning: "The bread of the Presence kept all Israel represented and nourished before the Lord." },
     { promise: "Even halting prayers are welcomed because mediation stands near the throne.", meaning: "Incense taught that prayer is received through what God provides, however poorly it is spoken." },
@@ -564,11 +564,11 @@ export const chronicleCompanionNotes = {
     { promise: "Near God's throne, humble dependence is the safest place to stand.", meaning: "The plain linen next to the high priest's body taught cleansing and dependence, while the garments of glory over it carried Israel's names." },
     { promise: "Israel's hope rested in the God who opened the way.", meaning: "The bath before service showed that entrance into holy space required cleansing appointed by God." },
     { promise: "Before the priest can serve sinners, he must confess his own need for mercy.", meaning: "The bull offered for the priest exposed the need and imperfection of every earthly mediator." },
-    { promise: "Where human worth cannot speak, the life poured out in blood can.", meaning: "Blood carried the meaning of atonement into the sanctuary's most solemn ministry." },
+    { promise: "The life poured out in blood speaks for the guilty when nothing in them can.", meaning: "Blood carried the meaning of atonement into the sanctuary's most solemn ministry." },
     { promise: "God's purpose reaches beyond pardon to the complete departure of sin.", meaning: "Together, the two goats pictured atonement made and sin finally removed." },
     { promise: "God Himself provides the covering cloud for the servant who approaches in weakness.", meaning: "Incense shielded the high priest and pictured mediation in the presence of the throne." },
     { promise: "The veil inspires fear, yet God has not left His people without an appointed way through.", meaning: "The inner curtain guarded access to the place of God's throne and covenant law." },
-    { promise: "At the heart of holiness, the mercy seat rests above the law humanity has broken.", meaning: "Ark and mercy seat hold together God's justice, covenant, and saving presence." },
+    { promise: "In the Most Holy Place, the mercy seat rests above the law humanity has broken.", meaning: "Ark and mercy seat hold together God's justice, covenant, and saving presence." },
     { promise: "God brings the truth into the open so that His mercy can be seen to be righteous.", meaning: "Blood before the mercy seat joined cleansing, judgment, and vindication in one scene." },
     { promise: "Before the court of heaven, only an accepted life answers for the guilty.", meaning: "The goat chosen for the Lord supplied the sacrificial blood used in sanctuary cleansing." },
     { promise: "Pardon is moving toward a clean conclusion, and sin will not be stored up forever.", meaning: "The sanctuary carried the record associated with confessed sin until the annual cleansing." },
@@ -585,7 +585,7 @@ export const chronicleCompanionNotes = {
     { promise: "The secret that grows heavy in the heart can still be carried to the place where mercy waits.", meaning: "Personal guilt begins to loosen its grip when it moves toward confession and sacrifice." },
     { promise: "God's way home allows sinners to speak the truth without being destroyed by it.", meaning: "Confession restores honesty before God and begins restoring honesty with the person who was harmed." },
     { promise: "The innocent substitute reveals both the grief sin causes and the tenderness of God's provision.", meaning: "The unblemished victim symbolically bore the guilt of the repentant worshiper." },
-    { promise: "The ram's innocence teaches the conscience what the stolen object never could.", meaning: "The walk to the sanctuary turns the cost of sin from an idea into a personal reality." },
+    { promise: "The ram's innocence teaches the conscience what the stolen object never could.", meaning: "The walk to the sanctuary makes the cost of sin personal." },
     { promise: "The open gate announces mercy before the sinner feels deserving of it.", meaning: "The entrance marked the one way God had appointed into the court of atonement." },
     { promise: "At the sanctuary, no guilty person discovers that his family alone needs grace.", meaning: "Many kinds of sorrow and guilt gather within the same gracious court." },
     { promise: "Confession opens a heart that secrecy had cramped and darkened.", meaning: "Resting the hand on the victim while naming the wrong joined repentance to symbolic transfer." },
@@ -621,7 +621,7 @@ export const chronicleCompanionNotes = {
     { promise: "God's purpose is a clean dwelling with His people, where consciences are relieved for good.", meaning: "The cleansing of the altar extended the atoning work to the sanctuary itself." },
     { promise: "Sin is named fully because God intends to send it away.", meaning: "The live goat received the confessed sins so they could be removed from the camp." },
     { promise: "What God has sent away should never be invited back into the heart.", meaning: "The goat's journey into the wilderness dramatized final separation from confessed sin." },
-    { promise: "Relief becomes holy when it follows truth, judgment, and cleansing.", meaning: "The camp's release held judgment, mercy, and assurance together." },
+    { promise: "Relief that follows honest confession and cleansing is holy relief.", meaning: "The camp's relief came through both judgment and mercy, and it left them assured." },
     { promise: "Once cleansing has done its work, joy can return without denial.", meaning: "As the solemn day ends, ordinary life resumes beneath renewed assurance." },
     { promise: "God's final purpose is a world where no burden of sin remains between Him and His people.", meaning: "The Day of Atonement looked ahead to final restoration and God's unbroken dwelling with humanity." }
   ]
@@ -891,7 +891,7 @@ export const documentChronicleStories = [
       chronicleScene(
         "Linen and water",
         "Only as God Commands",
-        "I bathe before I dress for this day, my whole body, where on ordinary days I wash only my hands and feet. Next to my body I wear the plain linen garments: the coat, the breeches, the girdle and the mitre. Over them I still wear the outer garments that bear Israel's names, the onyx stones on my shoulders and the breastplate with its twelve stones over my heart, and on my forehead the gold plate engraved HOLINESS TO THE LORD. I carry the tribes in with me. My rank will not carry me behind the veil. I go in only because God has commanded it and given me the way.",
+        "I bathe before I dress for this day, my whole body, where on ordinary days I wash only my hands and feet. Next to my body I wear the plain linen garments: the coat, the breeches, the girdle and the mitre. Over them I still wear the outer garments that bear Israel's names, the onyx stones on my shoulders and the breastplate with its twelve stones over my heart, and on my forehead the gold plate engraved HOLINESS TO THE LORD. I carry the tribes in with me, and I go behind the veil only because God has commanded it and given me the way.",
         "KJV: Leviticus 16:4; Exodus 28:29-38."
       ),
       chronicleScene(
@@ -969,7 +969,7 @@ export const documentChronicleCompanionNotes = {
     { promise: "Sin's cost is seen before any word of relief is spoken.", meaning: "The trespass offering was killed where the burnt offering was killed, on the north side of the altar (Leviticus 7:2; 1:11). At that spot the worshiper learns that words alone, however sincere, cannot heal guilt." },
     { promise: "The guilty hand rests on an innocent life.", meaning: "Laying on the hand shows identification and confession, and places the burden on a substitute. Davidson notes that the 'asham, like the sin offering, involved this laying on of hands, and Isaiah 53:6 speaks of the Lord laying on His Servant \"the iniquity of us all.\"" },
     { promise: "God lets the sinner tell the whole truth and does not abandon him.", meaning: "Numbers 5:6-7 required anyone who had wronged another to \"confess their sin which they have done\" and make full restitution. Confession brings guilt out of hiding and into the mercy God has appointed: \"whoso confesseth and forsaketh them shall have mercy\" (Proverbs 28:13)." },
-    { promise: "The innocent substitute dies so the guilty may live, and he learns to hate the sin that cost a life.", meaning: "The scene is not graphic, yet it searches the heart. \"The life of the flesh is in the blood,\" God said, and He gave that blood on the altar to make atonement (Leviticus 17:11). The death itself shows how serious sin is." },
+    { promise: "The innocent substitute dies so the guilty may live, and he learns to hate the sin that cost a life.", meaning: "\"The life of the flesh is in the blood,\" God said, and He gave that blood on the altar to make atonement (Leviticus 17:11). The death itself shows how serious sin is." },
     { promise: "Where the worshiper has to stop, the priest carries the ministry on for him.", meaning: "The priest handles the blood and fat exactly as God directed, and eats the most holy meat in the holy place (Leviticus 7:2-7), because mercy is handled with care. Every high priest is ordained \"for men in things pertaining to God\" (Hebrews 5:1), and Hebrews finds that work completed in Christ." },
     { promise: "Forgiveness sends the sinner home honest and no longer hiding.", meaning: "God's own word over the repentant man is \"it shall be forgiven him\" (Leviticus 6:7). He goes home forgiven, his neighbor repaid and his loyalty to the sin broken. David described the same release: \"I acknowledged my sin unto thee... and thou forgavest the iniquity of my sin\" (Psalm 32:5)." }
   ],

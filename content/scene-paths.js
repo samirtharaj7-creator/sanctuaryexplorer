@@ -38,7 +38,7 @@ export const STUDY_PATHS = {
     {
       id: "innerVeil",
       text:
-        "The inner curtain marks the distance sin has made between humanity and unveiled glory. Yet the boundary itself holds a promise: God is opening a way toward His throne."
+        "The inner curtain marks the distance sin has made between humanity and unveiled glory. Yet the curtain also promises that God is opening a way toward His throne."
     },
     {
       id: "ark",
@@ -98,7 +98,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "He Walks Through the Appointed Way",
         text:
-          "He passes through the woven gate, leaving the open wilderness behind for the ordered court within. His walk acts out the lesson: access to God is a gift, received through the entrance He provides.",
+          "He passes through the woven gate, leaving the open wilderness behind for the ordered court within. Access to God is a gift, and it comes through the entrance He provides.",
         scripture: "Exodus 27:16",
         camera: [55, 6.2, 9],
         target: [41, 1.8, 0],
@@ -175,7 +175,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Washes for Holy Work",
         text:
-          "The priest washes again before entering the tent. He washed before touching the altar, and he must wash before every holy task. Sacrifice opened the way, and washing prepares him to serve. The God who forgives at the altar also cleanses at the laver.",
+          "The priest washes again before entering the tent. He washed before touching the altar, and he must wash before every holy task. The God who forgives at the altar also cleanses at the laver.",
         scripture: "Exodus 30:18-21; Titus 3:5",
         camera: [15, 6.4, 8.6],
         target: [5, 1.7, 0],
@@ -232,7 +232,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Stops Before the Curtain",
         text:
-          "The priest ministers before the inner curtain but does not cross it in the daily service. The closed veil says two things at once: the worshiper is truly forgiven, and the sanctuary still awaits its appointed cleansing.",
+          "The priest ministers before the inner curtain but does not cross it in the daily service. The worshiper is truly forgiven, yet while the veil stays closed, the sanctuary still awaits its appointed cleansing.",
         scripture: "Exodus 30:6-8; Hebrews 9:6-7",
         camera: [-28.2, 5.8, 6.8],
         target: [-34.4, 2.5, 0],
@@ -285,7 +285,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Continual Fire Is Tended",
         text:
-          "He tends the altar fire and ministers the morning lamb. Blood and flame tell the camp that grace is constant. Before Israel's day has fully begun, God's provision is already in place.",
+          "He tends the altar fire and ministers the morning lamb. Blood and flame tell the camp that grace is constant, and already in place before Israel's day has fully begun.",
         scripture: "Exodus 29:38-42; Leviticus 6:12-13",
         camera: [34, 6.8, 8.4],
         target: [25, 2.4, 0],
@@ -338,7 +338,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "Bread Remains Before the Lord",
         text:
-          "He turns toward the table, where the bread remains before the Lord. It quietly testifies that Israel lives each day on what God provides.",
+          "He turns toward the table, where the bread remains before the Lord. It is a sign that Israel lives each day on what God provides.",
         scripture: "Leviticus 24:5-9; John 6:35",
         camera: [-19.2, 5.5, 8.2],
         target: [-24, 2, -2.8],
@@ -364,7 +364,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "Evening Grace Closes the Day",
         text:
-          "At evening the priest returns to the bronze altar. The second offering closes the day as the first one opened it. Israel goes to sleep with a sacrifice offered at each end of its day.",
+          "At evening the priest returns to the bronze altar. The second offering closes the day as the first one opened it, so Israel goes to sleep with a sacrifice at each end of its day.",
         scripture: "Exodus 29:41-42",
         camera: [36, 7, -8.5],
         target: [25, 2.3, 0],
@@ -429,7 +429,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "Incense Covers the Approach Within the Veil",
         text:
-          "The bull has been slain. Carrying coals and incense, the high priest first crosses the inner veil. A fragrant cloud forms over the mercy seat before blood is sprinkled, reminding him that no one approaches the Holy One on personal merit.",
+          "The bull has been slain. Carrying coals and incense, the high priest first crosses the inner veil. A fragrant cloud forms over the mercy seat before blood is sprinkled. No one approaches the Holy One on personal merit.",
         scripture: "Leviticus 16:11-13",
         camera: [-32.5, 5.8, 6.6],
         target: [-39.2, 2.3, 0],
@@ -550,7 +550,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "A Fit Man Leads the Goat Away",
         text:
-          "An appointed man leads the goat beyond the tents and into the wilderness. It is a simple, almost silent act, and its meaning is plain: the confessed sins are carried away from God's dwelling and His people.",
+          "An appointed man leads the goat beyond the tents and into the wilderness. With the goat, the confessed sins are carried away from God's dwelling and His people.",
         scripture: "Leviticus 16:21-22",
         camera: [50, 6.2, 11.5],
         target: [62, 1.8, 0.5],

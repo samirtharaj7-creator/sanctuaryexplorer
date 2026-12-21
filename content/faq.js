@@ -40,13 +40,13 @@ export const faqArticles = [
         heading: "1. The Question Beneath the Question",
         wide: true,
         body:
-          "Christians clearly may learn from the Hebrew festivals; the real debate is whether they must observe them as covenant duties, end-time tests, or conditions of faithfulness. A sound Adventist answer honors their divine origin and what they teach about the gospel, and it also recognizes that their ritual obligation belonged to the earthly sanctuary system Christ fulfilled."
+          "Christians clearly may learn from the Hebrew festivals. What is debated is whether they must observe them as covenant duties, end-time tests, or conditions of faithfulness. A sound Adventist answer honors their divine origin and what they teach about the gospel, and it also recognizes that their ritual obligation belonged to the earthly sanctuary system Christ fulfilled."
       },
       {
         heading: "2. The Short Answer",
         wide: true,
         body:
-          "The church is not commanded to keep the annual feasts as binding religious law. Neither should it dismiss them. God gave these patterns to illuminate Christ's sacrifice, resurrection, heavenly priesthood, judgment, sanctuary cleansing, and final restoration. Studied through Jesus, they help the gospel. Made a test of salvation, they distort it."
+          "The church is not commanded to keep the annual feasts as binding religious law. Neither should it dismiss them. God gave these patterns to illuminate Christ's sacrifice, resurrection, heavenly priesthood, judgment, sanctuary cleansing, and final restoration. Studied through Jesus, they help the gospel, and made a test of salvation, they distort it."
       },
       {
         heading: "3. What Leviticus 23 Actually Describes",
@@ -86,7 +86,7 @@ export const faqArticles = [
       {
         heading: "10. Galatians and the Danger of Calendar Obligation",
         body:
-          "In Galatians Paul confronts a system that used religious observance to establish covenant standing. When days and seasons become a way to earn favor, prove superiority, or secure identity before God, the gospel is pushed aside. Studying the calendar is a different matter."
+          "In Galatians Paul confronts a system that used religious observance to establish covenant standing, which is a different matter from studying the calendar. When days and seasons become a way to earn favor, prove superiority, or secure identity before God, the gospel is pushed aside."
       },
       {
         heading: "11. Hebrews and the Once-for-All Sacrifice",
@@ -116,7 +116,7 @@ export const faqArticles = [
       {
         heading: "16. Are Voluntary Feast-Themed Gatherings Wrong?",
         body:
-          "A voluntary feast-themed gathering is not automatically wrong. A family, church, or class may use Passover, Pentecost, Trumpets, Atonement, or Tabernacles to teach the gospel. The decisive question is what is claimed for the practice. It is helpful when it clarifies Christ; it becomes dangerous when it turns into a requirement, identity badge, or test of end-time loyalty."
+          "A voluntary feast-themed gathering is not automatically wrong. A family, church, or class may use Passover, Pentecost, Trumpets, Atonement, or Tabernacles to teach the gospel. Whether it helps depends on what is claimed for the practice. It is helpful when it clarifies Christ; it becomes dangerous when it turns into a requirement, identity badge, or test of end-time loyalty."
       },
       {
         heading: "17. The Difference Between Study and Obligation",
@@ -137,7 +137,7 @@ export const faqArticles = [
         heading: "20. A Pastoral Conclusion",
         wide: true,
         body:
-          "Should Christians keep the feasts? Not as binding covenant law. Should we study them through Christ? Certainly. They are fulfilled sanctuary patterns, and studying them deepens love for the Savior who died, rose, ministers, judges, cleanses, and will finally dwell with His people."
+          "Christians need not keep the feasts as binding covenant law, and they should study them through Christ. They are fulfilled sanctuary patterns, and studying them deepens love for the Savior who died, rose, ministers, judges, cleanses, and will finally dwell with His people."
       }
     ],
     relatedLinks: [
@@ -158,7 +158,7 @@ export const faqArticles = [
       {
         label: "Yes, if defined biblically",
         text:
-          "Yes, when Scripture defines the doctrine and frightening caricatures are set aside. God is not searching for facts He lacks. He opens the record so His decisions in Christ can be seen as truthful and just."
+          "Yes, when Scripture defines the doctrine and frightening caricatures are set aside. God opens the record, which He already knows, so His decisions in Christ can be seen as truthful and just."
       },
       {
         label: "It is sanctuary-shaped",
@@ -176,12 +176,12 @@ export const faqArticles = [
         heading: "1. The Question We Are Really Asking",
         wide: true,
         body:
-          "The question \"Is the investigative judgment biblical?\" usually contains several questions. Does judgment take place before Christ returns? Are records involved? Is the heavenly sanctuary part of the scene? How does Daniel's 2,300-day prophecy relate to it? And can believers still possess assurance? A responsible answer has to cover the whole biblical picture, and defending a date by itself is not enough."
+          "The question \"Is the investigative judgment biblical?\" usually contains several questions. Does judgment take place before Christ returns? Are records involved? Is the heavenly sanctuary part of the scene? How does Daniel's 2,300-day prophecy relate to it? And can believers still possess assurance? A responsible answer has to cover all of these, the date included."
       },
       {
         heading: "2. Judgment Before Reward Is Biblical",
         body:
-          "Scripture repeatedly places judgment before final reward. In Daniel 7 the court sits before the Son of Man receives the kingdom. Revelation 14 announces that God's judgment hour has come before the earth is harvested, and Revelation 22 says Christ brings His reward when He comes. The verdict therefore precedes the public giving of the reward."
+          "Scripture repeatedly places judgment before final reward. In Daniel 7 the court sits before the Son of Man receives the kingdom. Revelation 14 announces that God's judgment hour has come before the earth is harvested, and Revelation 22 says Christ brings His reward when He comes."
       },
       {
         heading: "3. Daniel 7 Gives the Courtroom",
@@ -211,7 +211,7 @@ export const faqArticles = [
       {
         heading: "8. Jesus Anchors the Prophecy",
         body:
-          "Before the prophecy reaches 1844, it reaches the Messiah. The seventy weeks point to Christ's anointing, His death in the middle of the final week, and the close of the special period assigned to Daniel's people. So the chronology is anchored in the baptism and cross of Jesus."
+          "The prophecy reaches the Messiah long before it reaches 1844. The seventy weeks point to Christ's anointing at His baptism, His death on the cross in the middle of the final week, and the close of the special period assigned to Daniel's people."
       },
       {
         heading: "9. Leviticus 16 Explains Why Cleansing Is Needed",
@@ -241,7 +241,7 @@ export const faqArticles = [
       {
         heading: "14. What About Works in Judgment?",
         body:
-          "Works enter the judgment as testimony, never as currency. They reveal whether professed faith was living or empty, welcomed grace or resisted it. The sinner's acceptance rests on Christ's righteousness, while genuine trust bears fruit in confession, surrender, and a changed direction of life."
+          "Works enter the judgment as testimony, not as payment. They reveal whether professed faith was living or empty, welcomed grace or resisted it. The sinner's acceptance rests on Christ's righteousness, while genuine trust bears fruit in confession, surrender, and a changed direction of life."
       },
       {
         heading: "15. Why Revelation 14 Matters",
@@ -252,7 +252,7 @@ export const faqArticles = [
         heading: "16. The Final Answer",
         wide: true,
         body:
-          "The investigative judgment is biblical when Daniel's heavenly court and sanctuary cleansing are read alongside Leviticus 16, Hebrews' heavenly priesthood, and Revelation's judgment-hour gospel. God is not discovering facts. He is revealing the truth, cleansing the sanctuary record, vindicating Christ's saving work, and preparing for the removal of sin from the universe."
+          "The investigative judgment is biblical when Daniel's heavenly court and sanctuary cleansing are read alongside Leviticus 16, Hebrews' heavenly priesthood, and Revelation's judgment-hour gospel. God already knows the facts. In this judgment He is revealing the truth, cleansing the sanctuary record, vindicating Christ's saving work, and preparing for the removal of sin from the universe."
       }
     ],
     relatedLinks: [
@@ -288,7 +288,7 @@ export const faqArticles = [
       {
         heading: "4. Why the Word Antitypical Matters",
         body:
-          "The earthly day was a type, a teaching pattern God gave. Its antitype is the larger reality accomplished by Christ in heaven. Adventist theology does not attempt to continue the Levitical ritual on earth. It sees that ritual pointing to the true High Priest, the true sanctuary, the heavenly judgment, and the cleansing only Jesus can complete."
+          "The earthly day was a type, a teaching pattern God gave. Its antitype is the larger reality accomplished by Christ in heaven. Adventist theology reads that ritual as pointing to the true High Priest, the true sanctuary, the heavenly judgment, and the cleansing only Jesus can complete, and makes no attempt to continue it on earth."
       },
       {
         heading: "5. Daniel 8:14 and the Cleansing of the Sanctuary",
@@ -409,12 +409,12 @@ export const faqArticles = [
       {
         heading: "2. Grace Is the Root",
         body:
-          "Ephesians 2 leaves no room for boasting: salvation is God's gift, not the reward for our performance. Good works come afterward as the life grace produces. The sanctuary makes the order visible. A sinner arrives with a sacrifice, not a record of moral achievements, and enters through mercy and priestly mediation."
+          "Ephesians 2 leaves no room for boasting: salvation is God's gift, not the reward for our performance. Good works come afterward as the life grace produces. The sanctuary makes the order visible. A sinner arrives with nothing but a sacrifice and enters through mercy and priestly mediation."
       },
       {
         heading: "3. Works Are Evidence, Not Payment",
         body:
-          "A court considers evidence, but the evidence is not the deliverer. Scripture refers to deeds because a life can reveal allegiance, repentance, resistance, or living trust. Works testify to whether the heart received Christ or kept Him at a distance. They do not buy the verdict."
+          "A court considers evidence, but the evidence is not the deliverer. Scripture refers to deeds because a life can reveal allegiance, repentance, resistance, or living trust. Works testify to whether the heart received Christ or kept Him at a distance, and they cannot buy the verdict."
       },
       {
         heading: "4. James and Living Faith",
@@ -439,7 +439,7 @@ export const faqArticles = [
       {
         heading: "8. Why Assurance Is Possible",
         body:
-          "Assurance rests in Jesus rather than in confidence about our own performance. He is the sacrifice, Advocate, High Priest, and righteous Judge. The One who knows the whole record is the One who gave Himself to cleanse it."
+          "Assurance rests in Jesus. He is the sacrifice, Advocate, High Priest, and righteous Judge. The One who knows the whole record is the One who gave Himself to cleanse it."
       },
       {
         heading: "9. The Danger of Presumption",
@@ -482,12 +482,12 @@ export const faqArticles = [
       {
         heading: "4. Transfer in the Daily Service",
         body:
-          "Leviticus describes more than one ritual route by which a repentant person's case entered the sanctuary sphere: blood could be applied in sacred areas, and priests bore responsibility in connection with offerings. The essential point is that sin was not made to disappear by a gesture at the altar. God received the case into a process He promised to complete."
+          "Leviticus describes more than one ritual route by which a repentant person's case entered the sanctuary sphere: blood could be applied in sacred areas, and priests bore responsibility in connection with offerings. Sin did not simply disappear by a gesture at the altar. God received the case into a process He promised to complete."
       },
       {
         heading: "5. Pollution Is Covenantal, Not Physical Dirt",
         body:
-          "Nobody is talking about dust or grime on sacred furniture. Sanctuary pollution is covenantal and relational. Sin violates God's holiness, harms His people, and creates a moral record that must be faced, judged, cleansed, and finally removed."
+          "Sanctuary pollution is covenantal and relational. Sin violates God's holiness, harms His people, and creates a moral record that must be faced, judged, cleansed, and finally removed."
       },
       {
         heading: "6. The Day of Atonement Cleansed What Daily Ministry Accumulated",
@@ -545,7 +545,7 @@ export const faqArticles = [
       {
         heading: "4. What Did Not End",
         body:
-          "The cross did not make the Old Testament useless. Passover still clarifies the Lamb of God; Pentecost still illuminates mission; the Day of Atonement still opens the themes of judgment and cleansing. Fulfillment changes the obligation. The inspired teaching keeps its value."
+          "The cross did not make the Old Testament useless. Passover still clarifies the Lamb of God; Pentecost still illuminates mission; the Day of Atonement still opens the themes of judgment and cleansing. Fulfillment changes the obligation, while the inspired teaching keeps its value."
       },
       {
         heading: "5. Shadow Does Not Mean Worthless",
@@ -560,12 +560,12 @@ export const faqArticles = [
       {
         heading: "7. Why Adventists Still Talk About the Feasts",
         body:
-          "Adventists continue to study the feasts because they fill out the sanctuary story. The calendar traces a movement from Christ's sacrifice and resurrection through mission, judgment, cleansing, and restoration. That is a reason for careful study. It gives no reason to place the church back under the ceremonial calendar."
+          "Adventists continue to study the feasts because they fill out the sanctuary story. The calendar traces a movement from Christ's sacrifice and resurrection through mission, judgment, cleansing, and restoration. That makes them worth careful study without placing the church back under the ceremonial calendar."
       },
       {
         heading: "8. A Practical Test",
         body:
-          "A useful test is simple: does the practice direct attention to Christ, or does it rank people by calendar observance? A Christ-centered use can teach the gospel. A use that judges believers, advertises superior holiness, or makes feast keeping necessary for end-time readiness has left the gospel's center."
+          "Ask whether the practice directs attention to Christ or ranks people by calendar observance. A Christ-centered use can teach the gospel. A use that judges believers, advertises superior holiness, or makes feast keeping necessary for end-time readiness has left the gospel's center."
       },
       {
         heading: "9. A Balanced Answer",
@@ -618,7 +618,7 @@ export const faqArticles = [
       {
         heading: "7. Paul Used Feast Language Devotionally",
         body:
-          "In 1 Corinthians 5 Paul calls Christ our Passover and uses unleavened-bread imagery to call the church to sincerity and truth. This is an excellent model for Christian engagement with the feasts. He lets the symbol proclaim Jesus and holy living without rebuilding the annual calendar as law."
+          "In 1 Corinthians 5 Paul calls Christ our Passover and uses unleavened-bread imagery to call the church to sincerity and truth. It is a good model for how Christians can use the feasts. He lets the symbol proclaim Jesus and holy living without rebuilding the annual calendar as law."
       },
       {
         heading: "8. What Paul's Practice Proves",
@@ -633,7 +633,7 @@ export const faqArticles = [
       {
         heading: "10. The Balanced Conclusion",
         body:
-          "Paul knew the feasts, drew from their language, and worked wisely within Jewish settings. Yet Christ, not the calendar, remained the center of his theology. The church may study the festivals as fulfilled gospel symbols, but believers must not judge one another by their observance."
+          "Paul knew the feasts, drew from their language, and worked wisely within Jewish settings. Yet Christ remained the center of his theology. The church may study the festivals as fulfilled gospel symbols, but believers must not judge one another by their observance."
       }
     ],
     relatedLinks: [{ label: "Read the full feast article", faq: "feasts-keep" }],
@@ -763,7 +763,7 @@ export const polishedFaqArticles = [
       {
         heading: "What Colossians Is Protecting",
         body:
-          "Paul writes, \"Let no man therefore judge you in meat, or in drink, or in respect of an holyday, or of the new moon, or of the sabbath days: Which are a shadow of things to come; but the body is of Christ\" (Colossians 2:16-17). He says nothing to belittle the feasts. A shadow can teach you the outline of the one who casts it. Once that person has arrived, though, the shadow cannot decide anyone's standing as a Christian. Davidson notes several careful studies showing that this passage deals with the ceremonial system of shadows and takes the seventh-day Sabbath for granted. The weekly Sabbath is not what Paul is setting aside."
+          "Paul writes, \"Let no man therefore judge you in meat, or in drink, or in respect of an holyday, or of the new moon, or of the sabbath days: Which are a shadow of things to come; but the body is of Christ\" (Colossians 2:16-17). He says nothing to belittle the feasts. A shadow can teach you the outline of the one who casts it. Once that person has arrived, though, the shadow cannot decide anyone's standing as a Christian. Davidson notes several careful studies showing that this passage deals with the ceremonial system of shadows and takes the seventh-day Sabbath for granted."
       },
       {
         heading: "What Galatians Is Warning Against",

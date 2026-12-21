@@ -74,7 +74,7 @@ export const focusTimeline = [
     explanation:
       "The sanctuary story ends where it began, with God dwelling among His people. In the type, once the sanctuary was cleansed, the sins were carried away from the camp on the live goat (Leviticus 16:20-22). Peter spoke of sins 'blotted out' when 'the times of refreshing' come (Acts 3:19). Christ's closing ministry leads to the removal of sin, the vindication of God's government, and a fellowship with God that will never be broken again. John saw it: 'the tabernacle of God is with men, and he will dwell with them' (Revelation 21:3).",
     meaning:
-      "A date on a chart only marks a place along the road. What we are waiting for is a world with no sin in it, no record left to accuse anyone, no veil, and nothing between God and His people. 'They shall see his face' (Revelation 22:4)."
+      "The date marks a place along the road to a world with no sin in it, no record left to accuse anyone, no veil, and nothing between God and His people. 'They shall see his face' (Revelation 22:4)."
   }
 ];
 

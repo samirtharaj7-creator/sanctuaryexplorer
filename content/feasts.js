@@ -26,11 +26,11 @@ export const feasts = [
       {
         icon: "depart",
         title: "Ready to Leave",
-        detail: "They ate with loins girded, shoes on and staff in hand, and burned whatever was left by morning (Exodus 12:10-11). Rescue from Egypt was more than escape from danger. It was the first day of a journey with God."
+        detail: "They ate with loins girded, shoes on and staff in hand, and burned whatever was left by morning (Exodus 12:10-11). Rescue from Egypt was the first day of a journey with God."
       }
     ],
     procedure:
-      "On the tenth day of Abib, the month later called Nisan, each household chose a lamb without blemish and kept it for four days. On the fourteenth it was killed \"between the two evenings,\" as the Hebrew literally reads, in the late afternoon before sunset. The father dipped a bunch of hyssop in the blood and struck it on the lintel and the two side posts. That night the family stayed indoors and ate the lamb roasted whole, and not one of its bones was broken (Exodus 12:9, 46). They ate it with unleavened bread and bitter herbs, dressed for the road. Children were taught to ask what the service meant (Exodus 12:26-27). Each detail made deliverance personal. A life was given for every household, and the house it marked was passed over.",
+      "On the tenth day of Abib, the month later called Nisan, each household chose a lamb without blemish and kept it for four days. On the fourteenth it was killed \"between the two evenings,\" as the Hebrew literally reads, in the late afternoon before sunset. The father dipped a bunch of hyssop in the blood and struck it on the lintel and the two side posts. That night the family stayed indoors and ate the lamb roasted whole, and not one of its bones was broken (Exodus 12:9, 46). They ate it with unleavened bread and bitter herbs, dressed for the road. Children were taught to ask what the service meant (Exodus 12:26-27). A life was given for every household, and each house its blood marked was passed over.",
     significance:
       "Passover remembered the night God brought Israel out of Egypt and made them a redeemed people. The name comes from the Hebrew pesakh, \"to pass over\": \"when I see the blood, I will pass over you\" (Exodus 12:13). At one table each family met the blood, the judgment and the freedom that made them God's covenant people. They were saved by trusting the substitute God appointed, and the next morning they walked out free. God made that month \"the beginning of months\" (Exodus 12:2), so Israel's year started from the night of the lamb. Every later generation was to tell its children, \"This is done because of that which the LORD did unto me when I came forth out of Egypt\" (Exodus 13:8).",
     fulfillment:
@@ -40,7 +40,7 @@ export const feasts = [
         {
           quote: "The lamb slain at the Passover festival (Exod 12:6; Lev 23:5) symbolized Christ (1 Cor 5:7)",
           source: "Roy E. Gane",
-          insight: "Gane keeps our eyes on the lamb. Deliverance rested on a substitute that actually died in the household's place."
+          insight: "Gane keeps our eyes on the lamb: deliverance rested on a substitute that died in the household's place."
         },
         {
           quote: "While the event commemorated by the blood on the lintel was wonderful, yet the event typified was far more wonderful.",
@@ -88,7 +88,7 @@ export const feasts = [
     procedure:
       "The feast began on the fifteenth of the month, the night the Passover lamb was eaten, and ran for seven days. Before it started, every household searched out its leaven (Hebrew se'or), the lump of old sour dough kept back to raise the next batch, and put it out of the house. Anyone who ate leavened bread that week was cut off from Israel (Exodus 12:15, 19). The family ate flat bread made without it. The first and seventh days were holy convocations, rest days with no servile work. At the sanctuary the sacrifices went on every day of the week (Numbers 28:17-25). For a whole week God asked the household He had rescued to live as people who had truly left Egypt behind.",
     significance:
-      "The flat bread first recalled how hurriedly Israel left Egypt. The Egyptians pressed them to go, \"and the people took their dough before it was leavened\" (Exodus 12:34). Yet the penalty for keeping leaven in the house was so severe that the rule must have meant more than haste. Leaven works quietly. A little of it gets into the whole lump and changes it, and so it became a picture of something that spreads unseen through a household. At Passover God delivered Israel from judgment. At Unleavened Bread He called the redeemed community to get rid of the old habits of bondage. The lamb was slain first, and the house was cleaned out after. Israel cleared away its leaven as a people already redeemed.",
+      "The flat bread first recalled how hurriedly Israel left Egypt. The Egyptians pressed them to go, \"and the people took their dough before it was leavened\" (Exodus 12:34). Yet the penalty for keeping leaven in the house was so severe that the rule must have meant more than haste. A little leaven gets into the whole lump and changes it, so it became a picture of something that spreads unseen through a household. At Passover God delivered Israel from judgment. At Unleavened Bread He called the redeemed community to get rid of the old habits of bondage. The lamb was slain first and the house cleaned out after, so Israel cleared away its leaven as a people already redeemed.",
     fulfillment:
       "Jesus, the sinless One, lay in the tomb during this feast. At the Last Supper He took the unleavened bread of the Passover and said, \"Take, eat; this is my body\" (Matthew 26:26). Bread with no leaven in it fits a life with no sin in it. Paul applies the feast's moral meaning to the church at Corinth: \"Know ye not that a little leaven leaveneth the whole lump? Purge out therefore the old leaven\" (1 Corinthians 5:6-7). He calls believers away from \"the leaven of malice and wickedness\" to \"the unleavened bread of sincerity and truth\" (5:8). In Paul's argument Christ the Passover is sacrificed first, and the cleaned-out life follows from it.",
     scholar: {
@@ -133,7 +133,7 @@ export const feasts = [
       {
         icon: "offering",
         title: "Sacrifices Added",
-        detail: "A male lamb of the first year went with the sheaf as a burnt offering, with fine flour mixed with oil and a drink offering of wine (Leviticus 23:12-13). The harvest began with worship."
+        detail: "A male lamb of the first year went with the sheaf as a burnt offering, with fine flour mixed with oil and a drink offering of wine (Leviticus 23:12-13), so the harvest began with worship."
       },
       {
         icon: "cleansing",
@@ -208,7 +208,7 @@ export const feasts = [
         {
           quote: "only the earthly sign that Jesus had been inaugurated as Priest-King in the heavenly sanctuary",
           source: "Richard M. Davidson",
-          insight: "For Davidson, what matters most about Pentecost happened in heaven. Acts 2:33 makes the outpouring of the Spirit the sign that Christ had begun His ministry as Priest-King, and the same Spirit then empowers witness and gathers people from the nations."
+          insight: "Davidson puts the main event of Pentecost in heaven. Acts 2:33 makes the outpouring of the Spirit the sign that Christ had begun His ministry as Priest-King, and the same Spirit then empowers witness and gathers people from the nations."
         },
         {
           quote: "two wave loaves baked with leaven presented at Pentecost",
@@ -240,7 +240,7 @@ export const feasts = [
       {
         icon: "offering",
         title: "Offerings Presented",
-        detail: "A young bull, a ram and seven lambs were burned, with a goat for a sin offering, on top of the new-moon and daily offerings (Numbers 29:1-6). The sound was meant to turn the people toward God, so it came with worship and left no room for panic."
+        detail: "A young bull, a ram and seven lambs were burned, with a goat for a sin offering, on top of the new-moon and daily offerings (Numbers 29:1-6). The sound was meant to turn the people toward God, and it came with worship."
       },
       {
         icon: "cleansing",
