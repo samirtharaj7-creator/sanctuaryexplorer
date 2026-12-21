@@ -1,7 +1,7 @@
 import { iconSvg, feastProcedureIcons } from "./content/icons.js";
 import { articles, articleEnhancements, phases } from "./content/articles.js";
 import { offerings, specialCeremonies, serviceStudies, ministryViews } from "./content/ministry.js";
-import { attireLayerOf, attireStory, priestlyAttire } from "./content/attire.js?v=dress-4";
+import { attireLayerOf, attireStory, priestlyAttire } from "./content/attire.js?v=dress-5";
 import { feasts } from "./content/feasts.js";
 import { chroniclePerspectiveInfo, chronicleStories, chronicleCompanionNotes, documentChronicleStories, documentChronicleCompanionNotes } from "./content/chronicles.js";
 import { focusTimeline, focusStudyCards, focusHeroChain, focusLogicSteps, focusDanielLinkSteps, focusChartSegments, focusAssuranceCards } from "./content/focus-1844.js";
@@ -561,27 +561,25 @@ function renderPriestlyAttire() {
 // Show the reader's current place on the 3D figure.
 function applyAttireState(instant = false) {
   if (!attireStage) return;
-  attireStage.setFigure(attireState.figure);
-  if (attireState.figure === "high") {
-    attireStage.dressUpTo([...new Set(attireState.dressed.map(id => attireLayerOf[id]).filter(Boolean))]);
-  }
-  attireStage.focus(attireState.garment, { instant });
+  const layers = [...new Set(attireState.dressed.map(id => attireLayerOf[id]).filter(Boolean))];
+  attireStage.show(attireState.figure, attireState.garment, layers, instant);
 }
 
 function ensureAttireStage() {
   if (attireStage) return Promise.resolve(attireStage);
   if (attireStageLoad) return attireStageLoad;
   const canvas = qs("#attire-canvas");
-  attireStageLoad = import("./attire-stage.js?v=10")
-    .then(({ createStage }) => {
+  attireStageLoad = import("./attire-stage.js?v=11")
+    .then(async ({ createStage }) => {
       const narrow = window.matchMedia("(max-width: 860px)");
       attireStage = createStage(canvas, {
-        isActive: () => currentView === "attire",
-        // on a phone the cards rise over the lower half of the figure, so the garment sits high
-        offsetY: () => (narrow.matches ? (attireState.garment === "whole" ? 0.15 : 0.42) : 0)
+        // on a phone the cards rise over the lower edge of the figure, so he stands above it
+        strip: () => (narrow.matches ? { top: 0.05, bottom: 0.82 } : { top: 0.06, bottom: 0.93 })
       });
-      document.body.classList.add("attire-ready");
       applyAttireState(true);
+      await attireStage.loaded;
+      applyAttireState(true);
+      document.body.classList.add("attire-ready");
       return attireStage;
     })
     .catch(error => {
@@ -1761,9 +1759,7 @@ function setView(requestedView) {
       .catch(() => {});
   }
   if (view === "attire") {
-    ensureAttireStage()
-      .then(stage => requestAnimationFrame(() => { stage.resize(); stage.wake(); }))
-      .catch(() => {});
+    ensureAttireStage().catch(() => {});
   }
   if (view === "structure") {
     // Coming back to the walk returns the reader to where they left it.

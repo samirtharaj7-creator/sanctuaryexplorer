@@ -148,7 +148,7 @@ export const priestlyAttire = [
     scripture: "KJV references: Exodus 28:30; Numbers 27:21; Deuteronomy 33:8.",
     shortMeaning: "Guidance sought through appointed mediation.",
     description:
-      "The Urim and Thummim were kept in the breastpiece and used when Israel asked God for direction. The Bible does not describe what they looked like, so this visualization shows them as two small stones inside the breastpiece pouch. Ellen White describes them as two stones on the right and left of the breastplate.",
+      "The Urim and Thummim were kept in the breastpiece and used when Israel asked God for direction. The Bible does not describe what they looked like, so this visualization shows two stones drawn up out of the breastpiece pouch. Ellen White describes them as two stones on the right and left of the breastplate.",
     meaning:
       "When the nation faced a decision, Israel was to seek guidance through the priestly means God had appointed instead of inventing its own course.",
     typology:
