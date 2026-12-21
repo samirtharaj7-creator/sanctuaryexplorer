@@ -763,7 +763,7 @@ export const polishedFaqArticles = [
       {
         heading: "What Colossians Is Protecting",
         body:
-          "Paul writes, \"Let no man therefore judge you in meat, or in drink, or in respect of an holyday, or of the new moon, or of the sabbath days: Which are a shadow of things to come; but the body is of Christ\" (Colossians 2:16-17). He says nothing to belittle the feasts. A shadow can teach you the outline of the one who casts it. Once that person has arrived, though, the shadow cannot decide anyone's standing as a Christian. Davidson notes several careful studies showing that this passage deals with the ceremonial system of shadows and takes the seventh-day Sabbath for granted."
+          "Paul writes, \"Let no man therefore judge you in meat, or in drink, or in respect of an holyday, or of the new moon, or of the sabbath days: Which are a shadow of things to come; but the body is of Christ\" (Colossians 2:16-17). He says nothing to belittle the feasts. A shadow can teach you the outline of the one who casts it. Once that person has arrived, though, the shadow cannot decide anyone's standing as a Christian. Davidson notes several careful studies showing that this passage deals with the ceremonial system of shadows and takes the seventh-day Sabbath for granted. The weekly Sabbath is not what Paul is setting aside."
       },
       {
         heading: "What Galatians Is Warning Against",
