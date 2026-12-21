@@ -357,7 +357,7 @@ export const chronicleStories = [
       {
         "timeLabel": "Forgiven",
         "title": "The Word That Opened My Chest",
-        "narrative": "The priest spoke gently: \"The Lord has provided atonement.\" I did not understand every part of his sentence, but I understood the kindness in his face. He sent me home forgiven and told me to set right what I had damaged.",
+        "narrative": "The priest spoke gently: \"The Lord has provided atonement.\" I did not understand every part of his sentence, but I understood the kindness in his face. The priest sent me home forgiven and told me to set right what I had damaged.",
         "scripture": "KJV: Leviticus 6:7; Romans 5:1."
       },
       {
