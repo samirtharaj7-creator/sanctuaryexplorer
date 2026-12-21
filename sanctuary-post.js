@@ -17,7 +17,8 @@ precision highp float;
 uniform sampler2D tColor;
 uniform sampler2D tDepth;
 uniform sampler2D tBloomA, tBloomB;
-uniform float bloom, curve;
+uniform sampler2D tStill;
+uniform float bloom, curve, still;
 uniform vec2 resolution;
 uniform float near, far, focal, aoStrength, aoRadius, warmth;
 varying vec2 vUv;
@@ -73,6 +74,8 @@ void main() {
   // film curve on the display image: a soft S that deepens shade and keeps highlights
   vec3 c = clamp(gl_FragColor.rgb, 0.0, 1.0);
   gl_FragColor.rgb = mix(c, c * c * (3.0 - 2.0 * c), curve);
+  // one scene dissolving into the next: the last picture of the old one lies over the new and clears away
+  if (still > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, texture2D(tStill, vUv).rgb, still);
 }`;
 
 // bright pass: keep only light above a soft threshold, at a quarter of the screen
@@ -88,7 +91,7 @@ void main() {
   c *= 0.25;
   float l = max(c.r, max(c.g, c.b));
   float k = smoothstep(0.9, 2.2, l);
-  gl_FragColor = vec4(min(c * k, vec3(12.0)), 1.0);
+  gl_FragColor = vec4(min(c * k, vec3(3.5)), 1.0);
 }`;
 // one direction of a 9-tap gaussian blur
 const BLUR = `
@@ -116,7 +119,7 @@ export class FinishPass {
         resolution: { value: new THREE.Vector2(1, 1) },
         near: { value: 0.1 }, far: { value: 1000 }, focal: { value: 1 },
         aoStrength: { value: 0.55 }, aoRadius: { value: 1.6 }, warmth: { value: 1 },
-        tBloomA: { value: null }, tBloomB: { value: null }, bloom: { value: 1 }, curve: { value: 0.22 }
+        tBloomA: { value: null }, tBloomB: { value: null }, bloom: { value: 0.75 }, curve: { value: 0.22 }, tStill: { value: null }, still: { value: 0 }
       },
       depthTest: false, depthWrite: false
     });
@@ -135,6 +138,34 @@ export class FinishPass {
     this.blurMat = pass(BLUR, { tColor: { value: null }, dir: { value: new THREE.Vector2() } });
     this.material.uniforms.tBloomA.value = this.q4[0].texture;
     this.material.uniforms.tBloomB.value = this.q8[0].texture;
+  }
+
+  // keep the picture now on the screen, to dissolve from it
+  hold() {
+    const r = this.renderer, size = r.getDrawingBufferSize(new THREE.Vector2()), u = this.material.uniforms;
+    if (!this.drawn || this.target.width !== size.x || this.target.height !== size.y) return;
+    if (!this.still || this.still.image.width !== size.x || this.still.image.height !== size.y) {
+      this.still?.dispose();
+      this.still = new THREE.FramebufferTexture(size.x, size.y);
+      this.still.minFilter = this.still.magFilter = THREE.LinearFilter;
+    }
+    // the canvas may be empty by now; its picture is still in the target, so lay it down again
+    this.quad.material = this.material;
+    r.setRenderTarget(null);
+    r.render(this.quadScene, this.quadCamera);
+    u.tStill.value = null; u.still.value = 0;
+    r.copyFramebufferToTexture(new THREE.Vector2(0, 0), this.still);
+    u.tStill.value = this.still;
+    u.still.value = 1;
+    this.clearing = 0;
+  }
+  // `seconds`: how long the old picture takes to clear
+  dissolve(dt, seconds = 0.9) {
+    const u = this.material.uniforms;
+    if (u.still.value <= 0) return;
+    this.clearing = Math.min(1, this.clearing + Math.min(dt, 0.034) / seconds);
+    const k = this.clearing;
+    u.still.value = 1 - k * k * (3 - 2 * k);
   }
 
   pass(material, target) {
@@ -165,7 +196,12 @@ export class FinishPass {
   }
 
   setSize() {
+    this.drawn = false;
+    this.material.uniforms.still.value = 0; // a picture of the old size would be stretched
     const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    // on a sharp phone screen the pixels are already fine enough that two samples smooth the edges as well as four
+    const samples = this.light || this.renderer.getPixelRatio() >= 1.7 ? 2 : 4;
+    if (this.target.samples !== samples) { this.target.samples = samples; this.target.dispose(); }
     this.target.setSize(size.x, size.y);
     this.material.uniforms.resolution.value.copy(size);
   }
@@ -173,7 +209,7 @@ export class FinishPass {
   // quality 0 (best) .. 3. The grade, curve and glow stay on at every level: they are the look of the picture,
   // and cost little. Only the last step gives up the soft contact shading.
   setQuality(level) {
-    this.material.uniforms.aoStrength.value = level >= 3 && !this.keepShading ? 0 : 0.55;
+    this.material.uniforms.aoStrength.value = this.light || (level >= 3 && !this.keepShading) ? 0 : 0.55;
   }
 
   render(scene, camera) {
@@ -188,6 +224,7 @@ export class FinishPass {
     r.setRenderTarget(this.target);
     r.render(scene, camera);
     if (u.bloom.value > 0) this.renderBloom(size);
+    this.drawn = true;
     this.quad.material = this.material;
     r.setRenderTarget(null);
     r.render(this.quadScene, this.quadCamera);

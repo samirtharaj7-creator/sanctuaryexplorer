@@ -105,10 +105,11 @@ function ensureSanctuaryScene() {
     status.textContent = "Loading the interactive 3D sanctuary…";
   }
 
-  sceneLoadPromise = import("./sanctuary-scene.js?v=tour-14")
+  sceneLoadPromise = import("./sanctuary-scene.js?v=tour-15")
     .then(({ SanctuaryThreeScene }) => {
       scene = new SanctuaryThreeScene(canvas, {
         openArticle,
+        talk: false,
         isActive: () => currentView === "map" || currentView === "structure"
       });
       if (currentView === "structure") scene.goTourStop(walkState.stop, true);

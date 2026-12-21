@@ -270,8 +270,10 @@ function lump(n) {
 const POSES = {
   stand: { spine: 0, head: 0, aL: [0.04, 0.1], aR: [0.04, 0.1], eL: -0.14, eR: -0.14 },
   walk: { spine: 0.04, head: 0.04, aL: [0.04, 0.08], aR: [0.04, 0.08], eL: -0.2, eR: -0.2 },
+  // waiting at his post, head bowed, the arms down at his sides and the fingers loose
+  attend: { spine: 0.04, head: 0.3, aL: [0.02, 0.09], aR: [0.02, 0.09], eL: -0.22, eR: -0.22, cL: 0.35, cR: 0.35 },
   // the right hand resting over the left, before him
-  reverent: { spine: 0.05, head: 0.32, level: true, toL: [-0.13, 0.02, 0.48], toR: [0.09, -0.02, 0.43], hL: [0, 0.45, 0.7], hR: [0, -0.35, -0.75], cL: 0.55, cR: 0.5 },
+  reverent: { spine: 0.05, head: 0.32, level: true, wide: 0.9, toL: [-0.12, 0.06, 0.84], toR: [0.1, 0, 0.8], hL: [0, 0.45, 0.7], hR: [0, -0.35, -0.75], cL: 0.55, cR: 0.5 },
   bow: { spine: 0.5, head: 0.38, aL: [-0.18, 0.02], aR: [-0.18, 0.02], eL: -0.25, eR: -0.25 },
   handsOn: { spine: 0.62, head: 0.28, aL: [-0.92, -0.18], aR: [-0.92, -0.18], eL: -0.38, eR: -0.38 },
   // An offering's head takes one hand (Leviticus 1:4; 4:4, 33); both are laid only on the live goat (16:21), as above.
@@ -282,37 +284,48 @@ const POSES = {
   receive: { spine: 0.05, head: 0.16, aL: [-0.72, 0.14], aR: [-0.72, 0.14], eL: -0.8, eR: -0.8 },
   // Poses that hold something name where each wrist goes (in cubits from the base of the spine: across, up, out), how the
   // hand turns there and how far the fingers close. "L" is the arm on the figure's own right.
-  carryBasin: { spine: 0.02, head: 0.2, toL: [-0.235, 0.06, 0.64], toR: [0.235, 0.06, 0.64], hL: [0, -0.85, 0.3], hR: [0, 0.85, -0.3], cL: 0.28, cR: 0.28, prop: "basin", bowl: [0, 0.2, 0.8] },
+  carryBasin: { spine: 0.02, head: 0.2, wide: 0.9, toL: [-0.26, 0.07, 0.82], toR: [0.26, 0.07, 0.82], hL: [0, -0.85, 0.3], hR: [0, 0.85, -0.3], cL: 0.28, cR: 0.28, fR: [-0.2, 0.1, 0, 0.2, 0.6], fL: [0.1, 0.1, 0.1, 0.2, 0.6], prop: "basin", bowl: [0, 0.2, 0.98] },
   // Kneeling: the figure sinks until the robe meets the ground. `level`: the points are given across, up and out
   // from the base of the spine without its lean.
+  // a day's manna in a bowl, small and white like coriander seed (Exodus 16:31)
+  manna: { spine: 0.02, head: 0.24, wide: 0.9, toL: [-0.26, 0.07, 0.82], toR: [0.26, 0.07, 0.82], hL: [0, -0.85, 0.3], hR: [0, 0.85, -0.3], cL: 0.28, cR: 0.28, fR: [-0.2, 0.1, 0, 0.2, 0.6], fL: [0.1, 0.1, 0.1, 0.2, 0.6], prop: "basin", bowl: [0, 0.2, 0.98], manna: true },
   // by the offering, the bowl held low to receive the blood
-  collect: { spine: 0.72, head: 0.16, sink: 1.2, level: true, toL: [-0.235, -0.58, 0.76], toR: [0.235, -0.58, 0.76], hL: [-0.15, -0.85, 0.3], hR: [-0.15, 0.85, -0.3], cL: 0.28, cR: 0.28, prop: "basin", bowl: [0, -0.44, 0.94] },
+  collect: { spine: 0.62, head: 0.2, sink: 1, hip: -0.22, knee: 1.78, foot: 1.15, level: true, toL: [-0.26, -0.65, 0.8], toR: [0.26, -0.65, 0.8], hL: [-0.15, -0.85, 0.3], hR: [-0.15, 0.85, -0.3], cL: 0.28, cR: 0.28, fR: [-0.2, 0.5, 0.4, 0.5, 0.8], fL: [-0.2, 0.5, 0.4, 0.5, 0.8], prop: "basin", bowl: [0, -0.52, 0.96] },
   // upright at the end of a table of slaying, the bowl held close against its edge
-  collectTable: { spine: 0.26, head: 0.42, level: true, toL: [-0.24, -0.5, 0.74], toR: [0.24, -0.5, 0.74], hL: [-0.17, -0.85, 0.3], hR: [-0.17, 0.85, -0.3], cL: 0.28, cR: 0.28, prop: "basin", bowl: [0, -0.36, 0.92] },
+  collectTable: { spine: 0.26, head: 0.42, level: true, wide: 0.8, toL: [-0.26, -0.49, 0.76], toR: [0.26, -0.49, 0.76], hL: [-0.17, -0.85, 0.3], hR: [-0.17, 0.85, -0.3], cL: 0.28, cR: 0.28, fR: [-0.2, 0.2, 0.2, 0.4, 0.8], fL: [-0.2, 0.2, 0.2, 0.4, 0.8], prop: "basin", bowl: [0, -0.36, 0.92] },
   // the worshipper over his offering on the table: the left hand still on it, the knife in the right, lowered
-  slay: { spine: 0.34, head: 0.4, level: true, toL: [-0.5, -0.42, 0.5], toR: [0.1, -0.2, 1.0], hL: [0.25, 0.5, 0], hR: [0.35, -0.9, 0], cL: 1.15, cR: 0.3, prop: "knife" },
+  slay: { spine: 0.34, head: 0.4, level: true, toL: [-0.5, -0.42, 0.5], toR: [0.1, -0.2, 1.0], hL: [0.25, 0.5, 0], hR: [0.35, -0.9, 0], cL: 1.15, cR: 0.3, fL: [1, 1.35, 1.4, 1.4, 1.4], prop: "knife" },
   // the worshipper's right hand laid on the head of the lamb, the left resting on his knee
-  kneelHands: { spine: 0.3, head: 0.42, sink: 0.95, level: true, toL: [-0.05, 0.22, 0.7], toR: [0.26, -0.12, 0.5], hL: [0.05, 0.9, 0], hR: [0.1, -0.9, 0], cL: 0.25, cR: 0.35 },
-  // his holy portion eaten (Leviticus 6:26): the bowl of meat on the left hand, the right taking from it to the mouth
-  eat: { spine: 0.06, head: 0.26, toL: [-0.04, 0.42, 0.6], toR: [0.2, 0.03, 0.56], hL: [0.9, 0, 0], hR: [0.1, 1.15, -0.3], cL: 0.5, cR: 0.22, prop: "basin", bowl: [0.13, 0.2, 0.76], act: "eat", meal: true },
+  kneelHands: { spine: 0.3, head: 0.42, sink: 1, hip: -0.22, knee: 1.78, foot: 1.15, level: true, toL: [-0.05, 0.22, 0.7], toR: [0.26, -0.12, 0.5], hL: [0.05, 0.9, 0], hR: [0.1, -0.9, 0], cL: 0.25, cR: 0.35 },
+  // his holy portion (Leviticus 6:26): the bowl of meat held before him in both hands, his head bowed over it
+  eat: { spine: 0.04, head: 0.34, wide: 0.9, toL: [-0.26, 0.11, 0.82], toR: [0.26, 0.11, 0.82], hL: [0, -0.85, 0.3], hR: [0, 0.85, -0.3], cL: 0.28, cR: 0.28, fR: [-0.2, 0, 0, 0.1, 0.3], fL: [0.5, 0, 0, 0.1, 0.3], prop: "basin", bowl: [0, 0.24, 0.98], meal: true },
   // the bowl on one hand; the finger of the right hand dipped in it and the blood sprinkled, seven times
-  sprinkle: { spine: 0.06, head: 0.24, toL: [-0.12, 0.5, 0.62], toR: [0.2, 0.03, 0.58], hL: [0.9, 0, 0], hR: [0.1, 1.15, -0.3], cL: 0.3, cR: 0.22, prop: "basin", bowl: [0.15, 0.2, 0.8], act: "sprinkle" },
+  // the same at the altar of incense, whose horns stand no higher than his breast
+  anointLow: { spine: 0.2, head: 0.3, toL: [-0.27, 0.5, 0.74], toR: [0.26, 0.07, 0.88], wide: 0.9, hL: [0.9, 0, 0], hR: [0, 0.85, -0.3], cL: 0.3, cR: 0.22, fR: [-0.2, 0.1, 0.1, 0.3, 0.5], prop: "basin", bowl: [0, 0.2, 1.04], act: "anointLow" },
+  // both hands about the loaves as he sets them in order
+  setBread: { spine: 0.24, head: 0.3, wide: 0.8, toL: [-0.3, 0.06, 0.84], toR: [0.3, 0.06, 0.84], hL: [0.4, -0.5, 0.3], hR: [0.4, 0.5, -0.3], cL: 0.25, cR: 0.25 },
+  sprinkle: { spine: 0.06, head: 0.24, toL: [-0.27, 0.5, 0.74], toR: [0.26, 0.07, 0.88], wide: 0.9, hL: [0.9, 0, 0], hR: [0, 0.85, -0.3], cL: 0.3, cR: 0.22, fR: [-0.2, 0.1, 0.1, 0.3, 0.5], prop: "basin", bowl: [0, 0.2, 1.04], act: "sprinkle" },
   // the same, but put with the finger on a horn of the altar
-  anoint: { spine: 0.08, head: 0.1, toL: [-0.12, 0.5, 0.62], toR: [0.2, 0.03, 0.58], hL: [0.9, 0, 0], hR: [0.1, 1.15, -0.3], cL: 0.3, cR: 0.22, prop: "basin", bowl: [0.15, 0.2, 0.8], act: "anoint" },
-  wash: { spine: 0.34, head: 0.4, level: true, toL: [-0.09, 0.1, 1.02], toR: [0.1, 0.16, 0.94], hL: [0.3, 0.5, 0.5], hR: [0.3, -0.5, -0.5], cL: 0.35, cR: 0.35 },
+  anoint: { spine: 0.08, head: 0.1, toL: [-0.27, 0.5, 0.74], toR: [0.26, 0.07, 0.88], wide: 0.9, hL: [0.9, 0, 0], hR: [0, 0.85, -0.3], cL: 0.3, cR: 0.22, fR: [-0.2, 0.1, 0.1, 0.3, 0.5], prop: "basin", bowl: [0, 0.2, 1.04], act: "anoint" },
+  wash: { spine: 0.34, head: 0.4, level: true, wide: 0.8, toL: [-0.09, 0.1, 1.02], toR: [0.1, 0.16, 0.94], hL: [0.3, 0.5, 0.5], hR: [0.3, -0.5, -0.5], cL: 0.35, cR: 0.35 },
   // a gold pitcher of oil raised to the lamps, one hand at its neck and the other under it
-  tend: { spine: 0.04, head: 0.02, level: true, toL: [-0.1, 0.56, 0.78], toR: [0.2, 0.8, 0.72], hL: [0, -0.9, 0.4], hR: [0, 0, -0.5], cL: 0.3, cR: 0.75, prop: "jug", bowl: [0.02, 0.68, 0.98] },
+  tend: { spine: 0.04, head: 0.02, level: true, wide: 0.9, toL: [-0.18, 0.56, 0.9], toR: [0.12, 0.8, 0.84], hL: [0, -0.9, 0.4], hR: [0, 0, -0.5], cL: 0.3, cR: 0.75, prop: "jug", bowl: [-0.06, 0.68, 1.1] },
   // the fire pan held level before him, its handle lying across both palms
-  censer: { spine: 0.03, head: 0.2, toL: [-0.2, 0.12, 0.42], toR: [0.2, 0.12, 0.56], hL: [0, -1.0, 0.2], hR: [0, 1.0, -0.2], cL: 0.75, cR: 0.75, prop: "censer", bowl: [0, 0.25, 1.22] },
+  censer: { spine: 0.03, head: 0.2, wide: 1.2, toL: [-0.028, 0.166, 0.88], toR: [0.067, 0.225, 1.08], hL: [0.52, -1.06, -0.07], hR: [0.4, 0.91, 0.26], cL: 0.75, cR: 0.75, fR: [0.7, 1.2, 1.3, 1.5, 0.5], fL: [1.3, 0.9, 1.2, 1.2, 0.5], prop: "censer", bowl: [0, 0.25, 1.66] },
   lead: { spine: 0.04, head: 0.04, aL: [0.04, 0.08], aR: [-0.38, 0.12], eL: -0.2, eR: -0.25 },
-  pray: { spine: 0.02, head: -0.22, aL: [-1.2, 0.35], aR: [-1.2, 0.35], eL: -0.9, eR: -0.9 }
+  pray: { spine: 0.02, head: -0.22, aL: [-1.2, 0.35], aR: [-1.2, 0.35], eL: -0.9, eR: -0.9 },
+  // seated on a low stool, spinning: the right hand holds up the distaff with its hank of goats' hair, the left
+  // draws the fibre down to the spindle twirling below it (Exodus 35:25-26)
+  spin: { spine: 0.14, head: 0.36, sink: 0.95, hip: -1.48, knee: 1.5, level: true, toL: [-0.06, 0.62, 0.62], toR: [0.36, 0.82, 0.5], hL: [0.3, 0, 0], hR: [-0.3, 0, 0], cL: 0.45, cR: 0.8, prop: "spindle", seat: true, act: "spin" }
 };
 
 // the right hand through one sprinkling: [seconds, wrist, turn of the hand, close of the fingers]
 const ACTS = {
-  sprinkle: { every: 2.9, at: [[0, [-0.02, 0.5, 0.6], [1.15, 0, 0], 0.35], [0.75, [0.04, 0.37, 0.66], [1.25, 0, 0], 0.35], [1.35, [-0.16, 0.62, 0.56], [0.2, 0, 0], 0.35], [1.7, [-0.22, 0.66, 0.98], [-0.35, 0, 0], 0.12], [2.2, [-0.2, 0.62, 0.92], [-0.1, 0, 0], 0.2], [2.9, [-0.02, 0.5, 0.6], [1.15, 0, 0], 0.35]], cast: 1.6 },
-  eat: { every: 5.6, at: [[0, [-0.02, 0.42, 0.62], [1.0, 0, 0], 0.5], [1.0, [0.04, 0.36, 0.64], [1.1, 0, 0], 0.7], [2.2, [0.02, 0.76, 0.5], [0.45, 0.7, 0], 0.9], [3.2, [0.02, 0.76, 0.5], [0.45, 0.7, 0], 0.9], [4.4, [-0.04, 0.5, 0.6], [0.8, 0, 0], 0.5], [5.6, [-0.02, 0.42, 0.62], [1.0, 0, 0], 0.5]] },
-  anoint: { every: 5.2, at: [[0, [-0.02, 0.5, 0.6], [1.15, 0, 0], 0.35], [0.8, [0.04, 0.37, 0.66], [1.25, 0, 0], 0.35], [1.7, [-0.1, 0.74, 0.9], [0.1, 0, 0], 0.3], [2.4, [-0.1, 0.72, 1.04], [0.25, 0, 0], 0.25], [3.4, [-0.06, 0.66, 1.04], [0.3, 0, 0], 0.25], [4.3, [-0.1, 0.66, 0.8], [0.4, 0, 0], 0.3], [5.2, [-0.02, 0.5, 0.6], [1.15, 0, 0], 0.35]] }
+  // the drafting hand pinches fibre near the distaff, draws it down, lets the twist run up, and goes back
+  spin: { every: 2.6, at: [[0, [0.04, 0.86, 0.5], [0.2, 0, 0], 0.7], [0.5, [0.02, 0.82, 0.52], [0.35, 0, 0], 0.75], [1.5, [-0.08, 0.5, 0.64], [0.3, 0, 0], 0.4], [2.0, [-0.08, 0.48, 0.64], [0.3, 0.4, 0], 0.4], [2.6, [0.04, 0.86, 0.5], [0.2, 0, 0], 0.7]] },
+  sprinkle: { every: 3.4, at: [[0, [-0.17, 0.5, 0.72], [1.15, 0, 0], 0.35], [0.45, [-0.11, 0.37, 0.9], [1.25, 0, 0], 0.35], [0.95, [-0.31, 0.62, 0.68], [0.2, 0, 0], 0.35], [1.3, [-0.37, 0.66, 1.1], [-0.35, 0, 0], 0.12], [2.7, [-0.35, 0.62, 1.04], [-0.1, 0, 0], 0.2], [3.4, [-0.17, 0.5, 0.72], [1.15, 0, 0], 0.35]], cast: 1.2 },
+  anointLow: { every: 5.2, at: [[0, [-0.17, 0.5, 0.72], [1.15, 0, 0], 0.35], [0.5, [-0.11, 0.37, 0.9], [1.25, 0, 0], 0.35], [1.1, [-0.25, 0.4, 0.98], [0.5, 0, 0], 0.3], [1.6, [-0.15, 0.06, 1.1], [0.6, 0, 0], 0.25], [4.1, [-0.11, 0.01, 1.1], [0.65, 0, 0], 0.25], [4.7, [-0.25, 0.36, 0.92], [0.6, 0, 0], 0.3], [5.2, [-0.17, 0.5, 0.72], [1.15, 0, 0], 0.35]] },
+  anoint: { every: 5.2, at: [[0, [-0.17, 0.5, 0.72], [1.15, 0, 0], 0.35], [0.5, [-0.11, 0.37, 0.9], [1.25, 0, 0], 0.35], [1.1, [-0.25, 0.74, 1.02], [0.1, 0, 0], 0.3], [1.6, [-0.15, 0.72, 1.1], [0.25, 0, 0], 0.25], [4.1, [-0.11, 0.66, 1.1], [0.3, 0, 0], 0.25], [4.7, [-0.25, 0.66, 0.92], [0.4, 0, 0], 0.3], [5.2, [-0.17, 0.5, 0.72], [1.15, 0, 0], 0.35]] }
 };
 // ---------- real bodies ----------
 // MakeHuman bodies (MPFB, CC0) in robes, built in Blender (sanctuary-blender/people/build_person.py) and
@@ -329,7 +342,7 @@ const real = { male: null, female: null, worshipper: null, woman: null, priest: 
 const waiting = new Set();
 let realLoading = null;
 const BASE_TONE = { male: new THREE.Color(0.36, 0.215, 0.135), female: new THREE.Color(0.4, 0.245, 0.16) }; // linear, as baked
-const MAPPED = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "thigh_l", "thigh_r", "calf_l", "calf_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r"];
+const MAPPED = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "thigh_l", "thigh_r", "calf_l", "calf_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "foot_l", "foot_r"];
 let hairTex = null;
 function loadReal() {
   if (realLoading) return realLoading;
@@ -347,9 +360,10 @@ function loadReal() {
   }).catch(err => console.warn("real people not loaded", err));
   return realLoading;
 }
-// The laymen's body wears the film's robes (sanctuary-blender/people: drape.py, dress.py, build_worshipper.py):
-// a linen tunic, an open woollen mantle and a headcloth with its cord, each let fall over the body as real
-// cloth. They were draped twice, standing and bowed over a lamb, and the "bow" shape blends between the two.
+// The laymen's body wears robes cut to it (sanctuary-blender/people: tailor.py, dress_all.py, build_worshipper.py):
+// a linen tunic, an open woollen mantle and a headcloth with its cord. Each garment was fitted afresh to the body
+// standing, with the hands held out, bowed, and kneeling or seated; the shapes "armL", "armR", "bow" and "kneel" or
+// "seat" bring each change on with the joint that causes it.
 // Loaded only when a scene has such a man.
 const robedLoading = {};
 const waitingRobed = { worshipper: new Set(), woman: new Set() };
@@ -368,9 +382,9 @@ function loadRobed(who) {
     waitingRobed[who].clear();
   }));
 }
-// The priests (sanctuary-blender/people: drape_priest.py, dress_priest.py, build_priest.py): a linen tunic and sash,
-// the wound bonnet, and the high priest's mitre, blue robe, ephod and breastplate, all in one model. The cloth was
-// draped three times, standing, with the hands held out, and bowed; the "reach" and "bow" shapes blend between them.
+// The priests (sanctuary-blender/people: tailor.py, dress_all.py, build_priest.py): a linen tunic and sash,
+// the wound bonnet, and the high priest's mitre, blue robe, ephod and breastplate, all in one model, with the same
+// shapes as the laymen's.
 let priestLoading = null;
 const waitingPriests = new Set();
 function loadPriest() {
@@ -433,7 +447,14 @@ function brocade(gold) {
         x += w;
       }
     };
-    const threads = (g, dark, light) => { for (let y = 0; y < S; y += 4) for (let x = (y / 4 % 2) * 4; x < S; x += 8) { g.fillStyle = `rgba(0,0,0,${dark * (0.6 + R() * 0.8)})`; g.fillRect(x, y, 4, 4); g.fillStyle = `rgba(255,255,255,${light * R()})`; g.fillRect(x + 4, y, 4, 2); } };
+    // thread by thread: a darker square and a lighter half-square in turn, worked on the pixels directly (as tens of
+    // thousands of separate fills this took the phone the better part of a second)
+    const threads = (g, dark, light) => {
+      const img = g.getImageData(0, 0, S, S), px = img.data;
+      const cell = (x0, y0, w, h, a, to) => { for (let y = y0; y < Math.min(S, y0 + h); y++) for (let x = x0; x < Math.min(S, x0 + w); x++) { const i = (y * S + x) * 4; px[i] += (to - px[i]) * a; px[i + 1] += (to - px[i + 1]) * a; px[i + 2] += (to - px[i + 2]) * a; } };
+      for (let y = 0; y < S; y += 4) for (let x = (y / 4 % 2) * 4; x < S; x += 8) { cell(x, y, 4, 4, Math.min(1, dark * (0.6 + R() * 0.8)), 0); cell(x + 4, y, 4, 2, light * R(), 255); }
+      g.putImageData(img, 0, 0);
+    };
     const map = make(g => { paint(g, c => c); threads(g, 0.2, 0.12); });
     map.colorSpace = THREE.SRGBColorSpace;
     const bump = make(g => { paint(g, c => c === G ? "#c8c8c8" : "#8c8c8c"); threads(g, 0.5, 0.35); });
@@ -529,9 +550,6 @@ function wovenMaterial(kind, color, { trim = null, dust = 0.3, under = false } =
         .replace("#include <color_fragment>", `${under ? "if (vFold.g > 0.5) discard; // hidden by the mantle over it" : ""}
           vec2 threads = vCloth * ${kind === "sash" ? "vec2(5.0, 0.35)" : `${rep.toFixed(2)}`};
           float tone = 1.0 + (texture2D(normalMap, threads).b * 2.0 - 1.0) * ${wool ? "1.6" : "7.0"};
-          ${trim == null || kind !== "mantle" ? "" : `float at = abs(vCloth.x);
-          float band = vCloth.y < 1.4 ? max(step(abs(at - 0.085), 0.010), step(abs(at - 0.112), 0.004)) : 0.0;
-          diffuseColor.rgb = mix(diffuseColor.rgb, trim, band);`}
           ${trim == null || kind !== "sash" ? "" : "diffuseColor.rgb = mix(diffuseColor.rgb, trim, step(abs(vCloth.y - 0.5), 0.13) * 0.8);"}
           float worn = clothNoise(vCloth * 5.0) * 0.6 + clothNoise(vCloth * 13.0) * 0.4;
           diffuseColor.rgb *= mix(1.0, tone, ${wool ? "0.75" : "0.5"}) * (0.84 + 0.3 * worn);
@@ -634,15 +652,22 @@ function makeDetail(root, inst, height, radius, faceFrom = 9) {
     m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, height, 0), radius).applyMatrix4(back);
     m.frustumCulled = true;
     const small = /^(eye|brow|lash|low)/.test(m.name) || /^(eye|brows|lashes)/.test(m.material.name || "");
-    list.push({ m, shapes: m.geometry.index && !small ? lighter(m.geometry, height > 1.5 && (m.material.name || "").startsWith("skin") ? faceFrom : 9) : [m.geometry, m.geometry, m.geometry], small });
+    // the lighter shapes are worked out the first time the figure is seen from further off, not while the scene loads
+    const full = m.geometry, face = height > 1.5 && (m.material.name || "").startsWith("skin") ? faceFrom : 9;
+    list.push({ m, full, lite: !!full.index && !small, face, shapes: null, small });
   });
+  const out = height > 1.5 ? 30 : 17, near = out * 0.9; // a lamb is small: its fleece needs its finest shape only near by
   let now = 0;
   return d => {
     // a little play between the steps, so a figure at the border doesn't flicker between two shapes
-    const next = now === 0 ? (d > 30 ? (d > 80 ? 2 : 1) : 0) : now === 1 ? (d < 27 ? 0 : d > 80 ? 2 : 1) : d < 72 ? (d < 27 ? 0 : 1) : 2;
+    const next = now === 0 ? (d > out ? (d > 80 ? 2 : 1) : 0) : now === 1 ? (d < near ? 0 : d > 80 ? 2 : 1) : d < 72 ? (d < near ? 0 : 1) : 2;
     if (next === now) return;
     now = next;
-    for (const { m, shapes, small } of list) { m.geometry = shapes[now]; if (small) m.layers[now === 2 ? "disable" : "enable"](0); }
+    for (const e of list) {
+      if (!e.shapes) e.shapes = e.lite && now > 0 ? lighter(e.full, e.face) : e.lite ? null : [e.full, e.full, e.full];
+      e.m.geometry = e.shapes ? e.shapes[now] : e.full;
+      if (e.small) e.m.layers[now === 2 ? "disable" : "enable"](0);
+    }
   };
 }
 
@@ -662,6 +687,8 @@ function prepareReal(scene, sex) {
     byName[bone].getWorldPosition(p); byName[child].getWorldPosition(p2);
     rest[bone].correct = new THREE.Quaternion().setFromUnitVectors(p2.sub(p).normalize(), down);
   }
+  // the model stands astride: its legs are brought together, as the garments were cut
+  if (sex !== "male" && sex !== "female") for (const [x, g] of [["l", 1], ["r", -1]]) for (const b of ["thigh_", "calf_", "foot_"]) rest[b + x].correct = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -g * 0.095);
   const pos = name => byName[name].getWorldPosition(new THREE.Vector3());
   const pelvisY = pos("pelvis").y;
   const scale = 2.0 / pelvisY; // the frame's hips are 2 cubits up
@@ -677,8 +704,16 @@ function prepareReal(scene, sex) {
       const name = `${f}_0${k}_${x}`; if (!rest[name]) continue;
       // the thumb closes across the palm, about the line of the fingers
       const axis = f === "thumb" ? along.clone().multiplyScalar(x === "l" ? 1 : -1).addScaledVector(knuckles, 0.5).normalize() : knuckles.clone();
-      curl.push({ name, side: x === "r" ? 0 : 1, axis: axis.applyQuaternion(rest[name].parentModel.clone().invert()), turn: f === "thumb" ? [0, 0.2, 0.3][k - 1] : [0.85, 1.0, 0.7][k - 1], first: f === "index" });
+      // a hand at rest: the little finger curls most and the fingers lie together, not splayed as the model was made
+      const lean = { index: 0.85, middle: 1, ring: 1.12, pinky: 1.25, thumb: 1 }[f], gather = k === 1 ? { index: 1, middle: 0, ring: -1, pinky: -2, thumb: 0 }[f] : 0;
+      curl.push({ name, k, side: x === "r" ? 0 : 1, axis: axis.applyQuaternion(rest[name].parentModel.clone().invert()), turn: (f === "thumb" ? [0, 0.2, 0.3][k - 1] : [0.85, 1.0, 0.7][k - 1]) * lean, first: f === "index", finger: ["thumb", "index", "middle", "ring", "pinky"].indexOf(f), gather, palm: gather ? palm.clone().applyQuaternion(rest[name].parentModel.clone().invert()) : null });
     }
+  }
+  // The bodies were modelled broad in the shoulder, and in a robe that reads as padding: each arm is hung a little
+  // nearer the neck and lower, and the cloth, weighted to both, slopes down to it.
+  if (sex !== "male" && sex !== "female") for (const [x, g] of [["l", 1], ["r", -1]]) {
+    const arm = byName["upperarm_" + x], to = pos("upperarm_" + x).add(new THREE.Vector3(-g * SLOPE[0], -SLOPE[1], 0));
+    arm.position.copy(arm.parent.worldToLocal(to)); arm.updateWorldMatrix(false, true);
   }
   const S = v => v.multiplyScalar(scale);
   const info = {
@@ -760,6 +795,8 @@ function growOnSkin(mat, hair, beard = 1) {
 // Cloth gives way to the arms. The robes were draped with the arms held clear, so in some poses the arm would pass
 // inside the body of the robe and only scraps of its sleeve come through. Here every point of cloth that does not
 // belong to a sleeve is pressed back toward the body until the upper arm and forearm lie outside it, in any pose.
+const REST_CURL = 0.32, GATHER = globalThis.__gather ?? 0.07;
+const SLOPE = [0.021, 0.015]; // metres in, and down
 const ARMS = /^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)/;
 function markSleeves(m) {
   const g = m.geometry, sk = m.skeleton;
@@ -769,128 +806,9 @@ function markSleeves(m) {
     g.setAttribute("sleeve", new THREE.BufferAttribute(a, 1));
   }
 }
-// `inset`: how much further in (metres) a garment worn beneath another gives; `web`: leave out the slack of an
-// under-sleeve at the armpit, which the garment over it hides
-function giveWay(m, info, inset = 0, web = false) {
-  const g = m.geometry, sk = m.skeleton;
-  if (!sk || !g.attributes.skinIndex) return;
-  markSleeves(m);
-  const base = m.material;
-  m.material = once(`way-${base.uuid}-${info.sex}-${inset}-${web}`, () => {
-    const at = name => {
-      const i = sk.bones.findIndex(b => b.name === name), v = new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert());
-      return `(bindMatrixInverse * (getBoneMatrix(${i}.0) * vec4(${v.toArray().map(n => n.toFixed(5)).join(", ")}, 1.0))).xyz`;
-    };
-    const mat = base.clone(), was = base.onBeforeCompile, key = base.customProgramCacheKey();
-    mat.onBeforeCompile = (sh, r) => {
-      was.call(mat, sh, r);
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
-        attribute float sleeve;
-        vec3 giveWay(vec3 p, vec3 a, vec3 b, vec3 low, vec3 high, float r, float k) {
-          vec3 ab = b - a; float len = length(ab); vec3 u = ab / len;
-          float t = dot(p - a, u);
-          vec3 c = a + u * clamp(t, 0.0, len), up = high - low;
-          vec3 n = low + up * clamp(dot(c - low, up) / dot(up, up), 0.0, 1.0) - c; // toward the middle of the body
-          n -= u * dot(n, u); float far = length(n);
-          if (far < 0.02) return p;
-          n /= far;
-          vec3 d = p - c; d -= u * dot(d, u);
-          float side = length(d - n * dot(d, n)), deep = dot(d, n);
-          float h = min(sqrt(max(r * r - side * side, 0.0)), far);
-          float w = k * (1.0 - smoothstep(r * 0.95, r * 1.9, side)) * (1.0 - smoothstep(0.0, r * 1.2, max(-t, t - len)));
-          return p + n * w * max(h - deep, 0.0);
-        }
-`).replace("#include <skinning_vertex>", `#include <skinning_vertex>
-        if (sleeve < 0.6) {
-          float give = 1.0 - smoothstep(0.15, 0.6, sleeve);
-          ${info.priestly ? "" : "#ifdef USE_MORPHTARGETS\ngive *= 1.0 - smoothstep(0.2, 0.7, morphTargetInfluences[0]);\n#endif"}
-          vec3 low = ${at("pelvis")}, high = ${at("neck_01")};
-          vec3 sL = ${at("upperarm_l")}, eL = ${at("lowerarm_l")}, hL = ${at("hand_l")}, sR = ${at("upperarm_r")}, eR = ${at("lowerarm_r")}, hR = ${at("hand_r")};
-          transformed = giveWay(transformed, mix(sL, eL, 0.3), eL, low, high, ${(0.088 + inset).toFixed(4)}, give);
-          transformed = giveWay(transformed, eL, hL, low, high, ${(0.078 + inset).toFixed(4)}, give);
-          transformed = giveWay(transformed, mix(sR, eR, 0.3), eR, low, high, ${(0.088 + inset).toFixed(4)}, give);
-          transformed = giveWay(transformed, eR, hR, low, high, ${(0.078 + inset).toFixed(4)}, give);
-        }`);
-      if (web) {
-        sh.vertexShader = sh.vertexShader.replace("attribute float sleeve;", "attribute float sleeve; attribute float tuck; varying float vTuck;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvTuck = tuck;\n" + (info.priestly ? "" : "#ifdef USE_MORPHTARGETS\nvTuck = mix(tuck, 1.0, smoothstep(0.35, 0.6, morphTargetInfluences[0])); // bowed, the cloth was draped with its arms where they are\n#endif"));
-        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vTuck;").replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vTuck < 0.0) discard;");
-      }
-    };
-    mat.customProgramCacheKey = () => `way-${info.sex}-${inset}-${web}-${base.type}-${key}`;
-    return mat;
-  });
-}
-// How far (metres, along the arm) each point of an under-sleeve lies below the hem of the short sleeve worn over it,
-// less a little overlap: whatever is above that is left out, so it can't come through at the armpit
-// (the slack at the sides goes with it: only the neck, the open front and the skirt are kept)
-function tuckUnder(tunic, outer, open) {
-  const g = tunic.geometry;
-  if (g.attributes.tuck) return;
-  markSleeves(tunic); markSleeves(outer);
-  const sk = tunic.skeleton, spot = n => new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[sk.bones.findIndex(b => b.name === n)].clone().invert());
-  const arms = ["l", "r"].map(x => { const a = spot(`upperarm_${x}`), u = spot(`lowerarm_${x}`).sub(a).normalize(), v = new THREE.Vector3(0, 0, 1).addScaledVector(u, -u.z).normalize(); return { a, u, v, w: u.clone().cross(v), hem: new Float32Array(16).fill(-1) }; });
-  const neck = arms[0].a.y - 0.02, hip = spot("pelvis").y;
-  const p = new THREE.Vector3(), place = (P, i) => {
-    p.fromBufferAttribute(P, i);
-    const m = arms[p.x * arms[0].a.x > 0 ? 0 : 1]; p.sub(m.a);
-    return [m, p.dot(m.u), ((Math.atan2(p.dot(m.w), p.dot(m.v)) / (2 * Math.PI) + 1) % 1) * 16];
-  };
-  const O = outer.geometry.attributes;
-  for (let i = 0; i < O.position.count; i++) if (O.sleeve.getX(i) > 0.5) { const [m, t, k] = place(O.position, i), b = Math.floor(k) % 16; m.hem[b] = Math.max(m.hem[b], t); }
-  for (const m of arms) { const full = m.hem.filter(h => h > 0).sort(), mid = full[full.length >> 1] || 0.15; m.hem = m.hem.map(h => h > 0 ? Math.max(h, mid * 0.7) : mid); }
-  const P = g.attributes.position, S = g.attributes.sleeve, a = new Float32Array(P.count);
-  for (let i = 0; i < P.count; i++) {
-    const [m, t, k] = place(P, i), b = Math.floor(k) % 16, f = k - Math.floor(k);
-    const x = Math.abs(P.getX(i)), y = P.getY(i), sleeve = S.getX(i);
-    if (open && sleeve >= 0.5) { a[i] = -0.05; continue; } // cut to the arm instead: tailoredSleeves
-    const shown = Math.max(y - neck, hip - y, open && P.getZ(i) > 0 ? 0.17 - x : -1);
-    a[i] = shown > 0 && sleeve < 0.5 ? shown : sleeve < 0.5 ? Math.max(shown, -0.05) : Math.min((sleeve - 0.85) * 0.3, t - (m.hem[b] * (1 - f) + m.hem[(b + 1) % 16] * f) + 0.035);
-  }
-  g.setAttribute("tuck", new THREE.BufferAttribute(a, 1));
-}
-// The sleeves of the tunic worn under a cloak, cut to the arm: the draped ones bunch in the armpit, where the cloak
-// leaves no room for them. Each is a tube of cloth from inside the cloak's sleeve to the middle of the forearm, with
-// shallow folds and a turned hem, and bends with the elbow.
-function tailoredSleeves(tunic) {
-  const sk = tunic.skeleton, at = n => sk.bones.findIndex(b => b.name === n);
-  const spot = n => new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[at(n)].clone().invert());
-  const ROUND = 28, pos = [], uv = [], fold = [], bone = [], weight = [], index = [];
-  for (const x of ["l", "r"]) {
-    const a = spot(`upperarm_${x}`), e = spot(`lowerarm_${x}`), h = spot(`hand_${x}`), U = e.clone().sub(a), L = h.clone().sub(e), lu = U.length(), ll = L.length();
-    U.normalize(); L.normalize();
-    const from = lu * 0.3, to = lu + ll * 0.56, rows = [];
-    for (let k = 0; k <= 22; k++) rows.push([from + (to - from) * k / 22, 0]);
-    rows.push([to + 0.004, -0.003], [to + 0.003, -0.008], [to - 0.012, -0.010], [to - 0.07, -0.012]); // the hem, turned in
-    const first = pos.length / 3;
-    rows.forEach(([d, inward], k) => {
-      const s = THREE.MathUtils.smoothstep(d, lu - 0.07, lu + 0.07), run = (d - from) / (to - from);
-      const c = d < lu ? a.clone().addScaledVector(U, d) : e.clone().addScaledVector(L, d - lu);
-      const dir = U.clone().lerp(L, s).normalize(), v = new THREE.Vector3(0, 0, 1).addScaledVector(dir, -dir.z).normalize(), w = dir.clone().cross(v);
-      for (let j = 0; j <= ROUND; j++) {
-        const t = j / ROUND * Math.PI * 2;
-        const wave = Math.sin(t * 3 + d * 9) * 0.6 + Math.sin(t * 5 - d * 14 + 1.3) * 0.4; // folds that run down the sleeve and wander
-        const ring = Math.sin(d * 78 + Math.sin(t) * 1.6) * Math.exp(-(((d - lu) / 0.06) ** 2)); // creases at the elbow
-        const rad = 0.056 + 0.019 * run + wave * (0.0015 + 0.0045 * run) + ring * 0.0022 + inward;
-        const q = c.clone().addScaledVector(v, Math.cos(t) * rad).addScaledVector(w, Math.sin(t) * rad);
-        pos.push(q.x, q.y, q.z); uv.push(t * 0.07, 0.7 + d);
-        fold.push(THREE.MathUtils.clamp(0.82 + wave * 0.16 + ring * 0.1 - (inward < -0.005 ? 0.45 : 0), 0, 1) * THREE.MathUtils.smoothstep(run, -0.1, 0.34), 0, 0, 1);
-        bone.push(at(`upperarm_${x}`), at(`lowerarm_${x}`), 0, 0); weight.push(1 - s, s, 0, 0);
-      }
-      if (k) for (let j = 0; j < ROUND; j++) { const b = first + k * (ROUND + 1) + j, t = b - ROUND - 1; index.push(t, b, t + 1, t + 1, b, b + 1); }
-    });
-  }
-  const g = new THREE.BufferGeometry(), put = (n, arr, size) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(arr), size));
-  put("position", pos, 3); put("uv", uv, 2); put("fold", fold, 4); put("skinWeight", weight, 4);
-  g.setAttribute("skinIndex", new THREE.BufferAttribute(new Uint16Array(bone), 4));
-  g.setIndex(index); g.computeVertexNormals();
-  const N = g.attributes.normal, n = ROUND + 1; // close the seam in the light
-  for (let i = 0; i < N.count; i += n) { const j = i + ROUND, v = new THREE.Vector3(N.getX(i) + N.getX(j), N.getY(i) + N.getY(j), N.getZ(i) + N.getZ(j)).normalize(); N.setXYZ(i, v.x, v.y, v.z); N.setXYZ(j, v.x, v.y, v.z); }
-  g.userData.keepShape = true;
-  return g;
-}
 function dressReal(info, o, parts) {
   const inst = cloneSkinned(info.scene);
-  const bows = [], sleeves = []; // the garments that change shape as he bows; the under-sleeves cut to the arm
+  const bows = []; // the garments that change shape as he moves
   inst.scale.setScalar(info.scale);
   const tone = new THREE.Color(o.skin);
   let base = BASE_TONE[info.sex] || BASE_TONE.male;
@@ -899,7 +817,7 @@ function dressReal(info, o, parts) {
   const lum = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
   const k = Math.min(1, lum(tone) / lum(base));
   const skinColor = new THREE.Color(1, 1, 1).lerp(new THREE.Color(tone.r / base.r, tone.g / base.g, tone.b / base.b).multiplyScalar(lum(base) / lum(tone)), 0.3).multiplyScalar(k * 0.9);
-  const robeColor = new THREE.Color(o.tunic), laid = {};
+  const robeColor = new THREE.Color(o.tunic);
   inst.traverse(m => {
     if (!m.isMesh) return;
     m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
@@ -918,7 +836,6 @@ function dressReal(info, o, parts) {
       if (GLORY.has(worn)) m.visible = false;
       if (/^(bells|poms|gems|gold|lace|onyx)/.test(worn)) m.castShadow = false;
       if (m.morphTargetInfluences) bows.push(m);
-      if (!/^(bonnet|mitre|tunic)/.test(worn)) giveWay(m, info, worn === "mantle" ? 0.006 : 0);
       return;
     }
     const garment = info.robed && ["tunic", "mantle", "headcloth", "sash", "cord"].find(g => n.startsWith(g));
@@ -926,15 +843,13 @@ function dressReal(info, o, parts) {
       const g = m.geometry;
       if (!g.attributes.fold) g.setAttribute("fold", g.attributes.color_1 || g.attributes.color);
       if (garment === "mantle" && !o.mantle) m.visible = false;
+      if (garment === "tunic" && o.mantle) m.castShadow = false; // it lies just under the mantle, and would shade it in patches
       m.material = garment === "cord" ? plain(o.band, 0.95)
         : garment === "tunic" ? wovenMaterial("tunic", o.tunic, { under: !!o.mantle })
-          : garment === "mantle" ? wovenMaterial("mantle", o.mantle || 0x5e4634, { trim: o.trim })
+          : garment === "mantle" ? wovenMaterial("mantle", o.mantle || 0x5e4634)
             : garment === "headcloth" ? wovenMaterial("headcloth", o.headColor)
               : wovenMaterial("sash", new THREE.Color(o.sash[0]).getHex(), { trim: o.sash[1] ? new THREE.Color(o.sash[1]).getHex() : null });
-      const plainCloth = m.material;
       if (m.morphTargetInfluences) bows.push(m);
-      if (garment !== "cord" && garment !== "headcloth") giveWay(m, info, garment === "mantle" ? 0 : 0.016);
-      if (garment === "tunic" || garment === "mantle" || garment === "sash") laid[garment] = { m, base: plainCloth };
     } else if (n.startsWith("skin")) {
       const g = m.geometry, grown = !!(g.attributes.grow || g.attributes.color);
       if (grown && !g.attributes.grow) { g.setAttribute("grow", g.attributes.color); g.deleteAttribute("color"); }
@@ -974,28 +889,9 @@ function dressReal(info, o, parts) {
       m.castShadow = false;
     }
   });
-  const tunic = info.priestly ? parts.worn.tunic[0] : laid.tunic?.m, outer = info.priestly ? parts.worn.mantle?.[0] : o.mantle && laid.mantle?.m;
-  if (tunic && outer) {
-    tuckUnder(tunic, outer, !info.priestly);
-    if (laid.sash && !laid.sash.m.geometry.attributes.tuck) {
-      const g = laid.sash.m.geometry, P = g.attributes.position;
-      g.setAttribute("tuck", new THREE.BufferAttribute(Float32Array.from({ length: P.count }, (_, i) => P.getZ(i) > 0 ? 0.135 - Math.abs(P.getX(i)) : -0.1), 1));
-    }
-    if (laid.sash) { laid.sash.m.material = laid.sash.base; giveWay(laid.sash.m, info, 0.016, true); }
-    if (laid.tunic) { tunic.material = laid.tunic.base; giveWay(tunic, info, 0.016, true); }
-    if (!info.priestly) {
-      info.sleeves = info.sleeves || tailoredSleeves(tunic);
-      const m = new THREE.SkinnedMesh(info.sleeves, wovenMaterial("tunic", o.tunic, {}));
-      m.position.copy(tunic.position); m.quaternion.copy(tunic.quaternion); m.scale.copy(tunic.scale);
-      m.bind(tunic.skeleton, tunic.bindMatrix);
-      m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.name = "sleeves";
-      tunic.parent.add(m);
-      sleeves.push(m);
-    }
-  }
   const bones = {};
   inst.traverse(b => { if (b.isBone) bones[b.name] = b; });
-  return { inst, bones, bows, sleeves };
+  return { inst, bones, bows };
 }
 
 const SKINS = [0xa3714d, 0x99683f, 0xb07c55, 0x8f603d];
@@ -1377,7 +1273,7 @@ export function createPerson(opts = {}) {
     return new THREE.LatheGeometry(new THREE.CatmullRomCurve3(rim.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, "centripetal").getPoints(72).map(v => new THREE.Vector2(Math.max(0, v.x), v.y)), 56);
   });
   mesh(props.basin, bowlShape, bowlBronze);
-  const bloodMat = once("blood", () => new THREE.MeshPhysicalMaterial({ color: 0x6e0a08, roughness: 0.3, specularIntensity: 0.5, envMapIntensity: 0.35 }));
+  const bloodMat = once("blood", () => new THREE.MeshPhysicalMaterial({ color: 0x6e0a08, roughness: 0.55, specularIntensity: 0.1, envMapIntensity: 0.35 }));
   const pool = mesh(props.basin, once("bowl-blood", () => new THREE.LatheGeometry([[0, 0.03], [0.2, 0.03], [0.222, 0.0315], [0.2275, 0.035]].map(([x, y]) => new THREE.Vector2(x, y)), 56)), bloodMat);
   pool.castShadow = false;
   bloodMat.side = THREE.DoubleSide;
@@ -1389,6 +1285,18 @@ export function createPerson(opts = {}) {
     m.rotation.set(t, t * 1.7, t * 0.6);
   }
   props.basin.add(meal);
+  let manna = null; // made only for the one who carries it
+  const heapManna = () => once("manna", () => {
+    const bits = [];
+    for (let i = 0; i < 260; i++) {
+      const t = i * 2.39996, d = 0.205 * Math.sqrt(i / 260), g = new THREE.IcosahedronGeometry(0.017 + (i * 7 % 5) * 0.0016, 0);
+      g.rotateX(i); g.translate(Math.cos(t) * d, 0.085 - d * d * 1.35 + (i * 13 % 7) * 0.002, Math.sin(t) * d); bits.push(g);
+    }
+    const n = bits[0].attributes.position.count, at = new Float32Array(bits.length * n * 3), up = new Float32Array(at.length), out = new THREE.BufferGeometry();
+    bits.forEach((g, i) => { at.set(g.attributes.position.array, i * n * 3); up.set(g.attributes.normal.array, i * n * 3); });
+    out.setAttribute("position", new THREE.BufferAttribute(at, 3)); out.setAttribute("normal", new THREE.BufferAttribute(up, 3));
+    return out;
+  });
   root.add(props.basin);
   props.jug = new THREE.Group();
   {
@@ -1418,20 +1326,42 @@ export function createPerson(opts = {}) {
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = Math.sin(v.x * 190 + k * 2) * Math.sin(v.y * 170 + k) * Math.sin(v.z * 210 + k * 3); v.multiplyScalar(1 + n * 0.28); P.setXYZ(i, v.x, v.y * 0.8, v.z); }
     g.computeVertexNormals(); return g;
   }));
-  const ember = [0.25, 1.1, 2.6].map((glow, k) => once(`censer-ember-${k}`, () => new THREE.MeshStandardMaterial({ color: 0x1b1310, emissive: 0xff4a12, emissiveIntensity: glow, roughness: 1, flatShading: true })));
+  const ember = [0.25, 1.0, 2.2].map((glow, k) => once(`censer-ember-${k}`, () => new THREE.MeshStandardMaterial({ color: 0x1b1310, emissive: 0xff4a12, emissiveIntensity: glow, roughness: 1 })));
   for (let i = 0; i < 24; i++) {
     const t = i * 2.39996, d = 0.155 * Math.sqrt((i + 0.4) / 24);
     const c = mesh(props.censer, coals[i % 3], ember[(i * 7) % 3], Math.cos(t) * d, 0.03 + (0.155 - d) * 0.22, Math.sin(t) * d);
     c.rotation.set(i, i * 1.7, i * 0.6); c.castShadow = false;
   }
   root.add(props.censer);
+  // spinning: a drop spindle (a shaft through a stone whorl) hanging from the left hand, a distaff with its hank
+  // of dark goats' hair in the right, the thread between them, and the stool she sits on
+  const wood = plain(0x7a5434, 0.8), hair = plain(0x2e2722, 1);
+  props.spindle = new THREE.Group();
+  const spindle = new THREE.Group();
+  mesh(spindle, cyl(0.012, 0.012, 0.62), wood, 0, -0.31, 0);
+  mesh(spindle, cyl(0.07, 0.07, 0.035), plain(0x8c7a66, 0.9), 0, -0.5, 0);
+  mesh(spindle, cyl(0.03, 0.026, 0.09), hair, 0, -0.18, 0);
+  props.spindle.add(spindle);
+  const distaff = new THREE.Group();
+  mesh(distaff, cyl(0.014, 0.014, 0.8), wood, 0, 0.25, 0);
+  ellipsoid(distaff, hair, 0.11, 0.17, 0.11, 0, 0.58, 0);
+  props.spindle.add(distaff);
+  const thread = new THREE.Line(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(9), 3)), new THREE.LineBasicMaterial({ color: 0x4a3f36 }));
+  thread.frustumCulled = false;
+  props.spindle.add(thread);
+  const stool = new THREE.Group();
+  mesh(stool, new THREE.BoxGeometry(0.78, 0.12, 0.62), wood, 0, 0.84, 0.12);
+  for (const [x, z] of [[-0.3, -0.12], [0.3, -0.12], [-0.3, 0.36], [0.3, 0.36]]) mesh(stool, cyl(0.04, 0.04, 0.8), wood, x, 0.4, z);
+  props.spindle.add(stool);
+  root.add(props.spindle);
+  const handL = new THREE.Vector3(), handR = new THREE.Vector3();
   for (const p of Object.values(props)) p.visible = false;
 
   root.scale.setScalar(o.scale);
 
   // ---------- pose and motion ----------
   // the shoulder and elbow that bring a wrist to a point (cubits from the base of the spine)
-  function reach(i, to) {
+  function reach(i, to, wide = 0.24) {
     const a = arms[i], up = -a.el.position.y, low = Math.max(0.2, -a.hand.position.y - 0.04);
     const x = to[0] - a.sh.position.x, y = to[1] - a.sh.position.y, z = to[2] - a.sh.position.z;
     const d = THREE.MathUtils.clamp(Math.hypot(x, y, z), Math.abs(up - low) + 0.02, (up + low) * 0.995);
@@ -1439,28 +1369,46 @@ export function createPerson(opts = {}) {
     const h = up + low * Math.cos(e), out = -low * Math.sin(e), side = Math.asin(THREE.MathUtils.clamp(x / h, -0.95, 0.95));
     let turn = Math.atan2(z, y) - Math.atan2(out, -h * Math.cos(side));
     if (turn > Math.PI) turn -= 2 * Math.PI; if (turn < -Math.PI) turn += 2 * Math.PI;
-    return [turn, side, e];
+    // That swings the elbow across the body. A person lets it fall outward: the whole arm is turned about the line from
+    // the shoulder to the wrist until the elbow stands clear of the ribs, and the hand keeps the way it faced.
+    const s = i ? 1 : -1, was = new THREE.Quaternion().setFromEuler(new THREE.Euler(turn, 0, side)), bend = new THREE.Quaternion().setFromAxisAngle(AXIS_X, e);
+    const line = new THREE.Vector3(x, y, z).normalize(), q = new THREE.Quaternion(), elbow = new THREE.Vector3(), now = was.clone();
+    for (let k = 0, best = -9; k <= 24; k++) {
+      q.setFromAxisAngle(line, -s * k * 0.06).multiply(was);
+      const out = elbow.set(0, -1, 0).applyQuaternion(q).x * s;
+      if (out > best) { best = out; now.copy(q); }
+      if (out >= wide) break;
+    }
+    const r = new THREE.Euler().setFromQuaternion(now);
+    return [r.x, r.z, e, r.y, now.multiply(bend).invert().multiply(was.multiply(bend))];
   }
-  const keys = ["spine", "head", "aLx", "aLz", "aRx", "aRz", "eL", "eR", "hLx", "hLy", "hLz", "hRx", "hRy", "hRz", "cL", "cR", "sink"];
+  // the hand's own turn, after what the arm's swing would have done to it is taken back
+  const held = (a, h) => { if (!a[4]) return h; const r = new THREE.Euler().setFromQuaternion(a[4].clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...h)))); return [r.x, r.y, r.z]; };
+  const keys = ["spine", "head", "aLx", "aLy", "aLz", "aRx", "aRy", "aRz", "eL", "eR", "hLx", "hLy", "hLz", "hRx", "hRy", "hRz", "cL", "cR", "sink", "hip", "knee", "foot"];
   const lean = (p, v) => p.level ? [v[0], v[1] * Math.cos(p.spine) + v[2] * Math.sin(p.spine), v[2] * Math.cos(p.spine) - v[1] * Math.sin(p.spine)] : v;
   const flat = p => {
-    const l = p.toL ? reach(0, lean(p, p.toL)) : [p.aL[0], -p.aL[1], p.eL], q = p.toR ? reach(1, lean(p, p.toR)) : [p.aR[0], p.aR[1], p.eR], hl = p.hL || [0, 0, 0], hr = p.hR || [0, 0, 0];
-    return { spine: p.spine, head: p.head, aLx: l[0], aLz: l[1], aRx: q[0], aRz: q[1], eL: l[2], eR: q[2], hLx: hl[0], hLy: hl[1], hLz: hl[2], hRx: hr[0], hRy: hr[1], hRz: hr[2], cL: p.cL || 0, cR: p.cR || 0, sink: p.sink || 0 };
+    const l = p.toL ? reach(0, lean(p, p.toL), p.wide) : [p.aL[0], -p.aL[1], p.eL], q = p.toR ? reach(1, lean(p, p.toR), p.wide) : [p.aR[0], p.aR[1], p.eR], hl = held(l, p.hL || [0, 0, 0]), hr = held(q, p.hR || [0, 0, 0]);
+    return { spine: p.spine, head: p.head, aLx: l[0], aLy: l[3] || 0, aLz: l[1], aRx: q[0], aRy: q[3] || 0, aRz: q[1], eL: l[2], eR: q[2], hLx: hl[0], hLy: hl[1], hLz: hl[2], hRx: hr[0], hRy: hr[1], hRz: hr[2], cL: p.cL || 0, cR: p.cR || 0, sink: p.sink || 0, hip: p.hip || 0, knee: p.knee || 0, foot: p.foot || 0 };
   };
   const cur = flat(POSES.stand);
   let tgt = { ...cur };
+  const grip = [null, null], closed = [[], []]; // how far each finger closes on what is held, thumb to little finger
   let pose = "stand";
-  let walk = 0, phase = R() * 6, armsOut = 0;
+  let walk = 0, phase = R() * 6, armsOut = 0, breath = R() * 6;
+  const leanOn = (R() < 0.5 ? -1 : 1) * (0.7 + 0.3 * R());
 
   function setPose(name = "stand") {
     const p = typeof name === "object" ? name : POSES[name] || POSES.stand;
     meal.visible = !!p.meal;
-    pool.visible = !p.meal;
+    if (p.manna && !manna) manna = mesh(props.basin, heapManna(), once("manna-white", () => new THREE.MeshStandardMaterial({ color: 0xf3ead6, roughness: 0.75 })));
+    if (manna) manna.visible = !!p.manna;
+    pool.visible = !p.meal && !p.manna;
     pose = name;
     tgt = flat(p);
+    grip[0] = p.fL || null; grip[1] = p.fR || null;
     for (const [k, v] of Object.entries(props)) v.visible = p.prop === k;
     act = p.act ? { ...ACTS[p.act], t: 0, n: 0, kind: p.act } : null;
-    if (act) act.keys = act.at.map(([t, to, h, c]) => { const [x, z, e] = reach(0, to); return [t, { aLx: x, aLz: z, eL: e, hLx: h[0], hLy: h[1], hLz: h[2], cL: c }]; });
+    if (act) act.keys = act.at.map(([t, to, h, c]) => { const a = reach(0, to, p.wide), w = held(a, h); return [t, { aLx: a[0], aLy: a[3], aLz: a[1], eL: a[2], hLx: w[0], hLy: w[1], hLz: w[2], cL: c }]; });
     if (p.bowl) bowlAt = lean(p, p.bowl);
     if (drops) drops.clear();
   }
@@ -1511,23 +1459,44 @@ export function createPerson(opts = {}) {
     walk += (want - walk) * (1 - Math.exp(-dt * 6));
     phase += dt * 5.4 * Math.max(walk, 0.001);
     const sw = Math.sin(phase) * walk;
-    legs[0].hip.rotation.x = -sw * 0.42 * stride;
-    legs[1].hip.rotation.x = sw * 0.42 * stride;
-    legs[0].knee.rotation.x = Math.max(0, Math.sin(phase + 1.2)) * 0.6 * walk * stride;
-    legs[1].knee.rotation.x = Math.max(0, Math.sin(phase + 1.2 + Math.PI)) * 0.6 * walk * stride;
+    legs[0].hip.rotation.x = -sw * 0.42 * stride + cur.hip;
+    legs[1].hip.rotation.x = sw * 0.42 * stride + cur.hip;
+    legs[0].knee.rotation.x = Math.max(0, Math.sin(phase + 1.2)) * 0.6 * walk * stride + cur.knee;
+    legs[1].knee.rotation.x = Math.max(0, Math.sin(phase + 1.2 + Math.PI)) * 0.6 * walk * stride + cur.knee;
     pelvis.position.y = 2.0 + Math.abs(Math.cos(phase)) * 0.045 * walk - (pose === "bow" ? 0.04 : 0) - cur.sink;
     pelvis.rotation.y = sw * 0.06;
-    spine.rotation.x = cur.spine;
-    head.rotation.x = cur.head;
+    // Standing, a person rests the weight on one leg: the hip on that side rises, the other knee eases, and the back
+    // and head lean back over the foot. Each figure has its own side, and it breathes.
+    const easy = (1 - walk) * Math.max(0, 1 - cur.sink * 2) * (props.basin.visible || props.censer.visible || props.jug.visible ? 0.45 : 1) * leanOn;
+    breath += dt * 1.35;
+    pelvis.rotation.z = easy * 0.045;
+    legs[easy > 0 ? 0 : 1].knee.rotation.x += Math.abs(easy) * 0.16;
+    legs[easy > 0 ? 0 : 1].hip.rotation.x -= Math.abs(easy) * 0.05;
+    spine.rotation.set(cur.spine + Math.sin(breath) * 0.006, 0, -easy * 0.06);
+    head.rotation.set(cur.head, 0, easy * 0.035);
     const hang = armsOut * Math.max(0, 1 + cur.aLx * 1.5); // only while they hang at the sides
-    arms[0].sh.rotation.set(cur.aLx + sw * 0.3, 0, cur.aLz - hang);
-    arms[1].sh.rotation.set(cur.aRx - sw * 0.3 * (pose === "lead" ? 0.2 : 1), 0, cur.aRz + armsOut * Math.max(0, 1 + cur.aRx * 1.5));
+    arms[0].sh.rotation.set(cur.aLx + sw * 0.3, cur.aLy, cur.aLz - hang);
+    arms[1].sh.rotation.set(cur.aRx - sw * 0.3 * (pose === "lead" ? 0.2 : 1), cur.aRy, cur.aRz + armsOut * Math.max(0, 1 + cur.aRx * 1.5));
     arms[0].el.rotation.x = cur.eL;
     arms[1].el.rotation.x = cur.eR;
     for (const held of [props.basin, props.censer, props.jug]) if (held.visible) {
       // the bowl, or the pan of coals, stays level whatever the back does
       held.position.set(...bowlAt).applyAxisAngle(AXIS_X, cur.spine);
       held.position.y += pelvis.position.y + 0.28;
+    }
+    if (props.spindle.visible) {
+      // follow the hands of last frame (their world matrices are a frame behind; it is not visible)
+      root.worldToLocal(arms[0].hand.getWorldPosition(handL));
+      root.worldToLocal(arms[1].hand.getWorldPosition(handR));
+      spindle.position.set(handL.x, handL.y - 0.38, handL.z + 0.04);
+      spindle.rotation.y += dt * 14;
+      distaff.position.copy(handR);
+      distaff.rotation.set(-0.35, 0, 0.18);
+      const P = thread.geometry.attributes.position;
+      P.setXYZ(0, handR.x, handR.y + 0.42, handR.z - 0.14);
+      P.setXYZ(1, handL.x, handL.y, handL.z);
+      P.setXYZ(2, spindle.position.x, spindle.position.y - 0.13, spindle.position.z);
+      P.needsUpdate = true;
     }
     if (body) driveBody();
   }
@@ -1540,7 +1509,7 @@ export function createPerson(opts = {}) {
   function upgrade() {
     const info = real[kindOfBody];
     if (!info || body) return;
-    const { inst, bones, bows, sleeves } = dressReal(info, o, parts);
+    const { inst, bones, bows } = dressReal(info, o, parts);
     root.add(inst);
     for (const m of sculpted) m.visible = false;
     if (info.robed) {
@@ -1602,7 +1571,7 @@ export function createPerson(opts = {}) {
     // (with room enough that the striding legs and the tunic under it don't push through the cloth)
     if (parts.mantle) parts.mantle.scale.set(0.86, 1, 0.82);
     if (parts.mantleSkirt) parts.mantleSkirt.scale.set(0.9, 1, 0.88);
-    body = { info, inst, bones, bows, sleeves, order: [] };
+    body = { info, inst, bones, bows, order: [] };
     const walk = b => { body.order.push(b); for (const c of b.children) if (c.isBone) walk(c); };
     inst.traverse(b => { if (b.isBone && !(b.parent && b.parent.isBone)) walk(b); });
     setPose(pose); // the arms are a little longer now
@@ -1632,6 +1601,7 @@ export function createPerson(opts = {}) {
       const jHip = qb.copy(jPelvis).multiply(g.hip.quaternion).clone();
       set(`thigh_${sides[i]}`, jHip);
       set(`calf_${sides[i]}`, jHip.multiply(g.knee.quaternion));
+      if (info.robed) set(`foot_${sides[i]}`, jHip.multiply(qc.setFromAxisAngle(AXIS_X, cur.foot)));
     });
     arms.forEach((a, i) => {
       const jSh = qb.copy(jSpine).multiply(a.sh.quaternion).clone();
@@ -1661,24 +1631,25 @@ export function createPerson(opts = {}) {
     for (const f of info.curl || []) {
       const c = f.side ? cur.cR : cur.cL, b = bones[f.name];
       // a pointing finger stays straighter than the rest while something is being done with it
-      if (b) b.quaternion.setFromAxisAngle(f.axis, c * f.turn * (act && !f.side ? (f.first ? 0.35 : 2.4) : 1)).multiply(R[f.name].local);
+      if (!b) continue;
+      const own = grip[f.side], to = own && !(act && !f.side) ? own[f.finger] : Math.max(c, REST_CURL) * (act && !f.side ? (f.first ? 0.35 : 2.4) : 1), was = closed[f.side][f.finger] ?? to;
+      const now = f.k === 1 ? (closed[f.side][f.finger] = was + (to - was) * 0.2) : was;
+      b.quaternion.setFromAxisAngle(f.axis, now * f.turn);
+      if (f.palm) b.quaternion.multiply(qc.setFromAxisAngle(f.palm, f.gather * (grip[f.side] ? GATHER * 1.5 : GATHER) * (f.side ? 1 : -1)));
+      b.quaternion.multiply(R[f.name].local);
     }
     inst.position.y = pelvis.position.y - 2.0;
-    if (info.priestly) {
-      // draped with the hands held out, and bowed (spine 0.62) with the hands down
-      const bow = THREE.MathUtils.smoothstep(spine.rotation.x, 0.05, 0.62);
-      const reach = THREE.MathUtils.clamp(-(arms[0].sh.rotation.x + arms[1].sh.rotation.x) / 1.6, 0, 1) * (1 - bow);
-      for (const m of body.bows) { m.morphTargetInfluences[0] = reach; m.morphTargetInfluences[1] = bow; }
+    // the garments take the shape they were fitted to: each arm brought forward (0.62), bowed (0.62), kneeling, seated
+    const K = THREE.MathUtils.clamp, shape = {
+      armL: K(-arms[0].sh.rotation.x / 0.62, 0, 1.25), armR: K(-arms[1].sh.rotation.x / 0.62, 0, 1.25),
+      bow: K(spine.rotation.x / 0.62, 0, 1.4), kneel: K(cur.foot / 1.15, 0, 1), seat: K(-cur.hip / 1.48, 0, 1)
+    };
+    for (const m of body.bows) for (const k in m.morphTargetDictionary) m.morphTargetInfluences[m.morphTargetDictionary[k]] = shape[k] || 0;
+    if (info.priestly && parts.worn.mantle) {
       // where the robe lies over the tunic, the tunic is left out, so it can never come through
-      if (parts.worn.mantle) {
-        const robe = parts.worn.mantle[0].visible;
-        if (robe !== body.robe) { body.robe = robe; for (const m of parts.worn.tunic) { m.material = wovenMaterial("tunic", o.tunic, { dust: 0.12, under: robe }); if (robe) giveWay(m, info, 0.014, true); } }
-      }
-      return;
+      const robe = parts.worn.mantle[0].visible;
+      if (robe !== body.robe) { body.robe = robe; for (const m of parts.worn.tunic) m.castShadow = !robe, m.material = wovenMaterial("tunic", o.tunic, { dust: 0.12, under: robe }); }
     }
-    const bow = THREE.MathUtils.clamp(spine.rotation.x / 1.05, 0, 1);
-    for (const m of body.bows) m.morphTargetInfluences[0] = bow;
-    for (const m of body.sleeves) m.visible = bow < 0.55; // bowed, the draped sleeves lie right
   }
   const handPos = new THREE.Vector3(), wristE = new THREE.Euler();
   function handWorld(side = 1) {
@@ -1758,7 +1729,7 @@ let sheepModel = null, fleeceTex = null;
 const beastModel = {};
 const BEAST = {
   goat: { neck: [0.64, 0.3], head: [0.235, 0.29], coat: 0xfffaf0, strand: 0xe6e0d2, height: 0.9 },
-  scapegoat: { neck: [0.64, 0.3], head: [0.235, 0.29], coat: 0x5c4739, strand: 0x46342a, height: 0.9 },
+  scapegoat: { neck: [0.64, 0.3], head: [0.235, 0.29], coat: 0x7a604d, strand: 0x5e4839, height: 0.9 },
   bull: { neck: [1.04, 0.5], head: [0.215, 0.42], coat: 0xffffff, strand: 0x3a190d, height: 1.5 }
 };
 const _q = new THREE.Quaternion(), _e = new THREE.Euler();

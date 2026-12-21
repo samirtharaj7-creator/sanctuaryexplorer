@@ -75,6 +75,113 @@ export const STUDY_PATHS = {
 };
 
 export const CINEMATIC_PATHS = {
+  // One day at the tabernacle. `hour` (0 to 24) moves the sun; `time` is what the card calls it.
+  day: {
+    label: "Follow One Day",
+    transition: 4.2,
+    hold: 10400,
+    steps: [
+      {
+        title: "The Fire Burns Through the Night",
+        time: "Before dawn",
+        hour: 4,
+        text:
+          "The camp is asleep. The evening lamb has been burning on the altar all night, because God said this fire must never go out. Above the tabernacle, the pillar of fire gives light to anyone who wakes.",
+        scripture: "Leviticus 6:9, 13; Numbers 9:15-16",
+        camera: [92, 25, 34],
+        target: [2, 13, 0],
+        actors: []
+      },
+      {
+        title: "The Ashes Are Taken Up",
+        time: "First light",
+        hour: 5.75,
+        text:
+          "A priest in plain linen takes up the ashes from the night and lays them beside the altar. Then he puts new wood on the fire, as he does every morning. His day starts with this humble work.",
+        scripture: "Leviticus 6:10-12",
+        camera: [34.4, 4.4, -5.6],
+        target: [29.2, 2.6, 0.4],
+        actors: ["priestActor"]
+      },
+      {
+        title: "The Morning Lamb",
+        time: "Sunrise",
+        hour: 6.9,
+        text:
+          "As the sun comes up over the gate, a lamb is offered for all Israel, with flour, oil and wine. Before anyone in the camp has done a day's work, the offering has already been made for them.",
+        scripture: "Exodus 29:38-42",
+        camera: [30, 5, -19],
+        target: [28, 2, -10.6],
+        actors: ["priestActor", "lamb"]
+      },
+      {
+        title: "Lamps and Incense",
+        time: "Morning",
+        hour: 8.2,
+        text:
+          "In the Holy Place, the priest tends the lamps and burns sweet incense before the veil. The people outside cannot see him, but he is there for them. Hebrews says that Jesus now lives to intercede for us.",
+        scripture: "Exodus 30:7; Hebrews 7:25",
+        camera: [-16.9, 3.9, -2.1],
+        target: [-10.8, 2.5, 2.75],
+        actors: ["priestActor"]
+      },
+      {
+        title: "Bread for Today",
+        time: "The sun grows hot",
+        hour: 9.6,
+        text:
+          "Each family went out early to gather manna, enough for this one day. Now the sun is hot, and what was left on the ground has melted. Jesus called Himself the living bread that came down from heaven.",
+        scripture: "Exodus 16:14-21; John 6:51",
+        camera: [128.4, 4, 9.2],
+        target: [133.8, 2.2, 4.6],
+        actors: ["sinner", "familyA", "familyB"]
+      },
+      {
+        title: "The People Bring Their Offerings",
+        time: "Midday",
+        hour: 12.2,
+        text:
+          "Between the morning lamb and the evening lamb, people come with offerings of their own. This man has sinned, and he brings a lamb. The priest comes to meet him and will make atonement for him.",
+        scripture: "Leviticus 4:32-35",
+        camera: [48.8, 5, 5.5],
+        target: [39, 2.1, 2.2],
+        actors: ["sinner", "lamb", "priestActor"]
+      },
+      {
+        title: "The Evening Lamb",
+        time: "Late afternoon",
+        hour: 15.6,
+        text:
+          "Toward evening a second lamb is offered, just like the first. Jesus died at about the ninth hour, three in the afternoon, near the time of this offering. Every evening lamb had been pointing to Him.",
+        scripture: "Exodus 29:39-41; Mark 15:34-37; John 1:29",
+        camera: [32.6, 4.9, -6.4],
+        target: [26.7, 2.6, -2.9],
+        actors: ["priestActor"]
+      },
+      {
+        title: "Prayer at Sunset",
+        time: "Sunset",
+        hour: 17.75,
+        text:
+          "The sun goes down behind the tabernacle. The lamps are lit, and incense is burned again. David asked that his prayer would rise to God like incense, and his lifted hands like the evening sacrifice.",
+        scripture: "Exodus 30:8; Psalm 141:2",
+        camera: [44.2, 3.4, 4.4],
+        target: [35.6, 3.0, 1.2],
+        actors: ["priestActor"]
+      },
+      {
+        title: "The Cloud Shines as Fire",
+        time: "Night",
+        hour: 21,
+        text:
+          "After dark, the cloud over the tabernacle looks like fire until morning. In Israel the new day begins at evening, so tomorrow has already begun. The people sleep, but the One who keeps Israel does not.",
+        scripture: "Numbers 9:15-16; Leviticus 23:32; Psalm 121:3-4",
+        camera: [84, 20, -40],
+        target: [2, 14, 0],
+        actors: []
+      }
+    ]
+  },
   sinner: {
     transition: 3.25,
     hold: 10400,
@@ -208,10 +315,10 @@ export const CINEMATIC_PATHS = {
         camera: [-26.5, 5.8, 7.4],
         target: [-33.8, 2.6, 0],
         focusId: "innerVeil",
-        actors: ["highPriest"],
+        actors: ["priestActor"],
         hold: 13200,
         actorStates: {
-          highPriest: { position: [-32.4, 0, 1.4], lookAt: [-35, 0, 1.3], pose: "sprinkle" }
+          priestActor: { position: [-32.4, 0, 1.4], lookAt: [-35, 0, 1.3], pose: "reverent" }
         }
       },
       {

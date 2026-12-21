@@ -3,8 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CINEMATIC_PATHS, STUDY_PATHS } from "./content/scene-paths.js";
 import { CHRONICLE_PATHS } from "./content/chronicle-tours.js";
 import { mapPoint, INTERIOR_VIEWS, ARTICLE_VIEWS, STEP_EXTRAS, STATIONS, TOUR_STOPS } from "./content/scene-staging.js";
-import { buildWorld, ARTICLE_POINTS, heightAt, SUN_DIR, assetsSettled } from "./sanctuary-world.js";
-const SUN_X = SUN_DIR.x * 300, SUN_Y = SUN_DIR.y * 300, SUN_Z = SUN_DIR.z * 300;
+import { buildWorld, ARTICLE_POINTS, heightAt, assetsSettled } from "./sanctuary-world.js";
 import { createPerson, createAnimal, preloadFigures } from "./sanctuary-figures.js";
 import { FinishPass } from "./sanctuary-post.js";
 
@@ -160,7 +159,17 @@ function labelFor(id) {
     innerVeil: "The Inner Veil",
     coverings: "Tabernacle Coverings",
     camp: "The Camp of Israel",
-    levites: "The Levites Around the Court"
+    levites: "The Levites Around the Court",
+    "person-offerer": "Hanan, Bringing His Lamb",
+    "person-elder": "Nahshon, Captain of Judah",
+    "person-craftsman": "Aholiab of Dan",
+    "person-mother": "Ednah, a Mother",
+    "person-mirror": "Zillah, Who Gave Her Mirror",
+    "person-spinner": "Atarah, a Spinner",
+    "person-aaron": "Aaron, the High Priest",
+    "person-eleazar": "Eleazar, Son of Aaron",
+    "person-ithamar": "Ithamar, Son of Aaron",
+    "person-shepherd": "Jether, a Shepherd of Judah"
   };
   return labels[id] || id;
 }
@@ -178,13 +187,17 @@ function ensureStylesheet() {
   document.head.appendChild(link);
 }
 
+const OUTDOOR_FILL = 4.2; // the light the sunlit ground throws back up
 export class SanctuaryThreeScene {
   constructor(canvas, options = {}) {
     this.canvas = canvas;
     this.openArticle = options.openArticle || (() => {});
+    this.openFlag = options.openFlag || null; // without it a flag opens the study of the camp
+    this.canTalk = options.talk !== false; // the website has no conversations, so nobody there is marked as ready for one
     this.isActive = options.isActive || (() => true);
     // sharpness (pixels drawn per point of screen) from best to lightest; the app asks for more than the website
     this.sharpness = options.sharpness || [1.5, 1.25, 1, 0.8];
+    this.graphics = "auto"; this.thrift = 1;
     this.frame = canvas.closest(".scene-frame");
     this.caption = document.querySelector("#scene-path-caption");
     this.tooltip = document.querySelector("#scene-tooltip");
@@ -241,7 +254,7 @@ export class SanctuaryThreeScene {
 
   // ---------- setup ----------
   init() {
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: "high-performance" }); // the edges are smoothed in the finish pass's own target
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.sharpness[0]));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -286,6 +299,7 @@ export class SanctuaryThreeScene {
       Promise.all([assetsSettled(), preloadFigures().catch(() => {})]),
       new Promise(resolve => setTimeout(resolve, 20000))
     ]).then(() => {
+      try { this.world.openEyes(); } catch (err) { console.warn("reflections not made", err); }
       this.renderer.shadowMap.needsUpdate = true;
       // loading is slow on any device and says nothing about its speed, so the timing starts after it
       setTimeout(() => {
@@ -331,10 +345,10 @@ export class SanctuaryThreeScene {
     const spot = this.world.priestSpot;
     priest.position.copy(spot.position);
     priest.rotation.y = Math.atan2(spot.lookAt.x - spot.position.x, spot.lookAt.z - spot.position.z);
-    priest.userData.figure.setPose("reverent");
-    priest.traverse(object => {
-      if (object.isMesh) this.registerSelectable("priest", object);
-    });
+    priest.userData.figure.setPose("attend");
+    // Aaron, Eleazar and Ithamar now stand in the court and talk (addCampLife), so this unnamed priest by the
+    // laver is kept out of sight; he stays in the scene only because the frame loop still poses him
+    priest.visible = false;
     this.layers.get("priest").add(priest);
     this.standingPriest = priest;
   }
@@ -354,17 +368,59 @@ export class SanctuaryThreeScene {
       return figure;
     };
     const man = o => createPerson({ kind: "man", ...o });
+    // A few of these people can be spoken with: a tap opens what each has to say of the sanctuary, and a soft
+    // ring of light at their feet shows which. The rest of the camp is the crowd that lives round them.
+    const talk = (figure, id) => {
+      if (!this.canTalk) return figure;
+      figure.traverse(object => { if (object.isMesh) this.registerSelectable(id, object); });
+      const ring = new THREE.Mesh(this.talkRing || (this.talkRing = new THREE.RingGeometry(0.95, 1.25, 40).rotateX(-Math.PI / 2)),
+        new THREE.MeshBasicMaterial({ color: 0xf0c45a, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+      ring.position.set(figure.position.x, figure.position.y + 0.06, figure.position.z);
+      ring.renderOrder = 2;
+      const home = figure.parent || camp;
+      home.add(ring);
+      // from far off the ring is a sliver on the ground: a small gold light above the head marks them too
+      if (!this.talkGlow) {
+        const c = document.createElement("canvas"); c.width = c.height = 64;
+        const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        r.addColorStop(0, "rgba(255,236,170,1)"); r.addColorStop(0.28, "rgba(246,200,96,0.95)"); r.addColorStop(0.6, "rgba(240,180,70,0.3)"); r.addColorStop(1, "rgba(240,180,70,0)");
+        g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+        this.talkGlow = new THREE.CanvasTexture(c); this.talkGlow.colorSpace = THREE.SRGBColorSpace;
+      }
+      const beacon = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.talkGlow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      beacon.position.set(figure.position.x, figure.position.y + 4.6, figure.position.z);
+      beacon.renderOrder = 3;
+      home.add(beacon);
+      this.talkers.push({ id, figure, ring, beacon, yaw: figure.rotation.y, home: figure.rotation.y, phase: this.talkers.length * 1.3 });
+      return figure;
+    };
+    this.talkers = [];
     // bringing an offering to the door of the court (Leviticus 1:3)
-    put(man({ tunic: 0xa98260, mantle: 0x5e4634, sash: ["#7a3a26"], headColor: 0xe3d6bd, skin: 0x93633f }), 61, 3.2, 50, 1.5, "lead");
+    talk(put(man({ tunic: 0xa98260, mantle: 0x5e4634, sash: ["#7a3a26"], headColor: 0xe3d6bd, skin: 0x93633f }), 61, 3.2, 50, 1.5, "lead"), "person-offerer");
     put(createAnimal("lamb"), 59.9, 4.3, 50, 2);
-    // men talking by the gate
-    put(man({ tunic: 0x8c7a62, mantle: 0x3e342c, sash: ["#4f3a28"], headColor: 0xd9ccb1, skin: 0x8a5a38 }), 55.5, -8.2, 57, -6.6, "stand");
-    put(man({ tunic: 0xd2c2a4, sash: ["#2f3e5e"], headColor: 0xefe5d0, skin: 0x9c6b45 }), 57, -6.6, 55.5, -8.2, "receive");
-    // a mother and son at the mouth of a tent of the sons of Aaron
-    put(createPerson({ kind: "woman", tunic: 0xb9a486, mantle: 0x5d3b46, sash: ["#8a3b2a"], headColor: 0xd8c8ab, skin: 0xa77551 }), 63.6, -17.4, 58, -10, "stand");
-    put(createPerson({ kind: "youth", tunic: 0xbf966a, sash: ["#6e4c2e"], headColor: 0xe6d8bf, scale: 0.78 }), 64.9, -16.5, 58, -10, "stand");
+    // an elder of Judah, whose camp lies toward the sunrise (Numbers 2:3), and one of the craftsmen who made the tent
+    talk(put(man({ tunic: 0x8c7a62, mantle: 0x3e342c, sash: ["#4f3a28"], headColor: 0xd9ccb1, skin: 0x8a5a38 }), 55.5, -8.2, 57, -6.6, "stand"), "person-elder");
+    talk(put(man({ tunic: 0xd2c2a4, sash: ["#2f3e5e"], headColor: 0xefe5d0, skin: 0x9c6b45 }), 57, -6.6, 55.5, -8.2, "receive"), "person-craftsman");
+    // a mother come with her son, her days of purifying ended (Leviticus 12:6)
+    const mother = talk(put(createPerson({ kind: "woman", tunic: 0xb9a486, mantle: 0x8a6a5c, sash: ["#8a3b2a"], headColor: 0xd8c8ab, skin: 0xa77551 }), 63.6, -17.4, 58, -10, "stand"), "person-mother");
+    const son = put(createPerson({ kind: "youth", tunic: 0xbf966a, sash: ["#6e4c2e"], headColor: 0xe6d8bf, scale: 0.78 }), 64.9, -16.5, 58, -10, "stand");
+    son.traverse(object => { if (object.isMesh) this.registerSelectable("person-mother", object); });
+    void mother;
+    // a woman who gave her bronze mirror for the laver (Exodus 38:8), and one who spun the goats' hair (Exodus 35:26)
+    talk(put(createPerson({ kind: "woman", tunic: 0xc9b493, mantle: 0x6a5a7a, sash: ["#5f2a70"], headColor: 0xe0d2b8, skin: 0x9c6b45 }), 54.5, 7.5, 50, 4, "stand"), "person-mirror");
+    talk(put(createPerson({ kind: "woman", tunic: 0xbfa07a, mantle: 0x7a5a40, sash: ["#4f3a28"], headColor: 0xd3c2a2, skin: 0x8f603d }), 68.5, -12.5, 62, -6, "spin"), "person-spinner");
+    // In the court: Aaron in the garments of glory and beauty (Exodus 28:2), and his sons Eleazar and Ithamar at
+    // their service (Numbers 3:2-4). They stand in the court's own layer, and step aside like the rest for a story.
+    const court = this.layers.get("priest") || camp;
+    const inCourt = (figure, x, z, lookX, lookZ, pose = "attend") => { put(figure, x, z, lookX, lookZ, pose); court.add(figure); return figure; };
+    const linen = ["#2c4a96", "#efe8d8", "#5f2a70", "#efe8d8", "#a3292b", "#efe8d8"];
+    const aaron = inCourt(createPerson({ kind: "highPriest", head: "mitre", sash: ["#efe8d8"], skin: 0xa3714d }), 17.5, -4.2, 32, -2);
+    aaron.userData.figure.setOutfit("glory");
+    talk(aaron, "person-aaron");
+    talk(inCourt(createPerson({ kind: "priest", head: "bonnet", sash: linen, skin: 0x9a6a44 }), 25.6, -5.6, 25, 0), "person-eleazar"); // on the north side, clear of the ramp
+    talk(inCourt(createPerson({ kind: "priest", head: "bonnet", sash: linen, skin: 0x8d5f3c }), 35, -5.5, 44, -3), "person-ithamar");
     // a shepherd driving his flock across the way
-    put(man({ tunic: 0x7d6a52, mantle: 0x4a3a2e, sash: ["#3d2f22"], headColor: 0xcbbd9f, skin: 0x8f603d }), 79, 4.5, 70, 11, "lead");
+    talk(put(man({ tunic: 0x7d6a52, mantle: 0x4a3a2e, sash: ["#3d2f22"], headColor: 0xcbbd9f, skin: 0x8f603d }), 79, 4.5, 70, 11, "lead"), "person-shepherd");
     let seed = 3;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < 11; i++) {
@@ -707,7 +763,7 @@ export class SanctuaryThreeScene {
     if (this.mode === "free") return;
     this.clearPath();
     this.mode = "free";
-    this.flight = null;
+    this.flight = this.drift = null;
     this.camera.position.copy(this.camPos);
     this.controls.target.copy(this.camLook);
     this.yaw = this.pitch = this.yawTarget = this.pitchTarget = 0;
@@ -914,10 +970,30 @@ export class SanctuaryThreeScene {
     }
     this.pointerStart = null;
     const hit = this.pick(event);
+    const flag = this.openFlag && this.mode !== "path" && this.pickFlag(event, hit);
+    if (flag) { this.showFlag(flag); return; }
+    if (this.openFlag && this.mode === "free" && this.pickPillar(event, hit)) { this.showPillar(); return; }
     if (!hit) return;
     const id = hit.object.userData.articleId;
     if (!id) return;
     this.pulse(hit.point);
+    if (id.startsWith("person-")) {
+      const who = this.talkers?.find(t => t.id === id);
+      if (who) {
+        const f = who.figure.position;
+        who.yaw = this.clearSide(who.figure, Math.atan2(this.camera.position.x - f.x, this.camera.position.z - f.z));
+        // come up close, face to face: the camera settles a few steps in front of them at about eye height, so
+        // they fill the open part of the screen above the conversation
+        if (this.mode === "free") {
+          const box = new THREE.Box3().setFromObject(who.figure), tall = Math.max(1.2, box.max.y - box.min.y);
+          const dir = new THREE.Vector3(Math.sin(who.yaw), 0, Math.cos(who.yaw));
+          const at = new THREE.Vector3(f.x, box.min.y + tall * 0.72, f.z);
+          this.moveFreeCamera(at.clone().addScaledVector(dir, tall * 1.25).setY(box.min.y + tall * 0.82), at, 1.1);
+        }
+      }
+      this.openArticle(id);
+      return;
+    }
     if (this.mode !== "free") {
       this.openArticle(id);
       return;
@@ -933,8 +1009,31 @@ export class SanctuaryThreeScene {
     this.focusObject(id, true);
   }
 
+  // The side to come up to someone from: the one the eye is already on, or the nearest to it where neither another
+  // person nor a tent stands between.
+  clearSide(figure, yaw) {
+    const f = figure.position, tall = 4.2, reach = tall * 1.25 + 0.6, from = new THREE.Vector3(f.x, f.y + 3, f.z), way = new THREE.Vector3();
+    const others = (this.campLife || []).filter(o => o !== figure && this.isVisibleDeep(o) && o.position.distanceTo(f) < reach + 2);
+    const walls = this.selectables.filter(o => ["camp", "levites", "hangings", "gate"].includes(o.userData.articleId) && this.isVisibleDeep(o));
+    for (let k = 0; k < 24; k++) {
+      const a = yaw + Math.ceil(k / 2) * (k % 2 ? 1 : -1) * Math.PI / 12;
+      way.set(Math.sin(a), 0, Math.cos(a));
+      const met = others.some(o => {
+        const x = o.position.x - f.x, z = o.position.z - f.z, along = x * way.x + z * way.z;
+        return along > 0 && along < reach + 0.8 && Math.abs(x * way.z - z * way.x) < 1.25;
+      });
+      if (met) continue;
+      this.raycaster.set(from, way);
+      const hit = this.raycaster.intersectObjects(walls, false)[0];
+      if (!hit || hit.distance > reach + 1) return a;
+    }
+    return yaw;
+  }
+
   pick(event) {
     const rect = this.canvas.getBoundingClientRect();
+    const person = this.pickPerson(event, rect);
+    if (person) return person;
     const visible = this.selectables.filter(object => this.isVisibleDeep(object));
     const cast = (dx, dy) => {
       this.pointer.x = ((event.clientX + dx - rect.left) / rect.width) * 2 - 1;
@@ -953,6 +1052,107 @@ export class SanctuaryThreeScene {
     const frontHitId = hits[0]?.object.userData.articleId;
     if (visibleInteriorHit && VEIL_ARTICLE_IDS.has(frontHitId)) return visibleInteriorHit;
     return hits[0] || null;
+  }
+
+  // The people one can speak with stand small on a phone screen, and a finger a little off them lands on the
+  // tents or the ground behind. So a tap anywhere near one, on the screen, is taken as meant for them.
+  pickPerson(event, rect) {
+    if (!this.talkers?.length) return null;
+    const x = event.clientX - rect.left, y = event.clientY - rect.top, v = this.pickVec || (this.pickVec = new THREE.Vector3());
+    const toScreen = (px, py, pz) => { v.set(px, py, pz).project(this.camera); return v.z < 1 ? [(v.x + 1) / 2 * rect.width, (1 - v.y) / 2 * rect.height] : null; };
+    let best = null, bestD = Infinity;
+    for (const w of this.talkers) {
+      if (!this.isVisibleDeep(w.figure)) continue;
+      const p = w.figure.position, feet = toScreen(p.x, p.y, p.z), head = toScreen(p.x, p.y + 3.9, p.z);
+      if (!feet || !head) continue;
+      const tall = Math.hypot(head[0] - feet[0], head[1] - feet[1]);
+      // the nearest point on the line from feet to head
+      const dx = head[0] - feet[0], dy = head[1] - feet[1], k = Math.max(0, Math.min(1, ((x - feet[0]) * dx + (y - feet[1]) * dy) / (tall * tall || 1)));
+      const d = Math.hypot(x - (feet[0] + dx * k), y - (feet[1] + dy * k)), reach = Math.max(30, tall * 0.4);
+      if (d < reach && d < bestD) { bestD = d; best = w; }
+    }
+    if (!best) return null;
+    let mesh = null;
+    best.figure.traverse(o => { if (!mesh && o.isMesh && o.userData.articleId) mesh = o; });
+    return mesh ? { object: mesh, point: best.figure.position.clone().setY(best.figure.position.y + 2) } : null;
+  }
+
+  // A flag is thin and far off, so a tap close to its cloth or its pole, on the screen, is meant for it, unless
+  // someone or something nearer was tapped.
+  pickFlag(event, hit) {
+    if (hit?.object.userData.articleId?.startsWith("person-")) return null;
+    const rect = this.canvas.getBoundingClientRect(), x = event.clientX - rect.left, y = event.clientY - rect.top;
+    const v = this.pickVec || (this.pickVec = new THREE.Vector3()), cam = this.camera.position;
+    const toScreen = (px, py, pz) => { v.set(px, py, pz).project(this.camera); return v.z < 1 ? [(v.x + 1) / 2 * rect.width, (1 - v.y) / 2 * rect.height] : null; };
+    let best = null, bestD = Infinity;
+    for (const f of this.world.flags) {
+      if (!this.isVisibleDeep(f.mesh)) continue;
+      const away = Math.hypot(f.x - cam.x, f.y + f.tall - cam.y, f.z - cam.z);
+      if (hit && hit.object !== f.mesh && hit.distance < away - 6) continue;
+      const c = f.mesh.position, cloth = toScreen(c.x, c.y, c.z), foot = toScreen(f.x, f.y, f.z), top = toScreen(f.x, f.y + f.tall, f.z);
+      if (!cloth || !foot || !top) continue;
+      const tall = Math.hypot(top[0] - foot[0], top[1] - foot[1]);
+      if (tall < 14) continue; // too far off to have been meant
+      const dx = top[0] - foot[0], dy = top[1] - foot[1], k = Math.max(0, Math.min(1, ((x - foot[0]) * dx + (y - foot[1]) * dy) / (tall * tall)));
+      const pole = Math.hypot(x - (foot[0] + dx * k), y - (foot[1] + dy * k)) / 14;
+      const d = Math.min(pole, Math.hypot(x - cloth[0], y - cloth[1]) / Math.max(22, tall * f.wide / f.tall * 0.65));
+      if (d < 1 && d < bestD) { bestD = d; best = f; }
+    }
+    return best;
+  }
+
+  // come up to the flag, its cloth in the middle of the open part of the screen, and tell the app which it is
+  showFlag(flag) {
+    const at = flag.mesh.position.clone(), from = this.camera.position.clone().sub(at).setY(0);
+    this.pulse(at);
+    if (from.lengthSq() < 1) from.set(1, 0, 0);
+    // seen from the side the eye is already on, but never edge on, where the cloth would be a line
+    const face = new THREE.Vector3(0, 0, 1).applyQuaternion(flag.mesh.quaternion), along = new THREE.Vector3(-face.z, 0, face.x);
+    from.normalize();
+    const side = from.dot(face) < 0 ? -1 : 1, lean = THREE.MathUtils.clamp(from.dot(along), -0.6, 0.6);
+    const dir = face.multiplyScalar(side).addScaledVector(along, lean).normalize();
+    const eye = at.clone().addScaledVector(dir, flag.wide * 3.4);
+    eye.y = Math.max(at.y - flag.drop * 0.3, heightAt(eye.x, eye.z) + 3);
+    this.moveFreeCamera(eye, at, 1.1);
+    this.openFlag(flag.id);
+  }
+
+  // The pillar of cloud is vapour, drawn in billows: a tap is meant for it where billows thick enough to see lie under
+  // the finger, unless it fell on something this side of them or on the tent they rest upon.
+  pickPillar(event, hit) {
+    const { at, geometry, fire } = this.world.pillar, place = geometry.attributes.place.array, look = geometry.attributes.look.array;
+    const rect = this.canvas.getBoundingClientRect(), cam = this.camera.position;
+    if (hit && (hit.object.userData.articleId?.startsWith("person-") || hit.distance < Math.hypot(at.x - cam.x, at.z - cam.z) + 25 || Math.hypot(hit.point.x - at.x, hit.point.z - at.z) < 30)) return false;
+    this.pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    if (this.raycaster.ray.direction.y < -0.8) return false; // from above, the tent and the court are what is meant
+    const ray = this.raycaster.ray, p = this.pickVec || (this.pickVec = new THREE.Vector3());
+    let thick = 0;
+    for (let i = 0; i < geometry.instanceCount; i++) {
+      const size = place[i * 4 + 3], along = p.fromArray(place, i * 4).sub(ray.origin).dot(ray.direction);
+      if (along < size * 0.4) continue; // behind the eye, or the eye is within it
+      const off = Math.sqrt(Math.max(0, p.lengthSq() - along * along)) / (size * 0.42);
+      if (off < 1) thick += look[i * 4] * (1 - off);
+    }
+    // close by at night the vapour thins away and the fire within it is what is seen
+    for (const f of fire) {
+      if (!f.visible) continue;
+      const along = p.copy(f.position).sub(ray.origin).dot(ray.direction);
+      if (along < f.scale.y * 0.4) continue;
+      const off = Math.sqrt(Math.max(0, p.lengthSq() - along * along)) / (f.scale.x * 0.5);
+      if (off < 1) thick += f.material.opacity * (1 - off) * 2;
+    }
+    return thick > 0.2;
+  }
+
+  // stand back, on the side the eye is already on, until the tent and the pillar rising from it are both in view
+  showPillar() {
+    const at = this.world.pillar.at, dir = this.camera.position.clone().sub(at).setY(0);
+    if (dir.lengthSq() < 1) dir.set(1, 0, 0);
+    const eye = at.clone().addScaledVector(dir.normalize(), 190);
+    eye.y = Math.max(34, heightAt(eye.x, eye.z) + 12);
+    this.moveFreeCamera(eye, at.clone().setY(46), 1.6);
+    this.openFlag("pillar");
   }
 
   isVisibleDeep(object) {
@@ -1025,6 +1225,38 @@ export class SanctuaryThreeScene {
     const sprite = this.pulseSprite;
     sprite.position.copy(point);
     sprite.userData = { t: 0 };
+  }
+
+  // the rings breathe slowly; one spoken to turns toward you, and some while later back to what they were doing
+  updateTalkers(dt) {
+    if (!this.talkers) return;
+    const t = performance.now() / 1000;
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
+    for (const w of this.talkers) {
+      // no ring or light while a story plays, or where its person has stepped aside
+      const here = this.mode !== "path" && this.isVisibleDeep(w.figure);
+      w.ring.visible = here;
+      const breathe = Math.sin(t * 1.6 + w.phase), far = this.camera.position.distanceTo(w.figure.position);
+      // the ring widens and brightens with distance, so it keeps a readable size on screen
+      const grow = THREE.MathUtils.clamp(far / 26, 1, 2.2);
+      w.ring.scale.setScalar(grow);
+      w.ring.material.opacity = Math.min(0.95, (0.36 + 0.2 * breathe) * (0.8 + grow * 0.25));
+      // the light over the head: hidden close by, where the ring and the person are plain to see;
+      // further off it holds a steady small size on screen and bobs gently
+      const show = THREE.MathUtils.smoothstep(far, 14, 26);
+      w.beacon.visible = here && show > 0.01;
+      if (w.beacon.visible) {
+        w.beacon.material.opacity = show * (0.75 + 0.25 * breathe);
+        // small, and just over the head, so it reads as theirs rather than as a lamp hanging in the air
+        w.beacon.scale.setScalar(Math.min(1.6, far * tanHalf * 0.05));
+        w.beacon.position.y = w.figure.position.y + 4.3 + 0.1 * Math.sin(t * 2 + w.phase);
+      }
+      if (w.yaw !== w.home && !w.turnedAt) w.turnedAt = t;
+      if (w.turnedAt && t - w.turnedAt > 25) { w.yaw = w.home; w.turnedAt = 0; }
+      let d = w.yaw - w.figure.rotation.y;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (Math.abs(d) > 1e-3) w.figure.rotation.y += d * Math.min(1, dt * 4);
+    }
   }
 
   updatePulse(dt) {
@@ -1148,6 +1380,11 @@ export class SanctuaryThreeScene {
       const look = vector(stop.look);
       const offset = vector(stop.pos).sub(look).applyAxisAngle(V(0, 1, 0), Math.sin(this.orbitAngle) * 0.6);
       this.camPos.copy(look).add(offset);
+    }
+    if (this.drift && !flight && this.mode === "path") {
+      const d = this.drift; // eased in, never quite still
+      d.t = Math.min(1, d.t + dt / 11);
+      this.camPos.lerpVectors(d.from, d.to, 1 - (1 - d.t) * (1 - d.t));
     }
     const k = Math.min(1, dt * 6);
     this.yaw += (this.yawTarget - this.yaw) * k;
@@ -1312,6 +1549,8 @@ export class SanctuaryThreeScene {
       num: pad(index + 1),
       name: step.title || labelFor(step.id),
       ref: step.scripture || "",
+      time: step.time || "",
+      hour: step.hour,
       body: step.text,
       stats: [],
       chip: `${this.pathLabel} · ${index + 1} of ${total}`,
@@ -1361,13 +1600,17 @@ export class SanctuaryThreeScene {
     if (this.doorHeld) this.world.curtains.door.want = 1;
     if (this.veilHeld) this.world.curtains.veil.want = 1;
     if (!this.veilHeld && zoneOf(vector(view.camera)) !== "most") this.world.curtains.veil.want = 0;
-    this.flyTo(vector(view.camera), vector(view.target), { duration: transition });
+    this.finish.hold();
+    this.cutTo({ camera: vector(view.camera), target: vector(view.target) });
   }
 
   stageCinematicStep(step, index, transition) {
-    const landing = this.landing;
+    // Scene follows scene as in a film: the old picture dissolves into the new, where everyone already stands in
+    // place and in pose. (Flying between them swept the camera through hangings, fire and people, all of which flashed.)
     this.landing = false;
-    if (landing) transition = 0;
+    this.finish.hold();
+    this.actors.forEach(actor => { actor.visible = false; });
+    transition = 0;
     const extras = STEP_EXTRAS[this.pathId]?.[index] || step.extras || {};
     let camera = mapPoint(step.camera);
     let target = mapPoint(step.target);
@@ -1410,7 +1653,9 @@ export class SanctuaryThreeScene {
     // the high priest keeps his four outer garments on the Day of Atonement too; only the linen
     // beneath them is plain (Exodus 28:29-38; Davidson, A Song for the Sanctuary, 255-256; Ellen White, Early Writings 36, 55, 251)
     this.actors.get("highPriest").userData.figure.setOutfit(extras.outfit?.highPriest || "glory");
-    this.world.setNight(extras.night ?? step.night ?? 0, transition === 0);
+    if (step.hour !== undefined) this.world.setHour(step.hour, transition === 0);
+    else this.world.setNight(extras.night ?? step.night ?? 0, transition === 0);
+    this.world.serve(insideActor, extras.glory);
     this.highlight(step.focusId || null);
     this.doorHeld = insideActor || step.focusId === "entranceVeil";
     this.veilHeld = mostHolyActor;
@@ -1422,9 +1667,31 @@ export class SanctuaryThreeScene {
     if (camera && target) {
       this.staged = { exact: !!extras.exact, camera: vector(camera), target: vector(target), marks, transition, at: performance.now() };
       const view = this.framePeople(this.staged);
-      this.flyTo(view.camera, view.target, landing ? { instant: true } : { duration: transition });
+      this.cutTo(view);
     }
-    if (!this.flight) this.settleCurtains();
+  }
+
+  // Stand at the view at once, with the curtains, the light, the lens and the poses already as they will be,
+  // and then draw in very slowly while the words are read.
+  cutTo(view) {
+    const near = zoneOf(view.camera) === "out" ? 1.045 : 1.025;
+    const from = reducedMotion() ? view.camera.clone() : view.camera.clone().sub(view.target).multiplyScalar(near).add(view.target);
+    this.flyTo(from, view.target, { instant: true });
+    this.drift = reducedMotion() ? null : { from, to: view.camera.clone(), t: 0 };
+    this.settleCurtains();
+    for (const c of Object.values(this.world.curtains)) c.open = c.want;
+    this.interior = zoneOf(view.camera) === "out" ? 0 : 1;
+    this.yaw = this.pitch = this.yawTarget = this.pitchTarget = 0;
+    this.camera.fov = Math.max(this.lens, this.wide || 0);
+    this.camera.updateProjectionMatrix();
+    this.actors.forEach(actor => {
+      if (!actor.visible) return;
+      const walking = !!actor.userData.move;
+      for (let i = 0; i < 24; i++) actor.userData.figure.update(0.07, walking);
+    });
+    this.offset.x = this.offset.tx; this.offset.y = this.offset.ty;
+    this.applyOffset();
+    this.frameCount = -1; // the shadows are drawn anew with the very next picture
   }
 
   // On a tall, narrow screen with a card over its lower part, the view written for a wide screen can cut off a
@@ -1508,7 +1775,7 @@ export class SanctuaryThreeScene {
     this.measureOffset();
     if (this.mode !== "path" || !this.pathIsCinematic || !this.staged) return;
     const view = this.framePeople(this.staged), early = performance.now() - this.staged.at < 900;
-    this.flyTo(view.camera, view.target, early && this.staged.transition <= 0.05 ? { instant: true } : { duration: early ? this.staged.transition : 1.2 });
+    if (early) this.cutTo(view); else { this.drift = null; this.flyTo(view.camera, view.target, { duration: 1.2 }); }
   }
 
   // day or night outside guided scenes, as the viewer chose (0 day, 1 night)
@@ -1907,7 +2174,7 @@ export class SanctuaryThreeScene {
     this.interior += (inside - this.interior) * Math.min(1, delta * 2.5);
     const day = this.world.daylight();
     this.world.hemi.intensity = (0.8 - 0.72 * this.interior) * (this.interior > 0.5 ? 1 : day);
-    this.scene.environmentIntensity = (0.55 - 0.4 * this.interior) * (0.35 + 0.65 * day);
+    this.scene.environmentIntensity = (0.55 - 0.4 * this.interior) * (0.35 + 0.65 * day) * (this.scene.userData.envGain ?? 1);
     this.renderer.toneMappingExposure = 0.95 + 0.35 * this.interior;
 
     this.lightServant();
@@ -1924,14 +2191,14 @@ export class SanctuaryThreeScene {
         if (!awake) return;
         // the far ones breathe and stir at a third of the pace of the picture; nobody can tell
         const d = f.position.distanceTo(this.camera.position);
-        f.userData.figure.detail(d);
+        f.userData.figure.detail(d * this.thrift);
         if (d < 45) f.userData.figure.update(delta, false);
         else if ((this.beat + i) % 3 === 0) f.userData.figure.update(delta * 3, false);
       });
     }
     this.updateActors(delta);
-    this.standingPriest.userData.figure.detail(this.standingPriest.position.distanceTo(this.camera.position));
-    this.actors.forEach(actor => { if (actor.visible) actor.userData.figure.detail(actor.position.distanceTo(this.camera.position)); });
+    this.standingPriest.userData.figure.detail(this.standingPriest.position.distanceTo(this.camera.position) * this.thrift);
+    this.actors.forEach(actor => { if (actor.visible) actor.userData.figure.detail(actor.position.distanceTo(this.camera.position) * this.thrift); });
 
     const o = this.offset;
     if (Math.abs(o.tx - o.x) > 0.3 || Math.abs(o.ty - o.y) > 0.3) {
@@ -1942,23 +2209,26 @@ export class SanctuaryThreeScene {
     }
     this.updatePins();
     this.updatePulse(delta);
+    this.updateTalkers(delta);
     this.followShadow();
-    if (!this.renderer.shadowMap.autoUpdate) this.renderer.shadowMap.needsUpdate = (this.frameCount = (this.frameCount || 0) + 1) % ((this.quality?.level || 0) < 1 ? 2 : 3) === 0;
+    if (!this.renderer.shadowMap.autoUpdate) this.renderer.shadowMap.needsUpdate = (this.frameCount = (this.frameCount || 0) + 1) % (this.light ? 6 : (this.quality?.level || 0) < 1 ? 3 : 4) === 0; // the sun stands still: only the people and beasts move their shadows
+    this.finish.dissolve(delta);
     this.finish.render(this.scene, this.camera);
     this.tuneQuality();
   }
 
   // Within the tent a soft warm light, as of the lamps, falls from the viewer's side on the one who serves there,
-  // so his face and hands are never lost in the dark.
+  // so his face and hands are never lost in the dark. Out in the court a weaker one does what the bright sand does
+  // for a face turned from the sun.
   lightServant() {
     const light = this.servantLight;
     let who = null, best = 7;
-    if (this.mode === "path" && this.interior > 0.02) this.actors.forEach(a => {
-      if (!a.visible || a.userData.figure.kind !== "person" || a.position.x > 2.5) return;
+    if (this.mode === "path") this.actors.forEach(a => {
+      if (!a.visible || a.userData.figure.kind !== "person" || (this.interior > 0.02 && a.position.x > 2.5)) return;
       const d = Math.hypot(a.position.x - this.camLook.x, a.position.z - this.camLook.z);
       if (d < best) { best = d; who = a; }
     });
-    light.intensity = who ? (who.position.x < -19.8 ? 5 : 9) * this.interior : 0;
+    light.intensity = who ? (who.position.x < -19.8 ? 5 : 9) * this.interior + OUTDOOR_FILL * (1 - this.interior) : 0;
     if (!who) return;
     const dx = this.camPos.x - who.position.x, dz = this.camPos.z - who.position.z, d = Math.hypot(dx, dz) || 1;
     light.position.set(who.position.x + dx / d * 2.8, who.position.y + 4.6, who.position.z + dz / d * 2.8);
@@ -1979,14 +2249,39 @@ export class SanctuaryThreeScene {
       cam.updateProjectionMatrix();
     }
     sun.target.position.set(fx, 0, fz);
-    sun.position.set(fx + SUN_X, SUN_Y, fz + SUN_Z);
+    const way = this.world.sunDir;
+    sun.position.set(fx + way.x * 300, way.y * 300, fz + way.z * 300);
     sun.target.updateMatrixWorld();
+  }
+
+  // What the viewer asked of the picture: "high" keeps the best at all times, "low" spares a weaker phone,
+  // and "auto" begins with the best and steps down by itself, as far as low, where the phone cannot keep up.
+  setGraphics(mode) {
+    if (mode === this.graphics) return;
+    this.graphics = mode;
+    this.quality = null;
+    this.setLight(mode === "low");
+  }
+  setLight(on) {
+    this.light = on;
+    this.thrift = on ? 1.9 : 1;
+    this.world.setLight(on);
+    this.finish.light = on;
+    this.applyLevel(0);
+  }
+  levels() { return this.light ? [1.25, 1.1, 1, 0.85] : this.sharpness; }
+  applyLevel(level) {
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.levels()[level]));
+    this.finish.setQuality(level);
+    this.resize();
+    // resizing clears the canvas: draw again now, or the screen shows that blank frame (a flash)
+    this.finish.render(this.scene, this.camera);
   }
 
   // Keep the frame rate steady: if frames run slow for a few seconds, draw fewer pixels and update the
   // shadows less often; if there is plenty of room again for a while, step back up.
   tuneQuality() {
-    if (!this.settled) return;
+    if (!this.settled || this.graphics === "high") return;
     const now = performance.now();
     const gap = now - (this.tunedAt || now);
     this.tunedAt = now;
@@ -2002,23 +2297,25 @@ export class SanctuaryThreeScene {
     q.since = now;
     q.frames = 0;
     if (document.hidden || ms > 250) return; // a paused or hidden page says nothing about speed
-    const levels = this.sharpness;
+    const levels = this.levels();
+    // far too slow (under about 25 frames a second): going down one step at a time would leave the viewer waiting
+    if (this.graphics === "auto" && !this.light && ms > 40) { this.quality = null; this.setLight(true); return; }
+    // still slow at the last step: spare the phone in every other way too
+    if (this.graphics === "auto" && !this.light && q.level === levels.length - 1 && ms > 24) { this.quality = null; this.setLight(true); return; }
     let level = q.level;
     if (q.before && ms > q.before * 0.93 && level > 0) {
       // fewer pixels did not make it faster (a phone saving battery holds every page to 30 frames a second),
       // so the blur bought nothing: give the sharpness back and leave it
+      // ... unless it runs slower than that, when it is the drawing itself that is too much: spare the phone that instead
+      if (this.graphics === "auto" && !this.light && ms > 38) { this.quality = null; this.setLight(true); return; }
       level--; q.changes = 5;
-    } else if (ms > 27 && level < levels.length - 1) { level++; q.good = 0; }
-    else if (ms < 17.5) { if (++q.good >= 6 && level > 0) { level--; q.good = 0; } }
+    } else if (ms > 19 && level < levels.length - 1) { level++; q.good = 0; } // under about 52 frames a second it shows as judder
+    else if (ms < 15.5) { if (++q.good >= 6 && level > 0) { level--; q.good = 0; } }
     else q.good = 0;
     q.before = level > q.level ? ms : 0;
     if (level === q.level) return;
     q.level = level;
     q.changes++;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, levels[level]));
-    this.finish.setQuality(level);
-    this.resize();
-    // resizing clears the canvas: draw again now, or the screen shows that blank frame (a flash)
-    this.finish.render(this.scene, this.camera);
+    this.applyLevel(level);
   }
 }

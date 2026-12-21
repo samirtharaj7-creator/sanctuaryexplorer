@@ -113,7 +113,7 @@ function wornGround(renderer) {
         w = max(w, 0.7 * (1.0 - smoothstep(3.0, 9.0, abs(max(a.x - 50.0, a.y - 25.0) - 38.0 + wob.x * 8.0))));
         float row = q.x - 92.0, block = mod(row, 57.6);
         float camp = smoothstep(-8.0, 2.0, row) * (1.0 - smoothstep(165.0, 176.0, row)) * (1.0 - smoothstep(88.0, 96.0, q.y));
-        w = max(w, 0.75 * camp * (block > 51.6 ? 1.0 : smoothstep(0.55, 0.95, 0.5 - 0.5 * cos(6.28318 * block / 8.6 + wob.y * 1.6))));
+        w = max(w, 1.05 * camp * (block > 51.6 ? 1.0 : smoothstep(0.55, 0.95, 0.5 - 0.5 * cos(6.28318 * block / 8.6 + wob.y * 1.6))));
       }
       return clamp(w * (0.55 + 0.75 * fray), 0.0, 1.0);
     }
@@ -130,32 +130,40 @@ function wornGround(renderer) {
 // each patch of ground takes its own shifted piece of the scan, and neighbouring patches melt into each other.
 // `ranges`: the baked granite of the mountains round the plain (see loadRanges), laid over the sand where it stands.
 function scannedSand(renderer, materials, repeatOf, ranges = null) {
-  Promise.all([bakedTexture(renderer, "sand-color.webp", true), bakedTexture(renderer, "sand-normal.webp", false), ranges]).then(([map, normalMap, rock]) => {
+  Promise.all([bakedTexture(renderer, "sand-color.webp", true), bakedTexture(renderer, "sand-normal.webp", false), ranges, bakedTexture(renderer, "footprint.webp", false)]).then(([map, normalMap, rock, print]) => {
     for (const [m, [rx, ry], k] of materials.map(m => [m, repeatOf(m), m.normalScale ? m.normalScale.x : 0.4])) {
       const cm = map.clone(), nm = normalMap.clone();
       for (const t of [cm, nm]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.needsUpdate = true; }
       m.map = cm; m.normalMap = nm; m.normalScale = new THREE.Vector2(k * 1.6, k * 1.6);
       m.onBeforeCompile = sh => {
         sh.uniforms.ways = { value: wornGround(renderer) };
+        sh.uniforms.printTex = { value: print };
         if (rock) { sh.uniforms.rockColor = { value: rock.color }; sh.uniforms.rockSlope = { value: rock.slope }; }
-        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vGround;")
-          .replace("#include <project_vertex>", "#include <project_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xz;");
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vGround; varying float vTall;")
+          .replace("#include <project_vertex>", "#include <project_vertex>\nvec4 onEarth = modelMatrix * vec4(transformed, 1.0); vGround = onEarth.xz; vTall = onEarth.y;");
         sh.fragmentShader = sh.fragmentShader
           .replace("#include <common>", `#include <common>
             ${rock ? "uniform sampler2D rockColor; uniform sampler2D rockSlope; float bareRock = 0.0;" : ""}
-            varying vec2 vGround; uniform sampler2D ways; float trod = 0.0; vec2 dent = vec2(0.0);
+            varying vec2 vGround; varying float vTall; uniform sampler2D ways; float trod = 0.0; vec2 dent = vec2(0.0);
             vec2 patchA, patchB, sandX, sandY; float patchMix;
             float sandHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
             float sandNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
               return mix(mix(sandHash(i), sandHash(i + vec2(1, 0)), f.x), mix(sandHash(i + vec2(0, 1)), sandHash(i + vec2(1, 1)), f.x), f.y); }
-            // a footprint here and there: how deep (z) and which way its sides lean (xy)
-            vec3 footprint(vec2 p) {
+            // a footprint here and there, left or right: a sandal's print baked in Blender (bake_print.py), its slope
+            // turned back to the ground's way (xy) and how deep and shaded it is pressed (z)
+            uniform sampler2D printTex;
+            vec3 footprint(vec2 p, vec2 px, vec2 py) {
               vec2 cell = floor(p / 0.95), f = p - (cell + 0.5) * 0.95; float pick = sandHash(cell + 3.7);
               f -= (vec2(sandHash(cell), sandHash(cell + 9.1)) - 0.5) * 0.35;
               float turn = pick * 40.0; mat2 m = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)); f = m * f;
-              vec2 e = f / vec2(0.095 + 0.025 * smoothstep(-0.2, 0.2, f.y), 0.25); float d = length(e), deep = 1.0 - smoothstep(0.65, 1.15, d);
-              float rim = smoothstep(0.6, 0.85, d) * (1.0 - smoothstep(0.95, 1.3, d));
-              return vec3((e / max(d, 0.01)) * m * rim, deep);
+              float side = sandHash(cell + 5.3) < 0.5 ? -1.0 : 1.0; f.x *= side;
+              vec2 uv = f / vec2(0.32, 0.52) + 0.5; // the sole drawn slim, worn here a foot's width
+              if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec3(0.0);
+              // the picture's own size on screen is handed in: worked out inside a branch it comes out wrong, and the whole box shows
+              vec3 t = textureGrad(printTex, uv, m * px / vec2(0.32, 0.52), m * py / vec2(0.32, 0.52)).rgb;
+              vec2 rim = smoothstep(0.0, 0.16, 0.5 - abs(uv - 0.5)); float in_ = rim.x * rim.y;
+              vec2 slope = (t.rg * 2.0 - 1.0) * vec2(1.0, 1.6); slope.x *= side;
+              return vec3(slope * m, max(0.0, t.b - 0.1) * 2.2) * in_;
             }`)
           .replace("#include <map_fragment>", `
             sandX = dFdx(vMapUv); sandY = dFdy(vMapUv);
@@ -174,14 +182,18 @@ function scannedSand(renderer, materials, repeatOf, ranges = null) {
             float near_ = worn.g, gritty = worn.b;
             sandTone.rgb *= mix(vec3(0.86, 0.80, 0.74), vec3(1.10, 1.05, 0.98), smoothstep(0.2, 0.8, broad * 0.55 + near_ * 0.45));
             sandTone.rgb = mix(sandTone.rgb, vec3(dot(sandTone.rgb, vec3(0.33))) * vec3(0.96, 0.87, 0.76), smoothstep(0.55, 0.85, gritty * 0.6 + near_ * 0.4) * 0.55);
-            float away = length(vViewPosition);
+            // gravel washed down from different hills lies in patches: rose granite, buff limestone, grey
+            float wash = broad * 0.35 + near_ * 0.35 + gritty * 0.3, bare_ = 1.0 - worn.r, open_ = smoothstep(0.0, 6.0, max(abs(vGround.x) - 50.0, abs(vGround.y) - 25.0));
+            sandTone.rgb *= mix(vec3(1.0), vec3(1.05, 0.95, 0.90), smoothstep(0.46, 0.72, wash) * bare_ * open_);
+            sandTone.rgb *= mix(vec3(1.0), vec3(0.88, 0.90, 0.94), (1.0 - smoothstep(0.30, 0.50, wash)) * bare_ * open_);
+            float away = length(vViewPosition); vec2 groundX = dFdx(vGround), groundY = dFdy(vGround);
             trod = worn.r;
             // feet grind the crust to fine pale dust and press it smooth
             float plainness = dot(sandTone.rgb, vec3(0.33));
-            sandTone.rgb = mix(sandTone.rgb * mix(0.86, 1.0, trod), vec3(1.0, 0.85, 0.66) * (0.28 + 0.78 * plainness) * 1.2, trod * 0.72);
+            sandTone.rgb = mix(sandTone.rgb * mix(0.8, 1.0, trod), vec3(1.0, 0.85, 0.66) * (0.28 + 0.78 * plainness) * 1.2, trod * 0.72);
             if (away < 70.0) {
               float close = (1.0 - smoothstep(30.0, 70.0, away)) * smoothstep(0.1, 0.45, trod + 0.25 * near_);
-              vec3 fa = footprint(vGround), fb = footprint(vGround * 1.07 + 17.3);
+              vec3 fa = footprint(vGround, groundX, groundY), fb = footprint(vGround * 1.07 + 17.3, groundX * 1.07, groundY * 1.07);
               float busy = smoothstep(0.35, 0.75, worn.a);
               fa *= step(0.9 - 0.45 * busy, sandHash(floor(vGround / 0.95) + 1.3)) * (0.35 + 0.65 * sandHash(floor(vGround / 0.95) + 8.8)); fb *= step(0.96 - 0.35 * busy, sandHash(floor((vGround * 1.07 + 17.3) / 0.95) + 6.1)) * 0.6;
               dent = (fa.xy + fb.xy) * close; sandTone.rgb *= 1.0 - 0.17 * max(fa.z, fb.z) * close;
@@ -197,6 +209,12 @@ function scannedSand(renderer, materials, repeatOf, ranges = null) {
             float g1 = sandNoise(grain * 0.11), g2 = sandNoise(grain * 0.37 + 9.0), g3 = sandNoise(grain * 1.3 + 4.0);
             granite.rgb *= 0.72 + 0.28 * g1 + 0.2 * g2 + 0.12 * g3;
             bareRock = smoothstep(0.05, 0.7, granite.a);
+            // beds of rose granite, buff sandstone and dark dykes, lying a little aslant and broken by the gullies
+            float bed = vTall * 0.0105 + dot(vGround, vec2(0.00052, -0.00034)) + (sandNoise(vGround * 0.0031) - 0.5) * 1.9 + (g1 - 0.5) * 0.35;
+            float lay = sandNoise(vec2(bed * 1.7, 3.0)), fine = sandNoise(vec2(bed * 7.0, 11.0));
+            vec3 bedTone = mix(vec3(0.82, 0.60, 0.50), vec3(1.42, 0.96, 0.74), smoothstep(0.28, 0.52, lay));
+            bedTone = mix(bedTone, vec3(1.56, 1.22, 0.88), smoothstep(0.60, 0.80, lay));
+            granite.rgb *= bedTone * (0.86 + 0.28 * fine);
             // the ranges' own shadow, lit only by the sky
             diffuseColor.rgb = mix(diffuseColor.rgb, granite.rgb * mix(vec3(0.34, 0.37, 0.45), vec3(1.0), texture2D(rockSlope, vRange).b), bareRock);` : ""}`)
           .replace("#include <normal_fragment_maps>", `
@@ -206,7 +224,10 @@ function scannedSand(renderer, materials, repeatOf, ranges = null) {
             normal = normalize(normal + (viewMatrix * vec4(dent.x, 0.0, dent.y, 0.0)).xyz * 0.55);
             ${rock ? `vec2 lean = texture2D(rockSlope, vRange).xy * 2.0 - 1.0;
             vec3 rockN = vec3(lean.x, sqrt(max(0.0, 1.0 - dot(lean, lean))), lean.y);
-            normal = normalize(mix(normal, normalize((viewMatrix * vec4(rockN, 0.0)).xyz), bareRock));` : ""}`);
+            // the worn slopes lean on the shape of the hill itself: taken whole, near cliffs look like crumpled paper
+            normal = normalize(mix(normal, normalize((viewMatrix * vec4(rockN, 0.0)).xyz), bareRock * 0.5));` : ""}`);
+        // dry desert air: the ranges stand clearer through the haze than the plain between
+        if (rock) sh.fragmentShader = sh.fragmentShader.replace("#include <fog_fragment>", THREE.ShaderChunk.fog_fragment.replace("gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );", "gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor * mix(1.0, 0.62, bareRock));"));
       };
       m.customProgramCacheKey = () => `sand-${!!rock}`;
       m.needsUpdate = true;
@@ -273,22 +294,30 @@ function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = 
 // The tabernacle's outer covering as cloth. x runs from the back (west, -30.8) to the door (0.62).
 // "roof": across the top between the rounded eaves. "side": one side (s = -1 north, 1 south), from the
 // hem up the wall and over the eave. "back": the west end, the same way. UVs are in tiles of nine cubits.
-function drape(kind, s = 1, off = 0, HEM = 0.8, front = 0.62) {
+// The pins ask every few frames whether a wall or covering hides them, and taps ask what they touched: both ask
+// a coarse copy of the piece (the same shape in a few dozen triangles), not its thousands of folds
+function coarseHits(piece, g) {
+  const proxy = new THREE.Mesh(g, piece.material), found = [];
+  piece.raycast = (rc, hits) => { proxy.matrixWorld = piece.matrixWorld; found.length = 0; THREE.Mesh.prototype.raycast.call(proxy, rc, found); for (const h of found) { h.object = piece; hits.push(h); } };
+}
+function drape(kind, s = 1, off = 0, HEM = 0.8, front = 0.62, flare = 0, coarse = false) {
+  // coarse: the same shape in a few dozen triangles, for the scene's every-frame tests of what hides what
   // off lifts a layer clear of the one beneath it; HEM is how far down the walls it reaches
   const R = 0.9 + off, ZW = 5.9 + off, YT = 10.35 + off, BACK = -30.8 - off;
-  const X0 = kind === "side" ? BACK - R : kind === "back" ? -ZW : BACK, X1 = kind === "back" ? ZW : front, nx = kind === "back" ? 40 : 96;
+  const X0 = kind === "side" ? BACK - R : kind === "back" ? -ZW : BACK, X1 = kind === "back" ? ZW : front, nx = coarse ? (kind === "back" ? 6 : 12) : kind === "back" ? 40 : 96;
   const pulls = []; for (let x = -29; x <= -1; x += 4) pulls.push(x);
   const pull = x => Math.max(...pulls.map(p => Math.exp(-(((x - p) / 0.9) ** 2))));
   // the cross-section, by arclength t along the cloth, as [z, y] for the south side (mirrored for north)
   const sag = z => 0.3 * (1 - (z / (ZW - R)) ** 2);
   const pts = [];
   if (kind === "roof") {
-    for (let i = 0; i <= 20; i++) { const z = -(ZW - R) + (2 * (ZW - R)) * i / 20; pts.push([z, YT - sag(z), 0]); }
+    const nr = coarse ? 4 : 20; for (let i = 0; i <= nr; i++) { const z = -(ZW - R) + (2 * (ZW - R)) * i / nr; pts.push([z, YT - sag(z), 0]); }
   } else {
-    for (let i = 0; i <= 18; i++) { const y = HEM + (YT - R - HEM) * i / 18; pts.push([ZW, y, 1]); }
-    for (let i = 1; i <= 7; i++) { const a = (Math.PI / 2) * i / 7; pts.push([ZW - R + R * Math.cos(a), YT - R + R * Math.sin(a), 2]); }
+    const nw = coarse ? 3 : 18, ne = coarse ? 2 : 7;
+    for (let i = 0; i <= nw; i++) { const y = HEM + (YT - R - HEM) * i / nw; pts.push([ZW, y, 1]); }
+    for (let i = 1; i <= ne; i++) { const a = (Math.PI / 2) * i / ne; pts.push([ZW - R + R * Math.cos(a), YT - R + R * Math.sin(a), 2]); }
   }
-  const pos = [], uv = [], idx = [];
+  const pos = [], uv = [], uv1 = [], idx = [];
   let arc = 0; const arcs = [0];
   for (let j = 1; j < pts.length; j++) { arc += Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]); arcs.push(arc); }
   for (let j = 0; j < pts.length; j++) {
@@ -302,6 +331,8 @@ function drape(kind, s = 1, off = 0, HEM = 0.8, front = 0.62) {
         z += low * low * (0.18 + (kind === "side" ? 0.22 * pull(x) : 0.1));
         z += 0.1 * Math.sin(x * 1.9 + Math.sin(x * 0.37) * 2) * (0.3 + 0.7 * (1 - (y - HEM) / 9.6));
         z += 0.04 * Math.sin(x * 4.3 + y * 0.6);
+        // each covering is pegged out a little further than the one beneath, so at the front all four show edge on edge
+        z += flare * (YT - R - y) / (YT - R - HEM);
       } else if (part === 0) {
         // the roof settles a little between the frames under it
         y -= 0.05 * Math.abs(Math.sin((x + 30.8) * Math.PI / 4.5));
@@ -309,6 +340,7 @@ function drape(kind, s = 1, off = 0, HEM = 0.8, front = 0.62) {
       if (kind === "back") pos.push(BACK - (z - (ZW - R)), y, x);
       else pos.push(x, y, (kind === "roof" ? 1 : s) * z);
       uv.push((x - X0) / 9, arcs[j] / 9);
+      uv1.push(i / nx, arcs[j] / arc); // the whole piece as one picture, for the coverings baked in Blender
     }
   }
   const row = nx + 1;
@@ -319,6 +351,7 @@ function drape(kind, s = 1, off = 0, HEM = 0.8, front = 0.62) {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute("uv1", new THREE.Float32BufferAttribute(uv1, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
@@ -717,7 +750,7 @@ function makeSky() {
         }
         if (stars > 0.01 && d.y > 0.0) { // the stars of a desert night, a few bright and many faint, and the pale band across them
           vec3 a = abs(d); vec2 f = a.y > a.x && a.y > a.z ? d.xz / a.y : a.x > a.z ? d.yz / a.x + 7.0 : d.xy / a.z + 19.0;
-          float band = exp(-pow(dot(d, normalize(vec3(0.62, 0.35, -0.7))) * 4.2, 2.0)) * (0.45 + 0.8 * fbm(f * 5.0 + 3.0)), glow = 0.0;
+          float band = exp(-pow(dot(d, normalize(vec3(0.62, 0.35, -0.7))) * 4.2, 2.0)) * (0.45 + 0.8 * fbm(vec2(dot(d, vec3(0.75, 0.0, 0.664)), d.y) * 5.0 + 3.0)), glow = 0.0;
           for (int k = 0; k < 2; k++) {
             float size = k == 0 ? 46.0 : 105.0; vec2 g = f * size, i = floor(g), q = fract(g) - 0.5;
             float pick = hash(i + float(k) * 31.0);
@@ -752,6 +785,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
   const occluders = [];
   const cutaway = [];
   const updaters = [];
+  const flags = []; // the standards and ensigns of the camp, for the scene to tell which was tapped
 
   // sky, haze and light
   const sky = makeSky();
@@ -763,9 +797,19 @@ export function buildWorld({ renderer, scene, layers, register }) {
   envScene.add(makeSky());
   scene.environment = pmrem.fromScene(envScene, 0.02).texture;
   scene.environmentIntensity = 0.55;
+  // then, once it loads, light and reflections from a real desert sky (make_sky_env.py: Poly Haven "goegap", CC0,
+  // the sun disc taken out because the sun light below carries it). Stored at half strength, turned so its sun
+  // lines up with SUN_DIR.
+  bakedTexture(renderer, "sky-env.webp", false).then(t => {
+    t.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = pmrem.fromEquirectangular(t).texture;
+    scene.userData.envGain = 2 * 1.6; // the photo's own exposure is dim beside the sun light; matched by eye
+    scene.environmentRotation.y = (38.9 * Math.PI / 180) - Math.atan2(SUN_DIR.z, SUN_DIR.x);
+    t.dispose();
+  }).catch(err => console.warn("desert sky not loaded", err));
   const hemi = new THREE.HemisphereLight(0xe4ecf6, 0xb08a60, 0.8);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe0b4, 2.7);
+  const sun = new THREE.DirectionalLight(0xffe0b4, 2.7), sunDir = SUN_DIR.clone(); // where the sun stands now
   sun.position.copy(SUN_DIR).multiplyScalar(300);
   sun.target.position.set(-2, 0, 0);
   sun.castShadow = true;
@@ -791,7 +835,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
     // cloth has a soft sheen at grazing angles and a visible weave; metals are hand-beaten, not machined
     linen: (rx, ry, dusty = false) => new THREE.MeshPhysicalMaterial({ map: rep(dusty ? tex.linenDusty : tex.linen, rx, ry), ...bump(nrm.weave, rx * 8, ry * 8, 0.55), roughness: 0.92, sheen: 0.6, sheenRoughness: 0.75, sheenColor: 0xfff6e6, side: THREE.DoubleSide }),
     screen: rx => new THREE.MeshPhysicalMaterial({ map: rep(tex.screen, rx, 1), ...bump(nrm.weave, rx * 16, 16, 0.6), roughness: 0.88, sheen: 0.7, sheenRoughness: 0.7, sheenColor: 0xf3e6d0, side: THREE.DoubleSide }),
-    gold: new THREE.MeshStandardMaterial({ color: 0xffc55e, ...bump(nrm.hammered, 1, 1, 0.22), metalness: 1, roughness: 0.27, envMap: shine, envMapIntensity: 0.85 }),
+    // outdoors the gilding is hand-beaten and dusty: a softer, warmer sheen, not bright stripes like a lamp
+    gold: new THREE.MeshStandardMaterial({ color: 0xe0ac52, ...bump(nrm.hammered, 1, 1, 0.22), metalness: 1, roughness: 0.4, envMap: shine, envMapIntensity: 0.42 }),
     goldIn: new THREE.MeshStandardMaterial({ color: 0xffc55e, ...bump(nrm.hammered, 1, 1, 0.2), metalness: 1, roughness: 0.28, envMap: shine, envMapIntensity: 0.5 }),
     silver: new THREE.MeshStandardMaterial({ color: 0xe9e4da, ...bump(nrm.hammered, 1, 1, 0.3), metalness: 0.8, roughness: 0.42, envMapIntensity: 1.3 }),
     bronze: new THREE.MeshStandardMaterial({ map: tex.bronze, color: 0xffffff, ...bump(nrm.hammered, 2, 2, 0.45), metalness: 0.85, roughness: 0.5 }),
@@ -802,10 +847,15 @@ export function buildWorld({ renderer, scene, layers, register }) {
     rope: new THREE.LineBasicMaterial({ color: 0x5b4a38, transparent: true, opacity: 0.7 })
   };
 
+  // the altar fire as the thin cloth needs it: where it burns, and how strong its light is (its colour times its strength)
+  const blaze = { at: { value: new THREE.Vector3(25, 5.4, 0) }, light: { value: new THREE.Color(0, 0, 0) } };
   // thin cloth glows with the light behind it, whichever way its folds turn
   function lightThrough(m, amount) {
     m.onBeforeCompile = sh => {
-      sh.fragmentShader = sh.fragmentShader.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+      sh.uniforms.blazeAt = blaze.at; sh.uniforms.blazeLight = blaze.light;
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 blazeAt, blazeLight;").replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+        { vec3 to = (viewMatrix * vec4(blazeAt, 1.0)).xyz + vViewPosition; float far = length(to); // the fire beyond the cloth, by night
+          reflectedLight.directDiffuse += blazeLight * diffuseColor.rgb * RECIPROCAL_PI * 0.5 * max(0.0, -dot(normal, to / far)) * pow(far, -1.3); }
         #if NUM_DIR_LIGHTS > 0
           { float facing = abs(dot(normal, directionalLights[0].direction));
             reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * RECIPROCAL_PI * ${amount.toFixed(2)} * (0.35 + 0.65 * facing); }
@@ -813,6 +863,74 @@ export function buildWorld({ renderer, scene, layers, register }) {
     };
     m.customProgramCacheKey = () => `through-${amount}`;
   }
+
+  // Each bay of the court's linen hangs by its hooks from the rail (Exodus 27:10-11), so its top edge dips a little
+  // between them and the pull of the corners creases it; and no two lengths of cloth were bleached quite alike.
+  function hungLinen(m) {
+    const before = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, rr) => {
+      before.call(m, sh, rr);
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vHung; varying vec3 vAcross; varying vec2 vBay;")
+        .replace("#include <project_vertex>", `transformed.y -= 0.11 * abs(sin(3.14159 * transformed.x)) * smoothstep(1.7, 2.4, position.y);
+          vHung = position; vBay = vec2(0.0); vAcross = vec3(1.0, 0.0, 0.0);
+          #ifdef USE_INSTANCING
+            vec4 bayAt = modelMatrix * instanceMatrix[3]; vBay = vec2(fract(sin(dot(floor(bayAt.xz + 0.5), vec2(12.9898, 78.233))) * 4375.85), fract(sin(dot(floor(bayAt.xz + 0.5), vec2(39.346, 11.135))) * 2375.1));
+            vAcross = normalize((viewMatrix * modelMatrix * instanceMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
+          #endif
+          #include <project_vertex>`);
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+          varying vec3 vHung; varying vec3 vAcross; varying vec2 vBay;
+          float pull(vec2 p, float seed) { float d = length(p), a = atan(p.x, -p.y); return sin(a * 11.0 + seed * 6.0 + d * 0.7) * smoothstep(0.5, 1.5, d) * exp(-d * 0.5); }`)
+        .replace("#include <map_fragment>", `#include <map_fragment>
+          float crease = pull(vHung.xy - vec2(-2.5, 2.35), vBay.x) - pull(vHung.xy - vec2(2.5, 2.35), vBay.y);
+          diffuseColor.rgb *= mix(vec3(0.90, 0.875, 0.83), vec3(1.05, 1.045, 1.03), vBay.x) * (1.0 + 0.06 * crease);
+          diffuseColor.rgb *= mix(vec3(0.80, 0.72, 0.60), vec3(1.0), smoothstep(-2.5, -1.2 - 0.7 * vBay.y, vHung.y + 0.16 * sin(vHung.x * 2.3 + vBay.x * 9.0)));`)
+        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = normalize(normal + vAcross * crease * 0.3);");
+    };
+    m.customProgramCacheKey = () => `${key}-hung`;
+  }
+
+  // The breeze in the hangings. Each cloth is held along its rail and at the posts, so it bellies between them and moves most
+  // toward the hem; gusts travel over the court from the north-west, one bay after another. The shadow moves with the cloth.
+  // span: cubits from one held line to the next; top, tall: where the rail is and how far it hangs (in the cloth's own measure);
+  // belly, ripple: how far it leans and how much it quivers, in cubits.
+  const breeze = { value: 0 };
+  updaters.push((dt, t) => { breeze.value = t; });
+  function blown(target, { span, shift = 0, top, tall, belly, ripple }) {
+    const f = n => n.toFixed(3);
+    const head = `
+      uniform float breeze;
+      float blow(vec3 p, mat4 place) {
+        vec2 g = (place * vec4(p, 1.0)).xz; float at = dot(g, vec2(0.9, 0.42)), t = breeze;
+        float down = clamp((${f(top)} - p.y) / ${f(tall)}, 0.0, 1.0), hold = sin(3.14159 * (p.x + ${f(shift)}) / ${f(span)});
+        float gust = max(0.08, 0.5 + 0.38 * sin(t * 0.62 - at * 0.075) + 0.24 * sin(t * 1.13 - at * 0.16 + 1.7));
+        float quiver = 0.62 * sin(at * 1.15 - t * 2.5 + p.y * 0.55) + 0.38 * sin(at * 2.4 - t * 4.3 - p.y * 0.9);
+        return hold * hold * down * (1.35 - 0.35 * down) * gust * (${f(belly)} + ${f(ripple)} * quiver * (0.4 + 0.6 * down)) * dot(normalize(place[2].xyz), vec3(0.8, 0.0, 0.6));
+      }`;
+    const place = `
+      #ifdef USE_INSTANCING
+        mat4 hung = modelMatrix * instanceMatrix;
+      #else
+        mat4 hung = modelMatrix;
+      #endif
+      float lean = blow(position, hung);`;
+    const move = (m, shaded) => {
+      const before = m.onBeforeCompile, key = m.customProgramCacheKey();
+      m.onBeforeCompile = (sh, rr) => {
+        before.call(m, sh, rr); sh.uniforms.breeze = breeze;
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>" + head);
+        if (shaded) sh.vertexShader = sh.vertexShader.replace("#include <beginnormal_vertex>", `${place}
+          vec3 objectNormal = normalize(normal - normal.z * vec3((blow(position + vec3(0.1, 0.0, 0.0), hung) - lean) * 10.0, (blow(position + vec3(0.0, 0.1, 0.0), hung) - lean) * 10.0, 0.0));`)
+          .replace("#include <begin_vertex>", "vec3 transformed = position; transformed.z += lean;");
+        else sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", `${place} vec3 transformed = position; transformed.z += lean;`);
+      };
+      m.customProgramCacheKey = () => `${key}-blown-${[span, shift, top, tall, belly, ripple].join()}`; m.needsUpdate = true;
+      return m;
+    };
+    move(target.material, true);
+    return { depth: move(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), false), distance: move(new THREE.MeshDistanceMaterial(), false) };
+  }
+  const castBlown = (m, s) => { m.customDepthMaterial = s.depth; m.customDistanceMaterial = s.distance; };
 
   // aged bronze (make_bronze.py): hammered, sooted from the fire above, patina in the dents; metal only where it is clean
   const bronzeMats = [M.bronze];
@@ -835,10 +953,42 @@ export function buildWorld({ renderer, scene, layers, register }) {
     m.material = hidden;
   }
 
+  // Cords drawn tight from the pillars to bronze pins in the ground (Exodus 27:19; 35:18): laid rope as thick as a
+  // thumb, a loop of it round the pillar and round the pin, which is driven in leaning away from the pull.
+  // `lines`: [from, to] pairs of points, `to` on the ground.
+  let ropeMat = null;
+  function cordsAndPins(lines, parent) {
+    if (!ropeMat) {
+      const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
+      g.fillStyle = "#a98d66"; g.fillRect(0, 0, 64, 64);
+      for (let i = -1; i < 3; i++) for (const [off, tone, wide] of [[0, "#86704f", 6], [12, "#b59a73", 8]]) { g.strokeStyle = tone; g.lineWidth = wide; g.beginPath(); g.moveTo(-8, i * 32 + off + 40); g.lineTo(72, i * 32 + off - 8); g.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 44); t.anisotropy = 4;
+      ropeMat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 });
+    }
+    const n = lines.length, up = V(0, 1, 0), m = new THREE.Matrix4(), q = new THREE.Quaternion(), way = V();
+    const cord = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.042, 0.042, 1, 6, 1, true), ropeMat, n);
+    const pinGeo = new THREE.LatheGeometry([[0, -0.5], [0.05, -0.1], [0.06, 0.36], [0.11, 0.38], [0.11, 0.45], [0, 0.47]].map(([a, b]) => new THREE.Vector2(a, b)), 8);
+    const pin = new THREE.InstancedMesh(pinGeo, M.bronze, n);
+    const loop = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.2, 5, 12).rotateX(Math.PI / 2), ropeMat, n * 2);
+    lines.forEach(([a, b], i) => {
+      way.copy(a).sub(b); const long = way.length(); way.normalize();
+      cord.setMatrixAt(i, m.compose(V().addVectors(a, b).multiplyScalar(0.5), q.setFromUnitVectors(up, way), V(1, long, 1)));
+      const lean = V(-way.x, 1.9, -way.z).normalize(); q.setFromUnitVectors(up, lean);
+      pin.setMatrixAt(i, m.compose(V(b.x, b.y, b.z), q, V(1, 1, 1)));
+      loop.setMatrixAt(i * 2, m.compose(V(b.x, b.y + 0.12, b.z), q, V(0.09, 0.22, 0.09)));
+      loop.setMatrixAt(i * 2 + 1, m.compose(V(a.x, a.y, a.z), q.identity(), V(0.24, 0.24, 0.24)));
+    });
+    for (const im of [cord, pin, loop]) { im.receiveShadow = true; im.raycast = () => {}; }
+    cord.castShadow = pin.castShadow = true;
+    const group = new THREE.Group(); group.add(cord, pin, loop); parent.add(group);
+    return group;
+  }
+
   // Many copies of one thing (tents, trees, stones). Only those the camera can see are handed to the graphics
   // chip, and the further ones in a lighter shape, so a phone has the power to draw what is in view at full
   // sharpness. `lods` lists the shapes from near to far: [used from this distance, geometry].
-  const crowds = [];
+  // On the low graphics setting the lighter shapes are taken sooner and small far things are left out.
+  const crowds = [], thrift = { near: 1, small: 1 };
   function crowd(source, lods = [[0, source.geometry]], { margin = 6, smallest = 0.0011 } = {}) {
     source.updateWorldMatrix(true, false);
     source.geometry.computeBoundingSphere();
@@ -859,37 +1009,98 @@ export function buildWorld({ renderer, scene, layers, register }) {
         source.parent.add(im);
       }
       im.frustumCulled = false; im.boundingSphere = everywhere;
+      // the sun's shadows reach only so far: those beyond are not sent to its picture at all (they lie last in the list)
+      const all = { count: 0 }, before = im.onBeforeShadow, after = im.onAfterShadow;
+      im.onBeforeShadow = function (...a) { all.count = this.count; if (a[3] === sun.shadow.camera) this.count = Math.min(this.count, this.userData.shaded ?? this.count); before.apply(this, a); };
+      im.onAfterShadow = function (...a) { this.count = all.count; after.apply(this, a); };
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       if (im.instanceColor) im.instanceColor.setUsage(THREE.DynamicDrawUsage);
       return im;
     });
-    crowds.push({ n, balls, margin, smallest, meshes, from: lods.map(l => l[0]), mats: source.instanceMatrix.array.slice(), cols: source.instanceColor?.array.slice() });
+    crowds.push({ n, pick: new Int8Array(n), balls, margin, smallest, meshes, from: lods.map(l => l[0]), mats: source.instanceMatrix.array.slice(), cols: source.instanceColor?.array.slice() });
     return meshes;
   }
-  const seen = { at: new THREE.Vector3(1e9, 0, 0), eye: new THREE.Vector3(), turn: new THREE.Quaternion(), lens: new THREE.Matrix4(), frustum: new THREE.Frustum(), m: new THREE.Matrix4() };
+  // A lighter shape of a finely modelled thing, for when it stands further off: the points of each small cell (its size
+  // along x, y and z) meet at one place, while each side of a fold or an edge keeps its own light and picture.
+  function thinned(g, cx, cy = cx, cz = cx) {
+    const P = g.attributes.position, N = g.attributes.normal, cells = new Map(), corners = new Map(), to = new Uint32Array(P.count), from = [], place = [];
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i), z = P.getZ(i), cell = `${Math.round(x / cx)},${Math.round(y / cy)},${Math.round(z / cz)}`;
+      let c = cells.get(cell); if (!c) cells.set(cell, c = { x: 0, y: 0, z: 0, n: 0 });
+      c.x += x; c.y += y; c.z += z; c.n++;
+      const uv = g.attributes.uv, corner = `${cell},${Math.round(N.getX(i))},${Math.round(N.getY(i))},${Math.round(N.getZ(i))},${uv ? `${Math.round(uv.getX(i) * 6)},${Math.round(uv.getY(i) * 6)}` : ""}`;
+      if (!corners.has(corner)) { corners.set(corner, from.length); from.push(i); place.push(c); }
+      to[i] = corners.get(corner);
+    }
+    const out = new THREE.BufferGeometry(), index = [];
+    for (const [name, a] of Object.entries(g.attributes)) {
+      const v = new Float32Array(from.length * a.itemSize);
+      from.forEach((i, k) => { for (let e = 0; e < a.itemSize; e++) v[k * a.itemSize + e] = name === "position" ? place[k]["xyz"[e]] / place[k].n : a.getComponent(i, e); });
+      out.setAttribute(name, new THREE.BufferAttribute(v, a.itemSize));
+    }
+    for (let t = 0; t < g.index.count; t += 3) {
+      const [a, b, c] = [0, 1, 2].map(e => to[g.index.getX(t + e)]);
+      if (place[a] !== place[b] && place[b] !== place[c] && place[a] !== place[c]) index.push(a, b, c);
+    }
+    out.setIndex(index); out.computeBoundingSphere();
+    return out;
+  }
+  // The same for a hanging woven as a net of `wide` by `tall` squares: every second or fourth thread is left out.
+  function thinnedCloth(g, wide, tall, sx, sy) {
+    const uv = g.attributes.uv, at = new Map(), index = [];
+    if (uv.count !== (wide + 1) * (tall + 1)) return g;
+    for (let i = 0; i < uv.count; i++) at.set(Math.round(uv.getX(i) * wide) + Math.round(uv.getY(i) * tall) * 1000, i);
+    if (at.size !== uv.count) return g;
+    const rise = g.attributes.position.getY(at.get(1000 * tall)) > g.attributes.position.getY(at.get(0));
+    for (let y = 0; y < tall; y += sy) for (let x = 0; x < wide; x += sx) {
+      const X = Math.min(wide, x + sx), Y = Math.min(tall, y + sy), [a, b, c, d] = [[x, y], [X, y], [X, Y], [x, Y]].map(([u, v]) => at.get(u + v * 1000));
+      index.push(...(rise ? [a, b, c, a, c, d] : [a, c, b, a, d, c]));
+    }
+    const out = new THREE.BufferGeometry();
+    for (const [name, a] of Object.entries(g.attributes)) out.setAttribute(name, a);
+    out.setIndex(index); out.computeBoundingSphere();
+    return out;
+  }
+  const seen = { sun: new THREE.Vector3(), lit: new THREE.Vector3(1e9, 0, 0), half: 0, toSun: new THREE.Vector3(), at: new THREE.Vector3(1e9, 0, 0), eye: new THREE.Vector3(), turn: new THREE.Quaternion(), lens: new THREE.Matrix4(), frustum: new THREE.Frustum(), m: new THREE.Matrix4() };
   function thinCrowds(camera) {
     camera.updateMatrixWorld();
     const at = seen.eye.setFromMatrixPosition(camera.matrixWorld), turn = camera.quaternion;
-    if (crowds.length === seen.count && at.distanceToSquared(seen.at) < 0.5 && Math.abs(turn.dot(seen.turn)) > 0.99996 && camera.projectionMatrix.equals(seen.lens)) return;
+    if (crowds.length === seen.count && at.distanceToSquared(seen.at) < 0.5 && Math.abs(turn.dot(seen.turn)) > 0.99996 && camera.projectionMatrix.equals(seen.lens)
+      && sun.target.position.distanceToSquared(seen.lit) < 9 && sun.shadow.camera.right === seen.half && sunDir.distanceToSquared(seen.sun) < 0.0004) return;
+    seen.sun.copy(sunDir);
+    const lit = seen.lit.copy(sun.target.position), half = seen.half = sun.shadow.camera.right;
+    const toSun = seen.toSun.copy(sun.position).sub(sun.target.position).normalize();
     seen.count = crowds.length;
     seen.at.copy(at); seen.turn.copy(turn); seen.lens.copy(camera.projectionMatrix);
     // a little wider than the real view, so nothing is missing at the edge before the next check
     const planes = seen.frustum.setFromProjectionMatrix(seen.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).planes;
     for (const c of crowds) {
-      const counts = c.meshes.map(() => 0), b = c.balls;
+      const counts = c.meshes.map(() => 0), b = c.balls, pick = c.pick, casts = c.meshes[0].castShadow;
       for (let i = 0; i < c.n; i++) {
         const x = b[i * 4], y = b[i * 4 + 1], z = b[i * 4 + 2], rad = b[i * 4 + 3];
         const d = Math.hypot(x - at.x, y - at.y, z - at.z);
-        if (rad < d * c.smallest) continue; // smaller than a dot
+        pick[i] = 0;
+        if (rad < d * c.smallest * thrift.small) continue; // smaller than a dot
         const reach = -(rad + c.margin + d * 0.04);
         let out = false;
         for (let p = 0; p < 4 && !out; p++) { const q = planes[p]; out = q.normal.x * x + q.normal.y * y + q.normal.z * z + q.constant < reach; }
         if (out) continue;
         let k = c.from.length - 1;
-        while (k && d < c.from[k]) k--;
-        const im = c.meshes[k], to = counts[k]++;
+        while (k && d * thrift.near < c.from[k]) k--;
+        pick[i] = k + 1;
+        if (!casts) continue;
+        // how far it stands from the middle line of the sunlight that the shadow picture takes in
+        const lx = x - lit.x, ly = y - lit.y, lz = z - lit.z, along = lx * toSun.x + ly * toSun.y + lz * toSun.z;
+        if (Math.sqrt(Math.max(0, lx * lx + ly * ly + lz * lz - along * along)) < half * 1.56 + rad + 6) pick[i] = -k - 1;
+      }
+      for (const near of casts ? [true, false] : [false]) {
+       for (let i = 0; i < c.n; i++) {
+        if (!pick[i] || pick[i] < 0 !== near) continue;
+        const k = Math.abs(pick[i]) - 1, im = c.meshes[k], to = counts[k]++;
         for (let e = 0; e < 16; e++) im.instanceMatrix.array[to * 16 + e] = c.mats[i * 16 + e];
         if (c.cols) for (let e = 0; e < 3; e++) im.instanceColor.array[to * 3 + e] = c.cols[i * 3 + e];
+       }
+       if (near) c.meshes.forEach((im, k) => { im.userData.shaded = counts[k]; });
       }
       c.meshes.forEach((im, k) => {
         im.count = counts[k]; im.visible = counts[k] > 0;
@@ -974,6 +1185,20 @@ export function buildWorld({ renderer, scene, layers, register }) {
       return rock;
     }).catch(err => { console.warn("ranges not loaded", err); return null; });
     scannedSand(renderer, [t.material], () => [3300, 3300], ranges);
+    // rock fallen from the cliffs, lying in heaps where the hills come down to the plain
+    ranges.then(rock => {
+      if (!rock) return;
+      const n = 900, mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), sets = [0, 1, 2].map(k => new THREE.InstancedMesh(makeRock(k + 20, 1), mat, n / 3));
+      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(); let i = 0;
+      for (let tries = 0; i < n && tries < 60000; tries++) {
+        const a = R() * 6.283, r = 1050 + R() * 1150, x = Math.cos(a) * r, z = Math.sin(a) * r, y = heightAt(x, z) ; const hill = rangeHeights(x, z);
+        if (hill < 2 || hill > 70 || R() > 1.1 - hill / 80) continue;
+        const s = 3 + Math.pow(R(), 3) * 17;
+        sets[i % 3].setMatrixAt(Math.floor(i / 3), m.compose(V(x, y + s * 0.15, z), q.setFromEuler(new THREE.Euler(R() - 0.5, R() * 6, R() - 0.5)), V(s * (1 + R() * 0.6), s * (0.7 + R() * 0.5), s)));
+        sets[i % 3].setColorAt(Math.floor(i / 3), c.setHSL(0.045 + R() * 0.03, 0.3 + R() * 0.15, 0.42 + R() * 0.25)); i++;
+      }
+      for (const im of sets) { im.count = Math.floor(i / 3); im.raycast = () => {}; env.add(im); crowd(im, undefined, { margin: 20 }); }
+    });
   }
 
   // ---------- the court ----------
@@ -990,6 +1215,12 @@ export function buildWorld({ renderer, scene, layers, register }) {
   const showPiece = m => { m.visible = !(cutawayOn && cutaway.includes(m)) && !(sheetsOnly && hangsDown.has(m)); };
   const court = layers.get("court"); peel.court.push(court);
   let gateRail;
+  // the posts as Blender baked one (bake_post.py): acacia squared with an adze and rounded, its grain long and
+  // wavy, a few drying checks, bleached by sun and dusty at the foot
+  const postMat = new THREE.MeshStandardMaterial({ map: tex.wood, ...bump(nrm.grain, 1, 1, 0.5), roughness: 0.8 });
+  Promise.all(["color", "normal", "orm"].map((k, i) => bakedTexture(renderer, `post-${k}.webp`, i === 0))).then(([map, normalMap, orm]) => {
+    Object.assign(postMat, { map, normalMap, roughnessMap: orm, aoMap: orm, roughness: 1 }); postMat.normalScale.set(0.45, 0.45); postMat.needsUpdate = true;
+  }).catch(err => console.warn("baked posts not loaded", err));
   {
     const ground = mesh(new THREE.PlaneGeometry(100, 50), new THREE.MeshStandardMaterial({ map: rep(tex.sand, 8, 4), color: 0xeee6d8, ...bump(nrm.sand, 7, 3.5, 0.12), roughness: 1 }), 0, 0.03, 0, env, null, false);
     scannedSand(renderer, [ground.material], () => [33, 16.5]);
@@ -1002,40 +1233,50 @@ export function buildWorld({ renderer, scene, layers, register }) {
     // east: three pillars for each fifteen-cubit hanging, counting the corner (Exodus 27:14-15); the gate's own four follow
     for (const z of [-20, -15, 15, 20]) posts.push([50, z]);
     const n = posts.length;
-    const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.22, 5, 10), M.wood, n);
-    const baseI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.7, 0.45, 0.7), M.bronze, n);
+    // each socket cast in bronze: a squat block whose top slopes in to the post
+    const socket = new THREE.LatheGeometry([[0, 0], [0.49, 0], [0.5, 0.04], [0.5, 0.27], [0.36, 0.45], [0, 0.45]].map(([a, b]) => new THREE.Vector2(a, b)), 4, Math.PI / 4).toNonIndexed();
+    socket.computeVertexNormals();
+    const postI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.22, 5, 16), postMat, n);
+    const baseI = new THREE.InstancedMesh(socket, M.bronze, n);
     const capI = new THREE.InstancedMesh(new THREE.LatheGeometry([[0.205, -0.62], [0.25, -0.6], [0.25, -0.5], [0.205, -0.48], [0.205, -0.2], [0.27, -0.17], [0.28, -0.1], [0.225, -0.05], [0.25, 0.02], [0.33, 0.1], [0.335, 0.17], [0.27, 0.22], [0.2, 0.3], [0.1, 0.36], [0, 0.375]].map(([x, y]) => new THREE.Vector2(x, y)), 14), M.silver, n);
     const m4 = new THREE.Matrix4();
     const ropePts = [];
     posts.forEach(([x, z], i) => {
       postI.setMatrixAt(i, m4.makeTranslation(x, 2.6, z));
-      baseI.setMatrixAt(i, m4.makeTranslation(x, 0.22, z));
+      baseI.setMatrixAt(i, m4.makeTranslation(x, -0.03, z));
       capI.setMatrixAt(i, m4.makeTranslation(x, 5.2, z));
       const ox = Math.abs(x) === 50 ? Math.sign(x) * 3.2 : 0, oz = Math.abs(z) === 25 ? Math.sign(z) * 3.2 : 0;
-      ropePts.push(x, 4.6, z, x + ox, 0.05, z + oz);
+      ropePts.push([V(x, 4.45, z), V(x + ox, 0.12, z + oz)]);
     });
     for (const im of [postI, baseI, capI]) { im.castShadow = true; im.receiveShadow = true; court.add(im); register("posts", im); }
-    const rg = new THREE.BufferGeometry();
-    rg.setAttribute("position", new THREE.Float32BufferAttribute(ropePts, 3));
-    court.add(new THREE.LineSegments(rg, M.rope));
+    cordsAndPins(ropePts, court);
 
     const hangings = [];
-    const hang = (w, x, z, ry) => { const m = mesh(fabric(w, 4.8, 0.07, 2.2), M.linen(w / 2.5, 1, true), x, 2.6, z, court, "posts"); m.rotation.y = ry; occluders.push(m); hangings.push([m, w]); return m; };
+    const hang = (w, x, z, ry) => { const m = mesh(fabric(w, 4.8, 0.07, 2.2), M.linen(w / 2.5, 1, true), x, 2.6, z, court, "posts"); m.rotation.y = ry; coarseHits(m, fabric(w, 4.8, 0, 2.2, 2)); occluders.push(m); hangings.push([m, w]); return m; };
     hang(100, 0, -25, 0); hang(100, 0, 25, Math.PI); hang(50, -50, 0, Math.PI / 2);
     hang(15, 50, -17.5, -Math.PI / 2); hang(15, 50, 17.5, -Math.PI / 2);
     // the baked bay (Blender: folds gathered under the hooks, a dusty foot) repeats once between each pair of pillars
     loadBaked(renderer, "hanging").then(({ geometry, material }) => {
       const linen = new THREE.MeshPhysicalMaterial({ map: material.map, normalMap: material.normalMap, aoMap: material.aoMap, roughnessMap: material.roughnessMap, normalScale: new THREE.Vector2(0.8, 0.8), aoMapIntensity: 0.55, roughness: 1, sheen: 0.35, sheenRoughness: 0.8, sheenColor: 0xfff3e0, side: THREE.DoubleSide });
-      lightThrough(linen, 0.5);
+      lightThrough(linen, 0.5); hungLinen(linen);
+      const stir = blown({ material: linen }, { span: 5, shift: 2.5, top: 2.4, tall: 4.8, belly: 1.05, ripple: 0.46 });
+      const half = thinnedCloth(geometry, 110, 10, 2, 1), quarter = thinnedCloth(geometry, 110, 10, 5, 2);
       for (const [m, w] of hangings) {
         const n = Math.round(w / 5), bays = new THREE.InstancedMesh(geometry, linen, n), at = new THREE.Matrix4();
-        for (let i = 0; i < n; i++) bays.setMatrixAt(i, at.makeTranslation((i - (n - 1) / 2) * 5, 0, 0));
-        bays.castShadow = m.castShadow; bays.receiveShadow = true;
+        for (let i = 0; i < n; i++) bays.setMatrixAt(i, at.makeRotationY(hash(i * 3.7 + m.position.z, w) < 0.5 ? Math.PI : 0).setPosition((i - (n - 1) / 2) * 5, 0, 0)); // some hung the other way about, so no pattern shows along the row
+        bays.castShadow = m.castShadow; bays.receiveShadow = true; castBlown(bays, stir);
         m.add(bays);
         m.material = hidden;
-        crowd(bays, undefined, { margin: 8 });
+        for (const im of crowd(bays, [[0, geometry], [26, half], [62, quarter]], { margin: 8 })) castBlown(im, stir);
       }
     }).catch(err => console.warn("baked hanging not loaded", err));
+    // the silver hooks the linen hangs by (Exodus 27:10-11), five to a bay, each looped over the rail
+    {
+      const at = new THREE.Matrix4(), spots = [];
+      for (const [m, w] of hangings) { m.updateMatrix(); for (let b = 0; b < Math.round(w / 5); b++) for (let k = -2; k <= 2; k++) spots.push(m.matrix.clone().multiply(at.makeRotationY(Math.PI / 2 + 0.18 * Math.sin(b * 5 + k * 3)).setPosition((b - (w / 5 - 1) / 2) * 5 + k, 2.4, 0))); }
+      const hooks = new THREE.InstancedMesh(new THREE.TorusGeometry(0.085, 0.016, 4, 10).scale(1, 1.25, 1), M.silver, spots.length);
+      spots.forEach((p, i) => hooks.setMatrixAt(i, p)); hooks.raycast = () => {}; court.add(hooks); crowd(hooks, undefined, { margin: 1, smallest: 0.0028 }); // too fine to see from further
+    }
     const rod = new THREE.CylinderGeometry(0.05, 0.05, 1, 6);
     for (const [l, x, z, ry] of [[100, 0, -25, 0], [100, 0, 25, 0], [50, -50, 0, Math.PI / 2], [15, 50, -17.5, Math.PI / 2], [15, 50, 17.5, Math.PI / 2], [20, 50, 0, Math.PI / 2]]) {
       const r = mesh(rod, M.silver, x, 5.02, z, court, "posts"); r.scale.y = l; r.rotation.set(0, ry, Math.PI / 2);
@@ -1075,14 +1316,19 @@ export function buildWorld({ renderer, scene, layers, register }) {
   loadBaked(renderer, "screen").then(({ geometry, material }) => {
     const cloth = new THREE.MeshPhysicalMaterial({ map: material.map, normalMap: material.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), aoMap: material.aoMap, roughnessMap: material.roughnessMap, roughness: 1, sheen: 0.6, sheenRoughness: 0.7, sheenColor: 0xf3e6d0, side: THREE.DoubleSide });
     const g = geometry.clone().translate(5, 0, 0);
-    for (const m of gate.halves) dressWith(m, g, cloth);
+    const doorCloth = cloth.clone();
+    lightThrough(cloth, 0); // the gate glows from outside when the altar burns by night
+    const gateStir = blown({ material: cloth }, { span: 20 / 3, top: 2.4, tall: 4.8, belly: 0.85, ripple: 0.42 });
+    for (const m of gate.halves) { dressWith(m, g, cloth); castBlown(m.children[0], gateStir); }
     // the tent's door is the same needlework (Exodus 26:36): the bay narrowed to five cubits and raised to the full height
     const dg = geometry.clone().scale(0.5, 9.5 / 4.8, 1).translate(2.5, 0, 0);
-    for (const m of door.halves) dressWith(m, dg, cloth);
+    // sheltered by the tent and hung close behind its pillars, it only breathes, and inward
+    const doorStir = blown({ material: doorCloth }, { span: 10, top: 4.75, tall: 9.5, belly: -0.34, ripple: 0.16 });
+    for (const m of door.halves) { dressWith(m, dg, doorCloth); castBlown(m.children[0], doorStir); }
   }).catch(err => console.warn("baked screen not loaded", err));
   {
     // the four pillars of the gate, spanning its twenty cubits (Exodus 27:16)
-    for (const z of [-10, -10 / 3, 10 / 3, 10]) register("gate", mesh(new THREE.CylinderGeometry(0.24, 0.26, 5.2, 12), M.wood, 50.15, 2.6, z, court));
+    for (const z of [-10, -10 / 3, 10 / 3, 10]) register("gate", mesh(new THREE.CylinderGeometry(0.24, 0.26, 5.2, 16), postMat, 50.15, 2.6, z, court));
   }
 
   // ---------- altar of burnt offering ----------
@@ -1164,6 +1410,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
     });
   }
   // glowing seams in charred wood
+  let seamsMap = null; // drawn once: drawing it again would shift every random placement after it
   function emberSeams() {
     const c = document.createElement("canvas"); c.width = 256; c.height = 64;
     const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, 256, 64);
@@ -1206,7 +1453,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
     coals.rotation.x = -Math.PI / 2;
     // split wood laid in order on the grate (Leviticus 1:7), charred black and split by glowing seams
     const logGeo = new THREE.CylinderGeometry(1, 1, 1, 9, 1);
-    const logMat = new THREE.MeshStandardMaterial({ color: 0x17110d, roughness: 0.95, emissive: 0xff4a10, emissiveMap: emberSeams(), emissiveIntensity: 0.9 });
+    const logMat = new THREE.MeshStandardMaterial({ color: 0x17110d, roughness: 0.95, emissive: 0xff4a10, emissiveMap: (seamsMap = emberSeams()), emissiveIntensity: 0.9 });
     for (let i = 0; i < 9; i++) {
       const layer = i < 5 ? 0 : 1, r = 0.11 + R() * 0.06, len = 2.2 + R() * 1.4;
       const log = mesh(logGeo, logMat, (R() - 0.5) * 2.6, 3.12 + layer * 0.2 + r, (R() - 0.5) * 2.6, altar, "altar", false);
@@ -1224,6 +1471,9 @@ export function buildWorld({ renderer, scene, layers, register }) {
     }).catch(err => console.warn("baked altar not loaded", err));
   }
   const altarLight = new THREE.PointLight(0xffb352, 13, 18, 1.8); altarLight.position.set(0, 4.6, 0); altar.add(altarLight);
+  // by night the fire lights the court, and whoever stands near throws a long shadow that wavers with it
+  altarLight.castShadow = true; altarLight.shadow.mapSize.set(512, 512); altarLight.shadow.radius = 2.5; altarLight.shadow.bias = -0.003; altarLight.shadow.normalBias = 0.06;
+  altarLight.shadow.camera.near = 0.6; altarLight.shadow.autoUpdate = false; altarLight.shadow.needsUpdate = true;
   for (let i = 0; i < 11; i++) {
     const f = new THREE.Mesh(flameGeo, flameMaterial(R()));
     const big = i < 4;
@@ -1283,7 +1533,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
             vec3 c = mix(frame(n, p), frame(n + 1.0, p), fract(t));
             c *= smoothstep(0.03, 0.2, vUv.y);
             // the brightest parts run to yellow and white, as fire does to the eye
-            vec3 light = c * vec3(3.0, 3.5, 3.2) + vec3(0.5, 0.45, 0.22) * pow(c.r, 2.5);
+            vec3 light = c * vec3(2.5, 2.6, 2.1) + vec3(0.4, 0.3, 0.12) * pow(c.r, 2.5);
             gl_FragColor = vec4(light, clamp(c.r * 0.75, 0.0, 0.6));
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
@@ -1295,6 +1545,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
     }
   }).catch(err => console.warn("altar fire not loaded", err));
 
+  // ---------- what water and polished gold truly reflect ----------
+  const pool = { map: { value: null }, day: { value: 1 }, ready: { value: 0 }, night: { value: null }, hasNight: { value: 0 }, water: null };
   // ---------- laver ----------
   {
     const laver = new THREE.Group(); laver.position.set(12, 0, 0); laver.scale.y = 0.8; furniture.add(laver); peel.courtFurniture.push(laver); // its rim at a man's waist, where hands reach the water
@@ -1302,39 +1554,77 @@ export function buildWorld({ renderer, scene, layers, register }) {
     const mat = M.bronze.clone(); mat.side = THREE.DoubleSide; bronzeMats.push(mat);
     mesh(new THREE.LatheGeometry(pts, 48), mat, 0, 0, 0, laver, "laver");
     // clear water over dark bronze: the sky in it, broken by slow ripples, and the bowl's floor showing through in the middle
-    const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x5d6f6a, roughness: 0.05, metalness: 0, envMapIntensity: 1.5, clearcoat: 1, clearcoatRoughness: 0.02 });
-    waterMat.onBeforeCompile = sh => {
-      sh.uniforms.uTime = fireTime;
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vPool;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPool = position.xy;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vPool; uniform float uTime;")
-        .replace("#include <color_fragment>", "#include <color_fragment>\n float far = length(vPool) / 1.62; diffuseColor.rgb = mix(vec3(0.05, 0.075, 0.07), vec3(0.2, 0.165, 0.105), smoothstep(0.45, 1.0, far));")
-        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+    // still water over dark bronze: it mirrors the sky, the hills and the tent as they truly stand round it (a picture taken once
+    // from the water itself), more at a low angle and less from above, where the bowl's floor shows through
+    const waterMat = new THREE.ShaderMaterial({ uniforms: { tRoom: pool.map, tNight: pool.night, uNight: pool.hasNight, uTime: fireTime, uDay: pool.day, uReady: pool.ready, uSun: { value: sunDir } },
+      vertexShader: `varying vec3 vW; varying vec2 vPool; void main() { vPool = position.xy; vec4 p = modelMatrix * vec4(position, 1.0); vW = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
+      fragmentShader: `uniform samplerCube tRoom, tNight; uniform float uTime, uDay, uReady, uNight; uniform vec3 uSun; varying vec3 vW; varying vec2 vPool;
+        void main() {
+          // seen low across the bowl the smallest ripple would tear the picture into patches, so it lies smoother there
+          float calm = smoothstep(0.05, 0.75, normalize(cameraPosition - vW).y);
           vec2 rip = vec2(0.0);
-          for (int i = 0; i < 4; i++) { float a = float(i) * 1.9 + 0.4, f = 5.0 + 3.7 * float(i); vec2 d = vec2(cos(a), sin(a)); rip += d * cos(dot(vPool, d) * f + uTime * (1.1 + 0.3 * float(i))) * 0.035; }
-          float ring = length(vPool - vec2(0.2, 0.7)); rip += normalize(vPool - vec2(0.2, 0.7) + 1e-4) * cos(ring * 17.0 - uTime * 3.0) * 0.05 * exp(-ring * 1.3);
-          normal = normalize(normal + (viewMatrix * vec4(rip.x, 0.0, -rip.y, 0.0)).xyz);`).replace("#include <clearcoat_normal_fragment_maps>", "clearcoatNormal = normal;\n#include <clearcoat_normal_fragment_maps>");
-    };
+          for (int i = 0; i < 5; i++) { float a = float(i) * 1.9 + 0.4, f = 3.0 + 3.1 * float(i); vec2 d = vec2(cos(a), sin(a)); rip += d * cos(dot(vPool, d) * f + uTime * (0.9 + 0.35 * float(i))) * 0.0075 * calm; }
+          float ring = length(vPool - vec2(0.2, 0.7)); rip += normalize(vPool - vec2(0.2, 0.7) + 1e-4) * cos(ring * 17.0 - uTime * 3.0) * 0.011 * calm * exp(-ring * 1.6);
+          vec3 n = normalize(vec3(rip.x, 1.0, -rip.y)), v = normalize(cameraPosition - vW);
+          float c = max(dot(n, v), 0.0), fres = 0.04 + 0.96 * pow(1.0 - c, 3.6);
+          vec3 r = reflect(-v, n); r.y = abs(r.y) + 0.01;
+          // the picture was taken from one point: aim the ray at where it would strike things some 14 cubits off
+          vec3 o = vec3(vPool.x, 0.0, -vPool.y); float b = dot(o, r); r = o + r * (-b + sqrt(b * b - dot(o, o) + 196.0));
+          vec3 byDay = uReady > 0.5 ? textureCube(tRoom, r, 2.0).rgb : mix(vec3(0.62, 0.68, 0.72), vec3(0.3, 0.47, 0.7), r.y);
+          vec3 byNight = uNight > 0.5 ? textureCube(tNight, r, 1.5).rgb : byDay * 0.05;
+          vec3 sky = mix(byNight, byDay, clamp((uDay - 0.18) / 0.82, 0.0, 1.0));
+          float far = length(vPool) / 1.62;
+          vec2 q = vPool * 2.6 + rip * 24.0; float caustic = pow(0.5 + 0.5 * sin(q.x * 2.3 + sin(q.y * 2.9 + uTime * 0.8) * 1.5 + uTime * 0.5) * sin(q.y * 2.1 + sin(q.x * 2.4 - uTime * 0.6) * 1.4), 4.0);
+          vec3 bed = mix(vec3(0.10, 0.095, 0.07), vec3(0.34, 0.24, 0.13), smoothstep(0.3, 1.0, far)) * (0.8 + 0.9 * caustic) * mix(0.06, 1.0, uDay);
+          vec3 col = mix(bed, sky, clamp(fres * 1.15, 0.0, 0.94));
+          col += vec3(9.0, 7.6, 5.4) * uDay * pow(max(dot(normalize(reflect(-v, n)), uSun), 0.0), 900.0);
+          col *= 1.0 - 0.45 * smoothstep(0.93, 1.0, far);
+          gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` });
     const water = mesh(new THREE.CircleGeometry(1.62, 48), waterMat, 0, 2.86, 0, laver, "laver", false);
-    water.rotation.x = -Math.PI / 2;
+    water.rotation.x = -Math.PI / 2; pool.water = water;
   }
 
   // ---------- the tent ----------
   const coverings = layers.get("coverings");
   const veils = layers.get("veils");
-  const structure = new THREE.Group(); env.add(structure);
+  const structure = new THREE.Group(); env.add(structure); const roomWalls = [];
   {
     const wallMat = r => new THREE.MeshStandardMaterial({ map: rep(tex.goldBoard, r, 1), ...bump(nrm.board, r, 1, 1), metalness: 1, roughness: 0.4, envMap: shine, envMapIntensity: 0.5 });
     const north = mesh(new THREE.BoxGeometry(30.7, 9.5, 0.7), wallMat(20), -15.35, 5.25, -5.35, structure, "coverings");
     const south = mesh(new THREE.BoxGeometry(30.7, 9.5, 0.7), wallMat(20), -15.35, 5.25, 5.35, structure, "coverings");
     const west = mesh(new THREE.BoxGeometry(0.7, 9.5, 11.4), wallMat(7.5), -30.35, 5.25, 0, structure, "coverings");
-    occluders.push(north, south, west);
+    occluders.push(north, south, west); roomWalls.push(north, south, west);
     cutaway.push(south);
+    // the boards as Blender baked one (bake_boards.py): beaten gold with hammer marks, the lapped edges of the sheets
+    // with their nails, the wood's grain faint beneath, and the dark joint where each board meets the next
+    Promise.all(["color", "normal", "orm"].map((k, i) => bakedTexture(renderer, `goldboard-${k}.webp`, i === 0))).then(([map, normalMap, orm]) => {
+      for (const [wall, r] of [[north, 20], [south, 20], [west, 7.5]]) {
+        const tiled = t => { const c = t.clone(); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(r, 1); c.needsUpdate = true; return c; };
+        const m = wall.material;
+        m.map = tiled(map); m.normalMap = tiled(normalMap); m.normalScale.set(0.5, 0.5); m.roughnessMap = tiled(orm); m.roughness = 1;
+        m.aoMap = tiled(orm); m.aoMap.channel = 0; m.bumpMap = null;
+        // beaten gold spreads a lamp's light; polished smoother than this it throws back one white glare
+        m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = max(roughnessFactor, 0.5);"); };
+        m.customProgramCacheKey = () => "gold-wall"; m.needsUpdate = true;
+      }
+    }).catch(err => console.warn("baked boards not loaded", err));
     mesh(new THREE.BoxGeometry(30.7, 0.5, 0.8), M.silver, -15.35, 0.25, -5.35, structure);
     cutaway.push(mesh(new THREE.BoxGeometry(30.7, 0.5, 0.8), M.silver, -15.35, 0.25, 5.35, structure));
     mesh(new THREE.BoxGeometry(0.8, 0.5, 11.4), M.silver, -30.35, 0.25, 0, structure);
     const floor = mesh(new THREE.PlaneGeometry(30, 10), new THREE.MeshStandardMaterial({ map: rep(tex.sand, 3, 1), color: 0xc9b089, roughness: 1 }), -15, 0.05, 0, structure, null, false);
     floor.rotation.x = -Math.PI / 2;
     scannedSand(renderer, [floor.material], () => [10, 3.3]);
+    // the shade the walls and the furniture cast on the earth, baked in Blender (bake_floor.py): the lamps inside
+    // cast no shadows of their own, so it is laid over the floor and multiplied in
+    bakedTexture(renderer, "floor-orm.webp", false).then(t => {
+      const shadeMat = new THREE.MeshBasicMaterial({ map: t, blending: THREE.MultiplyBlending, transparent: true, premultipliedAlpha: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false });
+      shadeMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", "float occ = texture2D(map, vMapUv).r; occ = clamp((occ - 0.12) / 0.7, 0.0, 1.0); diffuseColor.rgb = vec3(0.25 + 0.75 * occ);"); };
+      const shade = new THREE.Mesh(new THREE.PlaneGeometry(30, 10), shadeMat);
+      shade.position.z = 0.012; shade.renderOrder = 1; floor.add(shade);
+    }).catch(err => console.warn("floor shade not loaded", err));
     for (const o of structure.children) if (o !== floor) peel.boards.push(o);
 
     // the inner linen curtain with cherubim, seen from inside as the ceiling
@@ -1350,10 +1640,10 @@ export function buildWorld({ renderer, scene, layers, register }) {
     //   and the upper walls, so from outside one sees the skins above, a band of red, and the black goats' hair below.
     // Each is built as a north side, a roof and a south side, so the side cutaway can lift the roof and the south side.
     const LAYERS = [
-      { name: "linen", off: 0.0, hem: 1.5, front: 0.5 },
-      { name: "goat", off: 0.07, hem: 0.25, front: 0.8 },
-      { name: "ram", off: 0.14, hem: 3.0, front: 0.66 },
-      { name: "tachash", off: 0.21, hem: 5.0, front: 0.58 }
+      { name: "linen", off: 0.0, hem: 1.0, front: 0.5, flare: 0.15 },
+      { name: "goat", off: 0.12, hem: 0.12, front: 0.64, flare: 0.6 },
+      { name: "ram", off: 0.24, hem: 0.1, front: 0.78, flare: 1.05 },
+      { name: "tachash", off: 0.36, hem: 0.08, front: 0.92, flare: 1.5 }
     ];
     const layerMat = {
       linen: new THREE.MeshStandardMaterial({ map: rep(tex.curtain, 9 / 4, 1), roughness: 0.9, side: THREE.DoubleSide }), // a curtain every four cubits
@@ -1361,17 +1651,21 @@ export function buildWorld({ renderer, scene, layers, register }) {
       ram: new THREE.MeshStandardMaterial({ color: 0x7a2418, roughness: 0.85, side: THREE.DoubleSide }),
       tachash: new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 0.9, side: THREE.DoubleSide })
     };
+    const sides = { linen: [], goat: [], ram: [], tachash: [] }, roofs = { linen: [], goat: [], ram: [], tachash: [] }, backs = { linen: [], goat: [], ram: [], tachash: [] };
     for (const [i, L] of LAYERS.entries()) {
       const m = layerMat[L.name];
-      const top = mesh(drape("roof", 1, L.off, L.hem, L.front), m, 0, 0, 0, coverings, "coverings");
-      occluders.push(top); cutaway.push(top); peel[L.name].push(top);
+      const top = mesh(drape("roof", 1, L.off, L.hem, L.front, L.flare), m, 0, 0, 0, coverings, "coverings");
+      coarseHits(top, drape("roof", 1, L.off, L.hem, L.front, L.flare, true));
+      occluders.push(top); cutaway.push(top); peel[L.name].push(top); roofs[L.name].push(top);
       for (const s of [-1, 1]) {
-        const side = mesh(drape("side", s, L.off, L.hem, L.front), m, 0, 0, 0, coverings, "coverings");
-        occluders.push(side); peel[L.name].push(side);
+        const side = mesh(drape("side", s, L.off, L.hem, L.front, L.flare), m, 0, 0, 0, coverings, "coverings");
+        coarseHits(side, drape("side", s, L.off, L.hem, L.front, L.flare, true));
+        occluders.push(side); peel[L.name].push(side); sides[L.name].push(side);
         if (s > 0) cutaway.push(side);
       }
-      const back = mesh(drape("back", 1, L.off, L.hem, L.front), m, 0, 0, 0, coverings, "coverings");
-      occluders.push(back); peel[L.name].push(back);
+      const back = mesh(drape("back", 1, L.off, L.hem, L.front, L.flare), m, 0, 0, 0, coverings, "coverings");
+      coarseHits(back, drape("back", 1, L.off, L.hem, L.front, L.flare, true));
+      occluders.push(back); peel[L.name].push(back); backs[L.name].push(back);
       // taking it apart lifts each covering clear of the one beneath, so all four can be seen at once
       for (const piece of peel[L.name]) exploded.push([piece, piece.position.y, i + 1]);
       for (const piece of peel[L.name]) if (piece !== top && piece !== ceil) hangsDown.add(piece);
@@ -1379,10 +1673,14 @@ export function buildWorld({ renderer, scene, layers, register }) {
     // the sixth goats' hair curtain, doubled over the forefront of the tent (26:9)
     const valance = mesh(new THREE.PlaneGeometry(12.1, 1.6), layerMat.goat, 0.82, 9.65, 0, coverings, "coverings"); valance.rotation.y = Math.PI / 2;
     cutaway.push(valance); peel.goat.push(valance); exploded.push([valance, valance.position.y, 2]); hangsDown.add(valance);
-    const pts = [];
-    for (let x = -29; x <= -1; x += 4) for (const s of [-1, 1]) pts.push(x, 0.9, s * 6.1, x, 0.05, s * 9.5);
-    const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-    const cords = new THREE.LineSegments(rg, M.rope); coverings.add(cords); peel.boards.push(cords); // the pins and cords of the tabernacle (Exodus 35:18)
+    // the pins and cords of the tabernacle (Exodus 35:18), from the outer skin out past its flared hem; one set
+    // a side, so the cutaway takes the near side's cords away along with the coverings they hold down
+    for (const s of [-1, 1]) {
+      const pts = [];
+      for (let x = -29; x <= -1; x += 4) pts.push([V(x, 2.0, s * 7.6), V(x, 0.12, s * 11)]);
+      const cords = cordsAndPins(pts, coverings); peel.boards.push(cords);
+      if (s > 0) cutaway.push(cords);
+    }
 
     // goats' hair from the baked tent cloth; the two skins as whole hides sewn edge to edge (make_hides.py)
     const textured = (files, m, rx, ry, normalScale, turn = 0) => Promise.all(files.map((f, i) => bakedTexture(renderer, f, i === 0))).then(([map, normalMap, orm]) => {
@@ -1393,6 +1691,21 @@ export function buildWorld({ renderer, scene, layers, register }) {
     textured(["goathair-color.webp", "goathair-normal.webp", "goathair-orm.webp"], layerMat.goat, 1.1, 1.1, 0.7, Math.PI / 2).then(() => layerMat.goat.color.setRGB(2.1, 1.9, 1.75)).catch(err => console.warn("goat hair not loaded", err)); // the curtains lie across the tent, so their seams do too
     textured(["ram-color.webp", "ram-normal.webp", "ram-orm.webp"], layerMat.ram, 1.4, 1.4, 0.6).catch(err => console.warn("ram skins not loaded", err));
     textured(["tachash-color.webp", "tachash-normal.webp", "tachash-orm.webp"], layerMat.tachash, 1.4, 1.4, 0.6).catch(err => console.warn("tachash skins not loaded", err));
+    // the sides as Blender baked them (bake_coverings.py): the folds that fall from the eaves, the cloth drawn out at
+    // each cord, and the shadow in every fold, as one picture over the whole side instead of a repeating tile
+    const bakedCover = (name, pieces, tint = null) => Promise.all(["color", "normal", "orm"].map((k, i) => bakedTexture(renderer, `cover-${name}-${k}.webp`, i === 0))).then(([map, normalMap, orm]) => {
+      for (const t of [map, normalMap, orm]) t.channel = 1;
+      const m = new THREE.MeshStandardMaterial({ map, normalMap, aoMap: orm, aoMapIntensity: 1, roughnessMap: orm, roughness: 1, side: THREE.DoubleSide });
+      if (tint) m.color.setRGB(...tint);
+      for (const p of pieces) p.material = m;
+    }).catch(err => console.warn(`${name} covering not loaded`, err));
+    bakedCover("tachash-side", sides.tachash);
+    bakedCover("ram-side", sides.ram);
+    bakedCover("goat-side", sides.goat, [2.1, 1.9, 1.75]); // the goats' hair is as dark as the tiled one, lifted the same way
+    bakedCover("tachash-roof", roofs.tachash);
+    bakedCover("tachash-back", backs.tachash);
+    bakedCover("ram-back", backs.ram);
+    bakedCover("goat-back", backs.goat, [2.1, 1.9, 1.75]);
 
     // five gilded pillars at the door on brass sockets, standing out at the front with the screen hung
     // behind them; four at the veil on silver, clear of its folds on the side of the Holy Place
@@ -1403,6 +1716,10 @@ export function buildWorld({ renderer, scene, layers, register }) {
   const door = splitCurtain(10, 9.5, M.screen(2), 0.14, 4.95, 0, 0.12, veils, "entranceVeil"); // inside the pillars
   peel.veils.push(veils);
   const veil = splitCurtain(10, 9.6, new THREE.MeshPhysicalMaterial({ map: tex.veil, ...bump(nrm.weave, 24, 48, 0.6), roughness: 0.85, sheen: 0.8, sheenRoughness: 0.6, sheenColor: 0xc9b8ff, side: THREE.DoubleSide }), -19.8, 4.95, 0, 0.1, veils, "innerVeil", gathered(5, 9.6, 9, 0.13).translate(2.5, 0, 0).scale(1.014, 1, 1)); // the halves lie over one another where they meet
+  { // the air within is nearly still: the veil barely stirs
+    const cloth = veil.halves[0].children[0].material, stir = blown({ material: cloth }, { span: 10, top: 4.8, tall: 9.6, belly: -0.05, ripple: 0.06 });
+    for (const m of veil.halves) castBlown(m.children[0], stir);
+  }
 
   // ---------- holy place ----------
   const flameSprite = tex.soft("rgba(255,240,200,1)", "rgba(255,140,40,.6)");
@@ -1420,16 +1737,30 @@ export function buildWorld({ renderer, scene, layers, register }) {
       for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.08, 12, 10), G, s * r * 0.707, 3.25 - r * 0.707, 0, lampstand, id);
     }
     const cup = new THREE.CylinderGeometry(0.13, 0.05, 0.2, 14);
-    const fmat = new THREE.SpriteMaterial({ map: flameSprite, color: new THREE.Color(5, 2.6, 1.1), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+    // one small oil flame: blue where it leaves the wick, a darker heart, then bright gold narrowing to a tip that sways
+    const lampFlameGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+    const lampFlame = k => new THREE.ShaderMaterial({ uniforms: { uTime: fireTime, uSeed: { value: k * 2.37 + 9 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; vec4 c = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); vec3 u = normalize((modelViewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); vec2 s = vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz));
+        c.xyz += vec3(1.0, 0.0, 0.0) * position.x * s.x + u * position.y * s.y; gl_Position = projectionMatrix * c; }`,
+      fragmentShader: `uniform float uTime, uSeed; varying vec2 vUv; void main() { float y = vUv.y, t = uTime + uSeed;
+        float sway = (sin(t * 2.1) * 0.5 + sin(t * 5.3 + uSeed) * 0.3 + sin(t * 9.7) * 0.12) * 0.22 * y * y, tall = 0.9 + 0.06 * sin(t * 3.7) + 0.03 * sin(t * 11.0);
+        float h = y / tall, x = (vUv.x - 0.5) * 2.0 - sway, w = 0.62 * pow(max(h, 0.0), 0.42) * pow(max(1.0 - h, 0.0), 0.72) * 1.35 + 0.001, r = abs(x) / w;
+        float body = (1.0 - smoothstep(0.55, 1.0, r)) * step(h, 1.0) * smoothstep(0.0, 0.05, h);
+        vec3 gold = mix(vec3(1.5, 0.58, 0.1), vec3(1.9, 1.12, 0.36), (1.0 - r) * smoothstep(0.12, 0.45, h)); gold = mix(gold, vec3(1.4, 0.42, 0.06), smoothstep(0.7, 1.0, h));
+        float heart = (1.0 - smoothstep(0.1, 0.6, r)) * (1.0 - smoothstep(0.1, 0.36, h)); gold = mix(gold, vec3(1.3, 0.55, 0.2), heart * 0.7);
+        vec3 c = mix(vec3(0.04, 0.1, 0.42), gold, smoothstep(0.03, 0.22, h)); gl_FragColor = vec4(c, body); }` });
     const halo = new THREE.SpriteMaterial({ map: flameSprite, color: new THREE.Color(0.9, 0.5, 0.2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.35 });
     for (let i = -3; i <= 3; i++) {
       mesh(cup, G, i * 0.36, 3.33, 0, lampstand, id);
-      const f = new THREE.Sprite(fmat); f.position.set(i * 0.36, 3.5, 0.04); f.scale.set(0.16, 0.3, 1); lampstand.add(f);
-      const h = new THREE.Sprite(halo); h.position.set(i * 0.36, 3.5, 0.04); h.scale.set(0.7, 0.7, 1); lampstand.add(h);
+      const f = new THREE.Mesh(lampFlameGeo, lampFlame(i)); f.position.set(i * 0.36, 3.4, 0.04); f.scale.set(0.15, 0.34, 1); lampstand.add(f);
+      const h = new THREE.Sprite(halo); h.position.set(i * 0.36, 3.52, 0.04); h.scale.set(0.62, 0.7, 1); lampstand.add(h);
       f.userData.seed = R() * 10; flames.push(f);
     }
   }
-  const lampLight = new THREE.PointLight(0xffb066, 11, 24, 1.6); lampLight.position.set(0, 4.2, -2.6); lampstand.add(lampLight);
+  const lampLight = new THREE.PointLight(0xffb066, 11, 24, 1.6); lampLight.position.set(0, 4.1, -2.0); lampstand.add(lampLight);
+  // the lamps throw the shadows of what stands in the room; nothing there moves much, so they are redrawn only now and then
+  lampLight.castShadow = true; lampLight.shadow.mapSize.set(1024, 1024); lampLight.shadow.radius = 5; lampLight.shadow.bias = -0.004; lampLight.shadow.normalBias = 0.03;
+  lampLight.shadow.camera.near = 0.35; lampLight.shadow.camera.far = 24; lampLight.shadow.autoUpdate = false; lampLight.color.set(0xffba76);
 
   const table = new THREE.Group(); table.position.set(-11, 0, -3.2); furniture.add(table); peel.holyFurniture.push(table);
   {
@@ -1473,8 +1804,9 @@ export function buildWorld({ renderer, scene, layers, register }) {
     const lump = new THREE.IcosahedronGeometry(0.062, 1), P = lump.attributes.position, v = new THREE.Vector3(), at = new THREE.Object3D();
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); v.multiplyScalar(1 + 0.26 * Math.sin(v.x * 95) * Math.sin(v.y * 110 + 1) * Math.sin(v.z * 88 + 2)); P.setXYZ(i, v.x, v.y * 0.8, v.z); }
     lump.computeVertexNormals();
-    [[0x2a2320, 0xff3a0c, 0.35, 34], [0x1c1310, 0xff4d12, 1.5, 30], [0x2a130a, 0xff7426, 3.0, 14]].forEach(([color, emissive, emissiveIntensity, n], k) => {
-      const set = new THREE.InstancedMesh(lump, new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity, roughness: 1, flatShading: true }), n);
+    const seams = seamsMap || (seamsMap = emberSeams()); // the heat shows in the cracks, not over the whole coal
+    [[0x2a2320, 0xff3a0c, 1.0, 34], [0x241a16, 0xff4d12, 3.6, 30], [0x331a10, 0xff6a20, 2.6, 14]].forEach(([color, emissive, emissiveIntensity, n], k) => {
+      const set = new THREE.InstancedMesh(lump, new THREE.MeshStandardMaterial({ color, emissive, emissiveMap: k < 2 ? seams : null, emissiveIntensity, roughness: 1 }), n);
       for (let i = 0; i < n; i++) {
         const t = R() * Math.PI * 2, d = Math.sqrt(R()) * [0.36, 0.31, 0.22][k];
         at.position.set(Math.cos(t) * d, 2.09 + (0.36 - d) * 0.16 + R() * 0.03, Math.sin(t) * d); at.rotation.set(R() * 6, R() * 6, R() * 6); at.scale.setScalar(0.7 + R() * 0.55); at.updateMatrix(); set.setMatrixAt(i, at.matrix);
@@ -1490,6 +1822,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
 
   // The lampstand, the table and the altar of incense, modelled in Blender with their almond cups,
   // knops and flowers, crowns, borders, horns and rings (sanctuary-blender/web/build_furniture.py).
+  const staves = []; let stavesIn = true;
   loadGLB("holy-furniture.glb").then(gltf => {
     const swap = (name, group, turn) => {
       const src = gltf.scene.getObjectByName(name);
@@ -1497,10 +1830,14 @@ export function buildWorld({ renderer, scene, layers, register }) {
       for (const o of [...group.children]) if (o.isMesh && o.material === M.goldIn) o.material = hidden;
       const m = mesh(src.geometry, M.goldIn, 0, 0, 0, group, name === "table" ? "shewbread" : name);
       m.rotation.y = turn;
+      // the staves are for the journey: they are drawn out while a priest serves (only the ark's stay in, Exodus 25:15)
+      const bars = gltf.scene.getObjectByName(`${name}-staves`);
+      if (bars) staves.push(mesh(bars.geometry, M.goldIn, 0, 0, 0, group, name === "table" ? "shewbread" : name));
     };
     swap("lampstand", lampstand, Math.PI); // the lamps give their light toward the table (Exodus 25:37)
     swap("table", table, 0);
     swap("incense", incense, 0);
+    for (const b of staves) b.visible = stavesIn;
   }).catch(err => console.warn("holy furniture not loaded", err));
 
   // ---------- most holy place ----------
@@ -1561,6 +1898,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
     });
     tables.castShadow = tables.receiveShadow = true; shade.renderOrder = 1;
     court.add(tables, shade);
+    crowd(tables, [[0, src.geometry], [24, thinned(src.geometry, 0.035)], [60, thinned(src.geometry, 0.09)]], { margin: 3 });
     // bowls and a knife lie ready on those that no story uses
     const bowl = new THREE.LatheGeometry([[0, 0], [0.1, 0], [0.17, 0.04], [0.23, 0.13], [0.245, 0.16], [0.232, 0.155], [0.16, 0.055], [0, 0.025]].map(([a, b]) => new THREE.Vector2(a, b)), 36);
     const metal = M.bronze.clone(); metal.side = THREE.DoubleSide; bronzeMats.push(metal);
@@ -1568,13 +1906,14 @@ export function buildWorld({ renderer, scene, layers, register }) {
       const b = new THREE.Mesh(bowl, metal); b.position.set(along[i] + dx, heightAt(along[i], line) + 0.03 + top + up, line + dz); b.castShadow = b.receiveShadow = true; court.add(b);
     }
   }).catch(err => console.warn("tables not loaded", err));
-  const shekinah = new THREE.PointLight(0xfff1d0, 7, 12, 1.6); shekinah.position.set(0, 5.4, 0); ark.add(shekinah);
+  const shekinah = new THREE.PointLight(0xfff1d0, 7, 16, 1.4); shekinah.position.set(0, 5.4, 0); ark.add(shekinah);
   // the Shekinah between the cherubim (Exodus 25:22): a bright core, a wide soft halo and a faint column of light
   const glowTex = tex.glow();
   const glory = (color, opacity, sx, sy, y) => {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity }));
     sp.position.set(0, y, 0); sp.scale.set(sx, sy, 1); sp.userData = { sx, sy, opacity }; ark.add(sp); return sp;
   };
+  let gloryDim = 1; // drawn back where a face is seen through it
   const gloryCore = glory(new THREE.Color(1.0, 0.92, 0.75), 0.7, 1.1, 1.1, 2.55); // bright, but not so bright that the cherubim vanish
   const gloryHalo = glory(new THREE.Color(0.95, 0.8, 0.55), 0.3, 5.2, 4.4, 2.7);
   const gloryColumn = glory(new THREE.Color(1.2, 1.05, 0.8), 0.45, 2.6, 9, 4.8);
@@ -1620,12 +1959,14 @@ export function buildWorld({ renderer, scene, layers, register }) {
       g.setIndex(idx);
     }
     g.computeVertexNormals();
-    const mat = new THREE.MeshStandardMaterial({ map: rep(tex.goat, 2, 1), ...bump(nrm.hair, 6, 3, 0.9), roughness: 1, side: THREE.DoubleSide });
+    const mat = new THREE.MeshStandardMaterial({ color: 0x6a5c50, map: rep(tex.goat, 2, 1), ...bump(nrm.hair, 6, 3, 0.9), roughness: 1, side: THREE.DoubleSide });
     // The camp as Numbers 2-3 orders it. The Levites pitch in a ring next to the court: Moses, Aaron
     // and his sons on the east before the entrance, the Gershonites west, the Kohathites south, the
     // Merarites north. Beyond them the twelve tribes camp in four groups of three, each tribe by its
     // own standard and every group facing the tabernacle. East is +x (the gate), south is +z.
     const tents = []; // [x, z, turn, tribe]
+    const campNight = { value: 0 }, campTime = { value: 0 };
+    updaters.push((dt, t) => { campTime.value = t; campNight.value = smooth(0.35, 0.95, nightSky.now); });
     const tribeTones = [];
     // side: unit vectors for "outward" (u) and "across" (v); tents stand in rows across the side
     const sides = {
@@ -1672,7 +2013,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
             const [x, z] = at(side, u, v);
             const h = hash(x * 0.37, z * 0.91);
             if (h < 0.06) continue; // a few gaps, as in any real camp
-            tents.push([x + (hash(z, x) - 0.5) * 1.2, z + (hash(x, z) - 0.5) * 1.2, turnOf(side) + (h - 0.5) * 0.08, tone]);
+            if (Math.hypot(x - 125.5, z - 13) < 6) continue; // the stories of the man of Judah are seen from this pitch
+            tents.push([x + (hash(z, x) - 0.5) * 1.8, z + (hash(x, z) - 0.5) * 1.8, turnOf(side) + (h - 0.5) * 0.24, tone]);
           }
         }
       });
@@ -1681,12 +2023,16 @@ export function buildWorld({ renderer, scene, layers, register }) {
     const leviteCount = tents.findIndex(t => t[3] >= 4);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
     const tentMeshes = [];
-    for (const [id, list] of [["levites", tents.slice(0, leviteCount)], ["camp", tents.slice(leviteCount)]]) {
+    const sizeOf = (x, z) => [6.3 + Math.pow(hash(x * 0.37, z * 0.91), 1.3) * 3.0, 4.1 + hash(x, z * 3) * 1.15, 5.0 + hash(z * 2, x) * 1.25];
+    const faced = (x, z) => hash(x * 11, z * 5) < 0.5; // half the tents are pitched the other way about
+    const halves = [];
+    for (const [id, list] of [["levites", tents.slice(0, leviteCount)], ["camp", tents.slice(leviteCount)]]) for (const turned of [false, true]) halves.push([id, list.filter(([x, z]) => faced(x, z) === turned), turned]);
+    for (const [id, list, turned] of halves) {
       const im = new THREE.InstancedMesh(g, mat, list.length);
       list.forEach(([x, z, turn, tone], i) => {
         const h = hash(x * 0.37, z * 0.91);
         q.setFromAxisAngle(V(0, 1, 0), turn);
-        s.set(7.9 + h * 1.1, 4.25 + hash(x, z * 3) * 0.6, 5.6 + hash(z * 2, x) * 0.7);
+        s.set(...sizeOf(x, z));
         p.set(x, heightAt(x, z) - 0.04, z);
         im.setMatrixAt(i, m4.compose(p, q, s));
         // each tribe's tents share a colour, a little lighter or darker from tent to tent
@@ -1703,12 +2049,44 @@ export function buildWorld({ renderer, scene, layers, register }) {
       camp.add(im);
       // the nearest tents in full; further ones wear the same cloth on a lighter shape
       const shapes = crowd(im, [[0, g], [75, g], [210, g]], { margin: 8 });
-      tentMeshes.push(shapes);
+      shapes.turned = turned; tentMeshes.push(shapes);
       for (const shape of shapes) register(id, shape);
     }
     // swap in the tent baked in Blender once it arrives; until then (or if it can't load) the simple one stands
     Promise.all([loadBaked(renderer, "tent"), loadShape("tent-mid"), loadShape("tent-far")]).then(([{ geometry, material }, mid, far]) => {
-      for (const shapes of tentMeshes) shapes.forEach((im, k) => { im.geometry = [geometry, mid, far][k]; im.material = material; });
+      // the same tent seen in a mirror
+      const mirror = g => { const c = g.clone(), p = c.attributes.position, n = c.attributes.normal, i = c.index.array;
+        for (let k = 0; k < p.count; k++) { p.setX(k, -p.getX(k)); n.setX(k, -n.getX(k)); }
+        for (let k = 0; k < i.length; k += 3) { const t = i[k]; i[k] = i[k + 1]; i[k + 1] = t; }
+        return c; };
+      const plain = [geometry, mid, far], other = plain.map(mirror);
+      // each leans and sags a little in its own way; some cloth is striped, some plain black or grey goats' hair;
+      // and after dark a lamp burns in some of them and shows through the weave
+      const pitch = sh => {
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
+            varying vec4 vOwn; varying vec3 vTent;
+            float own(vec2 p, float k) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + k) * 4375.8545); }`)
+          .replace("#include <begin_vertex>", `#include <begin_vertex>
+            vec2 spot = floor(instanceMatrix[3].xz * 4.0) * 0.25; vOwn = vec4(own(spot, 1.0), own(spot, 2.7), own(spot, 4.1), own(spot, 6.3)); vTent = position;
+            float up = max(transformed.y, 0.0);
+            transformed.y *= 1.0 + clamp(transformed.x, -0.5, 0.5) * (vOwn.x - 0.5) * 0.5;
+            transformed.y -= up * up * 0.13 * vOwn.y * (0.5 + 0.5 * sin(transformed.x * 11.0 + vOwn.z * 6.28));
+            transformed.x += up * up * (vOwn.z - 0.5) * 0.16; transformed.z += up * up * (vOwn.w - 0.5) * 0.14;`);
+      };
+      const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depth.onBeforeCompile = pitch;
+      material.onBeforeCompile = sh => {
+        pitch(sh); sh.uniforms.dark = campNight;
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vOwn; varying vec3 vTent; uniform float dark; vec3 cloth;")
+          .replace("#include <map_fragment>", `#include <map_fragment>
+            float wool = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)), bare = smoothstep(0.3, 0.75, vOwn.z) * 0.85;
+            vec3 hair = mix(vec3(1.05, 0.95, 0.86), vec3(1.5, 1.28, 1.0), step(0.8, vOwn.w)); // black, or faded by the sun
+            diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.052), vec3(wool), 0.55) * hair, bare);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.34, 0.25), 0.34 * (1.0 - smoothstep(0.0, 0.32, vTent.y))); // dust thrown up round the foot
+            cloth = diffuseColor.rgb;`)
+          .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+            totalEmissiveRadiance += dark * step(0.62, vOwn.y) * (cloth + 0.03) * vec3(1.0, 0.42, 0.12) * 1.5 * exp(-2.6 * length((vTent - vec3(0.12, 0.25, 0.0)) * vec3(1.6, 1.3, 1.0)));`);
+      };
+      for (const shapes of tentMeshes) shapes.forEach((im, k) => { im.geometry = (shapes.turned ? other : plain)[k]; im.material = material; im.customDepthMaterial = depth; });
       material.side = THREE.FrontSide; material.envMapIntensity = 1.5;
     }).catch(err => console.warn("baked tent not loaded", err));
     // where a tent meets the sand the ground is darker: shade the light from the sky can't reach
@@ -1720,6 +2098,651 @@ export function buildWorld({ renderer, scene, layers, register }) {
       });
       blobs.renderOrder = 1;
       camp.add(blobs);
+    }
+    // the people of the camp, about their day: some go to a neighbour's tent and stand talking at the door,
+    // some walk out to the avenue and toward the court and back (women with water jars on their heads),
+    // friends walk the streets together, some stand talking in twos and threes, and in many tents a family
+    // sits on the rug just inside the open front. One light figure of each kind, standing or seated
+    // (crowd_people.py), drawn many times, in more detail the nearer it is; the legs swing in the shader.
+    {
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const pick = a => a[Math.floor(rnd() * a.length)];
+      const dyes = ["#efe6d6", "#e8dcc4", "#d9c7a6", "#c9b08a", "#b89870", "#9c7a58", "#94735a", "#e9d9bd", "#a8806a", "#d0c2a8", "#9a7a5e", "#c2a27c", "#8a7260", "#b9a58e"];
+      const people = []; // { who, sit, path?, pos?, yaw, speed, rest, phase, side (lateral offset), dye, stripe, jar }
+      const person = (o) => { const who = o.who || (rnd() < 0.5 ? "woman" : "man"); people.push({ sit: false, side: 0, jar: false, phase: rnd() * 100, dye: pick(dyes), stripe: who === "man" && rnd() < 0.45, ...o, who }); return people[people.length - 1]; };
+      // a way as a list of points, measured along, with the ground under each
+      const way = pts => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return { pts, L, len: L[L.length - 1], hs: pts.map(([x, z]) => heightAt(x, z)) }; };
+      // each tribe's tent in its own arm's frame: where it is, which way it opens (toward the tabernacle) and along it
+      const homes = tents.map(([x, z, turn], i) => {
+        const fx = -Math.sin(turn), fz = -Math.cos(turn), ax = Math.cos(turn), az = -Math.sin(turn);
+        const arm = Math.abs(x) * 0.5 > Math.abs(z) ? (x > 0 ? "east" : "west") : (z > 0 ? "south" : "north"), sd = sides[arm];
+        return { x, z, fx, fz, ax, az, i, arm, u: x * sd.u[0] + z * sd.u[1], v: x * sd.v[0] + z * sd.v[1], levite: i < leviteCount };
+      });
+      const off = (h, f, a) => [h.x + h.fx * f + h.ax * a, h.z + h.fz * f + h.az * a];
+      const tribe = homes.filter(h => !h.levite);
+      const door = h => sizeOf(h.x, h.z)[2] * 0.55 + 0.75; // just outside the cloth
+      // No one walks through a tent. The roof's edge hangs lower than a man is tall, so people stand and call at the
+      // door and only sit inside; whoever is jostled against a tent, a fire or a woodpile is turned aside round it.
+      const CELLS = 12, solid = new Map(), solidAt = (x, z) => Math.floor(x / CELLS) * 4096 + Math.floor(z / CELLS);
+      const stand = o => { const r = o.r ?? Math.hypot(o.hw, o.hd), n = r + 1.6; const seenIn = new Set();
+        for (const a of [-n, 0, n]) for (const b of [-n, 0, n]) { const k = solidAt(o.x + a, o.z + b); if (seenIn.has(k)) continue; seenIn.add(k); const c = solid.get(k); if (c) c.push(o); else solid.set(k, [o]); } };
+      for (const h of homes) { const [w, , d] = sizeOf(h.x, h.z); stand({ x: h.x, z: h.z, fx: h.fx, fz: h.fz, ax: h.ax, az: h.az, hw: w * 0.54, hd: d * 0.55 }); }
+      const keepOut = (o, m) => {
+        let moved = false;
+        for (let pass = 0; pass < 5; pass++) {
+          const c = solid.get(solidAt(o.x, o.z)); if (!c) return moved;
+          let hit = false;
+          for (const e of c) {
+            const dx = o.x - e.x, dz = o.z - e.z;
+            if (e.r) { const d = Math.hypot(dx, dz), k = e.r + m - d; if (k > 1e-3) { const l = d || 1; o.x += dx / l * k; o.z += dz / l * k; hit = true; } continue; }
+            const la = dx * e.ax + dz * e.az, lf = dx * e.fx + dz * e.fz, pa = e.hw + m - Math.abs(la), pf = e.hd + m - Math.abs(lf);
+            if (pa <= 1e-3 || pf <= 1e-3) continue;
+            hit = true;
+            if (pass < 1 && pa < pf * 0.6) { const k = pa * Math.sign(la || 1); o.x += e.ax * k; o.z += e.az * k; } else { const k = pf * Math.sign(lf || 1); o.x += e.fx * k; o.z += e.fz * k; }
+          }
+          if (!hit) return moved; moved = true;
+        }
+        return moved;
+      };
+      // visiting a neighbour in the same row: out of the door, along the gap in front, to the other door
+      for (let n = 0; n < 70; n++) {
+        const A = pick(tribe), row = tribe.filter(h => h !== A && h.arm === A.arm && Math.abs(h.u - A.u) < 2.5 && Math.abs(h.v - A.v) < 40);
+        if (!row.length) continue;
+        const B = pick(row);
+        person({ path: way([off(A, door(A), 0.6), off(A, 4.3, 0.6), off(B, 4.3, -0.6), off(B, door(B), -0.6)]), speed: 2.1 + rnd() * 0.7, rest: [6 + rnd() * 14, 8 + rnd() * 22] });
+      }
+      // People walking together do not march in a rank: a friend beside, a little ahead or behind, and a third
+      // following the pair; each with a stride of their own.
+      const keepCompany = (first, n, o) => {
+        for (let k = 1; k <= n; k++) {
+          const third = k === 2;
+          person({ ...o, phase: first.phase, sideOf: first, gait: rnd() * 100,
+            side: third ? (rnd() - 0.5) * 0.7 : (rnd() < 0.5 ? 1 : -1) * (0.75 + rnd() * 0.35),
+            ahead: third ? -(1.3 + rnd() * 0.6) : (rnd() - 0.5) * 0.9 });
+        }
+      };
+      // out to the avenue and some way toward the court, and home again; sometimes with company
+      for (let n = 0; n < 50; n++) {
+        const A = pick(tribe), sd = sides[A.arm], av = Math.sign(A.v) * (5.6 + rnd() * 1.6); // the middle of the avenue is left to the flocks
+        const g = off(A, 4.2, 0), gu = g[0] * sd.u[0] + g[1] * sd.u[1];
+        const end = Math.max(sd.near + 70, gu - 25 - rnd() * 70);
+        const P = (u, v) => at(sd, u, v);
+        const path = way([off(A, door(A), 0), g, P(gu, av), P(end, av)]);
+        const speed = 2.0 + rnd() * 0.8, rest = [8 + rnd() * 20, 10 + rnd() * 25], company = rnd() < 0.35 ? (rnd() < 0.2 ? 2 : 1) : 0;
+        const first = person({ path, speed, rest });
+        keepCompany(first, company, { path, speed, rest });
+      }
+      // friends walking the cross streets and the avenues together
+      for (let n = 0; n < 20; n++) {
+        const sd = sides[pick(Object.keys(sides))], [v0, v1] = pick(blocks), r = pick([6, 12, 18]);
+        const u = sd.near + 92 - sd.near + r * 8.6 + Math.floor(r / 6) * 6 - 7.3 - 2.1, a = v0 + rnd() * (v1 - v0 - 25); // the inner side of the street: the flocks take the outer
+        const path = way([at(sd, u, a), at(sd, u, a + 20 + rnd() * 25)]), speed = 1.9 + rnd() * 0.6, rest = [5 + rnd() * 10, 5 + rnd() * 10];
+        const first = person({ path, speed, rest });
+        keepCompany(first, rnd() < 0.2 ? 2 : 1, { path, speed, rest });
+      }
+      // standing in twos and threes in the street, talking
+      for (let n = 0; n < 20; n++) {
+        const A = pick(tribe), c0 = off(A, 4.3, (rnd() - 0.5) * 4), k = 2 + Math.floor(rnd() * 2), a0 = rnd() * 6.3;
+        for (let j = 0; j < k; j++) { const t = a0 + j * 6.283 / k, x = c0[0] + Math.cos(t) * 0.85, z = c0[1] + Math.sin(t) * 0.85; person({ pos: [x, heightAt(x, z), z], yaw: Math.atan2(c0[0] - x, c0[1] - z) + (rnd() - 0.5) * 0.5, speed: 0 }); }
+      }
+      // families seated on the rug just inside the open front of their tents
+      for (const h of homes) {
+        if (hash(h.x * 1.7, h.z * 2.3) > (h.levite ? 0.2 : 0.13)) continue;
+        const m0 = off(h, 1.0, (hash(h.z, h.x) - 0.5) * 2.4), k = 2 + Math.floor(hash(h.x * 3, h.z) * 3), a0 = hash(h.z * 5, h.x) * 6.3;
+        for (let j = 0; j < k; j++) {
+          const t = a0 + j * 6.283 / k + (rnd() - 0.5) * 0.4, x = m0[0] + (h.ax * Math.cos(t) + h.fx * Math.sin(t)) * 1.05, z = m0[1] + (h.az * Math.cos(t) + h.fz * Math.sin(t)) * 1.05;
+          person({ sit: true, pos: [x, heightAt(x, z) + 0.05, z], yaw: Math.atan2(m0[0] - x, m0[1] - z), speed: 0 });
+        }
+      }
+      // the flocks and herds: every morning the shepherds drive the sheep and goats, and the herdsmen the cattle,
+      // out of the camp by its streets to the pasture beyond, let them graze there a while and bring them home;
+      // further out other flocks are already grazing, a shepherd standing by with his staff
+      const herds = [], beasts = [];
+      for (const f of people) f.jar = false; // a jar on the head wants a raised hand to steady it, which these figures cannot give
+      const coats = {
+        goat: ["#2a2420", "#3a2e26", "#1e1a18", "#4a3a2e", "#6a5442", "#2a2420", "#c8bca8"],
+        sheep: ["#e8dfcf", "#ddd2bd", "#cfc2a8", "#e2d6c0", "#b9a78c", "#8c735a"],
+        ox: ["#6b4a33", "#5a3a26", "#8a6a4c", "#3a2a20", "#a08060", "#4a3a30", "#7a5a40"]
+      };
+      const herdOf = (kind, n, path, speed, rest, spread) => {
+        const h = { path, speed, rest, phase: rnd() * 100 };
+        for (let i = 0; i < n; i++) {
+          const r = Math.sqrt(rnd()) * spread, a = rnd() * 6.283;
+          beasts.push({ kind: kind === "flock" ? (rnd() < 0.55 ? "sheep" : "goat") : "ox", herd: h, path, speed, rest, phase: h.phase,
+            ahead: 1.5 + rnd() * spread * 1.6, side: (rnd() - 0.5) * spread * 0.9, scatter: [Math.cos(a) * r * 2.2, Math.sin(a) * r * 2.2], turn: rnd() * 6.283, step: rnd() * 6.283 });
+        }
+        for (const b of beasts.slice(-n)) { b.dye = pick(coats[b.kind]); b.room = b.kind === "ox" ? 1.3 : 0.6; }
+        // the shepherd walks behind, sometimes with a boy or another herdsman beside
+        person({ who: "man", path, speed, rest, phase: h.phase, ahead: -2.5, side: 0.4, staff: true, scatter: [spread * 0.8, -spread * 0.5] });
+        if (rnd() < 0.4) person({ path, speed, rest, phase: h.phase, ahead: -1.5, side: -1.6, staff: rnd() < 0.5, scatter: [-spread * 0.9, spread * 0.4] });
+        herds.push(h);
+      };
+      for (const [name, sd] of Object.entries(sides)) {
+        const P = (u, v) => at(sd, u, v);
+        // driven out: from beside the tents, along a cross street to the street between two tribes (or the camp's edge),
+        // and out along it past the last tents to the pasture
+        for (let n = 0; n < 5; n++) {
+          const [v0, v1] = pick(blocks), r = pick([6, 12, 18]), ucs = 92 + r * 8.6 + Math.floor(r / 6) * 6 - 7.3 + 1.1;
+          // the tribes' blocks stand almost tent to tent, so the way out is the avenue down the middle of the arm or the camp's outer edge
+          const vs = v0 + 6 + rnd() * (v1 - v0 - 12), vx = v0 < 0 && v1 > 0 ? 0 : Math.sign(vs) * 93;
+          const uo = 285 + rnd() * 45, kind = rnd() < 0.7 ? "flock" : "herd";
+          const path = way([P(ucs, vs), P(ucs, vx), P(uo, vx), P(uo + 12, vx + (rnd() - 0.5) * 20)]);
+          herdOf(kind, kind === "flock" ? 12 + Math.floor(rnd() * 16) : 3 + Math.floor(rnd() * 5), path, kind === "flock" ? 1.5 + rnd() * 0.4 : 1.3 + rnd() * 0.3, [20 + rnd() * 30, 50 + rnd() * 60], kind === "flock" ? 3.2 : 2.4);
+        }
+        // already at pasture, grazing slowly forward
+        for (let n = 0; n < 4; n++) {
+          const u = 300 + rnd() * 70, v = (rnd() - 0.5) * 170, a = rnd() * 6.283, kind = rnd() < 0.75 ? "flock" : "herd";
+          const p0 = P(u, v), p1 = [p0[0] + Math.cos(a) * 9, p0[1] + Math.sin(a) * 9];
+          herdOf(kind, kind === "flock" ? 18 + Math.floor(rnd() * 18) : 5 + Math.floor(rnd() * 6), way([p0, p1]), 0.45, [60 + rnd() * 60, 60 + rnd() * 60], kind === "flock" ? 4.5 : 3.5);
+        }
+      }
+      // ---------- the things of daily life ----------
+      // Cooking fires with their smoke, and by each tent what a household keeps at hand: jars, firewood, sacks of grain,
+      // a millstone, cloaks hung out to air, a goat or two on a tether. Nothing stands in a path, a tent or another thing.
+      {
+        const luck = mulberry(4207), some = a => a[Math.floor(luck() * a.length)];
+        const walks = [];
+        for (const f of people) if (f.path) for (let i = 1; i < f.path.pts.length; i++) walks.push([...f.path.pts[i - 1], ...f.path.pts[i], 0.75 + Math.abs(f.side || 0)]);
+        for (const h of herds) for (let i = 1; i < h.path.pts.length; i++) walks.push([...h.path.pts[i - 1], ...h.path.pts[i], 2.0]);
+        const taken = people.filter(f => f.pos).map(f => [f.pos[0], f.pos[2], 0.7]);
+        for (const [name, sd] of Object.entries(sides)) { taken.push([...at(sd, 104, 0), 1]); for (const [v0, v1] of blocks) taken.push([...at(sd, 84, (v0 + v1) / 2), 1]); }
+        // what stands or passes near each patch of ground, so a place is tested against its neighbours only
+        const PATCH = 12, patch = (x, z) => Math.floor(x / PATCH) * 4096 + Math.floor(z / PATCH), nearHomes = new Map(), nearWalks = new Map(), none = [];
+        const mark = (map, o, x0, z0, x1, z1) => { for (let a = Math.floor(x0 / PATCH); a <= Math.floor(x1 / PATCH); a++) for (let b = Math.floor(z0 / PATCH); b <= Math.floor(z1 / PATCH); b++) { const k = a * 4096 + b, c = map.get(k); if (c) c.push(o); else map.set(k, [o]); } };
+        for (const h of homes) mark(nearHomes, h, h.x - 9, h.z - 9, h.x + 9, h.z + 9);
+        for (const s2 of walks) { const g = s2[4] + 2.5; mark(nearWalks, s2, Math.min(s2[0], s2[2]) - g, Math.min(s2[1], s2[3]) - g, Math.max(s2[0], s2[2]) + g, Math.max(s2[1], s2[3]) + g); }
+        const nearThings = new Map(); let filed = 0;
+        const free = (x, z, r) => {
+          const here = patch(x, z);
+          for (const h of nearHomes.get(here) || none) {
+            const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > 80) continue;
+            const [w, , d] = sizeOf(h.x, h.z);
+            if (Math.abs(dx * h.ax + dz * h.az) < w / 2 + r && Math.abs(dx * h.fx + dz * h.fz) < d / 2 + r) return false;
+          }
+          for (const [x0, z0, x1, z1, wide] of nearWalks.get(here) || none) {
+            const ux = x1 - x0, uz = z1 - z0, k = Math.min(1, Math.max(0, ((x - x0) * ux + (z - z0) * uz) / (ux * ux + uz * uz || 1)));
+            if (Math.hypot(x - x0 - ux * k, z - z0 - uz * k) < wide + r) return false;
+          }
+          for (; filed < taken.length; filed++) { const e = taken[filed], g = e[2] + 2.5; mark(nearThings, e, e[0] - g, e[1] - g, e[0] + g, e[1] + g); }
+          for (const [a, b, s2] of nearThings.get(here) || none) if (Math.hypot(x - a, z - b) < s2 + r) return false;
+          return true;
+        };
+        // several shapes joined into one, each part with its own colour; `sway` lets a part move on the wind
+        const join = parts => {
+          const out = { position: [], normal: [], color: [], uv: [] }, n3 = new THREE.Matrix3(), col = new THREE.Color(), mm = new THREE.Matrix4();
+          for (const { g, tint, at: [x, y, z] = [0, 0, 0], turn = [0, 0, 0], size = 1, sway } of parts) {
+            const u = g.index ? g.toNonIndexed() : g, k = u.attributes.position.count, pv = new THREE.Vector3(), sz = Array.isArray(size) ? size : [size, size, size];
+            mm.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn)), new THREE.Vector3(...sz)); n3.getNormalMatrix(mm); col.set(tint);
+            for (let i = 0; i < k; i++) {
+              pv.fromBufferAttribute(u.attributes.position, i).applyMatrix4(mm); out.position.push(pv.x, pv.y, pv.z);
+              const low = 0.72 + 0.28 * Math.min(1, Math.max(0, pv.y / 0.5)); // darker where it sits on the ground
+              const own = u.attributes.color ? [u.attributes.color.getX(i), u.attributes.color.getY(i), u.attributes.color.getZ(i)] : [1, 1, 1], e = 0.9 + 0.2 * hash(pv.x * 9, pv.z * 9 + pv.y * 5);
+              out.color.push(col.r * own[0] * low * e, col.g * own[1] * low * e, col.b * own[2] * low * e);
+              pv.fromBufferAttribute(u.attributes.normal, i).applyMatrix3(n3).normalize(); out.normal.push(pv.x, pv.y, pv.z);
+              out.uv.push(sway ? sway(u.attributes.uv.getY(i)) : 0, 0);
+            }
+          }
+          const g = new THREE.BufferGeometry();
+          for (const [k, n] of [["position", 3], ["normal", 3], ["color", 3], ["uv", 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(out[k], n));
+          return g;
+        };
+        const lathe = (pts, n = 12) => new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), n);
+        const rod = (r0, r1, l, n = 6) => new THREE.CylinderGeometry(r0, r1, l, n);
+        const jar = lathe([[0, 0], [0.17, 0.02], [0.33, 0.25], [0.38, 0.5], [0.3, 0.8], [0.14, 0.98], [0.15, 1.12], [0.2, 1.16], [0.13, 1.14], [0.1, 0.98], [0, 0.9]], 14);
+        const basket = lathe([[0, 0], [0.32, 0.01], [0.42, 0.18], [0.46, 0.42], [0.43, 0.44], [0.38, 0.2], [0, 0.16]], 12);
+        const sack = new THREE.SphereGeometry(0.5, 10, 8); { const p = sack.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = y > 0.2 ? 1 - (y - 0.2) * 1.7 : 1 + 0.1 * Math.sin(x * 14 + z * 9); p.setXYZ(i, x * k, Math.max(y, -0.34) * 1.25, z * k); } sack.computeVertexNormals(); }
+        const log = (x, y, z, yaw, l, r = 0.085, tint = "#6d5238") => ({ g: rod(r * 0.8, r, l), tint, at: [x, y, z], turn: [Math.PI / 2, yaw, 0] });
+        const pebble = [makeRock(11, 1), makeRock(12, 1), makeRock(13, 1)];
+        const ring = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283, d = 0.72 + 0.06 * Math.sin(i * 5); return { g: pebble[i % 3], tint: "#b5aaa0", at: [Math.cos(a) * d, 0.1, Math.sin(a) * d], turn: [0, i * 2.1, 0], size: [0.2 + 0.05 * Math.sin(i * 3), 0.17, 0.18] }; });
+        const embers = [log(0, 0.15, 0, 0.3, 1.05, 0.08, "#231a15"), log(0.1, 0.2, 0.05, 1.5, 1.0, 0.07, "#2b201a"), log(-0.05, 0.27, 0, 2.5, 0.95, 0.07, "#1f1814")];
+        const pot = lathe([[0, 0], [0.22, 0.02], [0.38, 0.2], [0.4, 0.38], [0.28, 0.56], [0.31, 0.64], [0.26, 0.62], [0.22, 0.5], [0, 0.46]], 14);
+        const cloak = (w, h, x, y, tint) => ({ g: new THREE.PlaneGeometry(w, h, 8, 5), tint, at: [x, y - h / 2, 0.03], sway: v => 1 - v });
+        const line = a => [{ g: rod(0.05, 0.07, 4.3), tint: "#5d4631", at: [-1.9, 2.1, 0], turn: [0, 0, 0.05] }, { g: rod(0.05, 0.07, 4.2), tint: "#6a5038", at: [1.9, 2.05, 0], turn: [0.04, 0, -0.04] }, { g: rod(0.018, 0.018, 3.85, 4), tint: "#a08a66", at: [0, 3.9, 0], turn: [0, 0, Math.PI / 2] }, ...a];
+        const kits = {
+          fire: [join([...ring, ...embers]), 0.005], kettle: [join([...ring, ...embers, { g: pot, tint: "#3a2c24", at: [0, 0.38, 0], size: 1.1 }]), 0.005],
+          jars: [join([{ g: jar, tint: "#94704a" }, { g: jar, tint: "#7d5f40", at: [0.74, 0, 0.18], size: 0.82 }, { g: jar, tint: "#a88a5c", at: [0.28, 0.2, 0.7], size: 0.6, turn: [1.35, 0.5, 0] }]), 0.005],
+          wood: [join([0, 1, 2, 3, 4].map(i => log(i * 0.17 - 0.34, 0.09, 0, 0.04 * Math.sin(i * 7), 1.5 + 0.2 * Math.sin(i * 4))).concat([0, 1, 2, 3].map(i => log(i * 0.17 - 0.26, 0.24, 0.05, 0.1 * Math.sin(i * 5), 1.4, 0.08, "#7d6045")), [0, 1].map(i => log(i * 0.2 - 0.1, 0.38, 0, 0.3 * i - 0.1, 1.3, 0.08, "#5c442f")))), 0.005],
+          sacks: [join([{ g: sack, tint: "#b79c74", at: [0, 0.4, 0], size: 1.05 }, { g: sack, tint: "#9c8260", at: [0.9, 0.34, 0.2], size: 0.9, turn: [0, 1, 0.12] }, { g: basket, tint: "#b08a55", at: [0.45, 0, 0.95] }]), 0.005],
+          mill: [join([{ g: pebble[0], tint: "#c9c0b4", at: [0, 0.16, 0], size: [0.62, 0.2, 0.4] }, { g: pebble[1], tint: "#a89e94", at: [0.05, 0.36, 0], size: [0.16, 0.1, 0.34] }, { g: basket, tint: "#a37c49", at: [0.95, 0, 0.1], size: 0.85 }, { g: basket, tint: "#c19c66", at: [0.5, 0, -0.75], size: 0.65 }]), 0.005],
+          cloaks: [join(line([cloak(1.25, 2.1, -0.95, 3.9, "#b9a380"), cloak(0.9, 1.5, 0.25, 3.9, "#7c3b2c"), cloak(0.85, 1.9, 1.25, 3.9, "#dcd0b6")])), 0.004],
+          rugs: [join(line([cloak(1.7, 1.7, -0.8, 3.9, "#5b3a2c"), cloak(1.35, 2.2, 0.95, 3.9, "#39506b")])), 0.004]
+        };
+        const places = Object.fromEntries(Object.keys(kits).map(k => [k, []])), hearths = [];
+        const put = (kind, x, z, yaw, size = 1, r = 0.7) => { places[kind].push([x, z, yaw, size]); taken.push([x, z, r]); };
+        for (const h of homes) {
+          const [w, , d] = sizeOf(h.x, h.z), front = d / 2, yaw = Math.atan2(h.fx, h.fz);
+          // a fire before the door where there is room, the household round it
+          if (luck() < (h.levite ? 0.4 : 0.3)) for (let k = 0; k < 5; k++) {
+            const [x, z] = off(h, front + 1.5 + luck() * 3.2, (luck() - 0.5) * 7);
+            if (!free(x, z, 1.3)) continue;
+            put(luck() < 0.5 ? "kettle" : "fire", x, z, luck() * 6.3, 0.9 + luck() * 0.3, 1.1); hearths.push([x, heightAt(x, z), z, luck()]);
+            const a0 = luck() * 6.3, n = luck() < 0.75 ? 1 + Math.floor(luck() * 3) : 0;
+            for (let j = 0; j < n; j++) { const a = a0 + j * 1.5 + luck() * 0.4, sx = x + Math.cos(a) * 1.75, sz = z + Math.sin(a) * 1.75; if (free(sx, sz, 0.35)) { person({ sit: true, pos: [sx, heightAt(sx, sz), sz], yaw: Math.atan2(x - sx, z - sz), speed: 0 }); taken.push([sx, sz, 0.6]); } }
+            break;
+          }
+          // things set down by the door and along the sides
+          for (let j = 0, n = Math.floor(luck() * 3.4); j < n; j++) for (let k = 0; k < 3; k++) {
+            const side = luck() < 0.5 ? -1 : 1, [x, z] = luck() < 0.65 ? off(h, front + 0.75, side * (w * 0.5 - 0.3 - luck() * 1.2)) : off(h, (luck() - 0.5) * d * 0.8, side * (w / 2 + 0.8));
+            if (!free(x, z, 0.55)) continue;
+            put(some(["jars", "jars", "wood", "wood", "sacks", "mill"]), x, z, yaw + (luck() - 0.5) * 2, 0.8 + luck() * 0.35); break;
+          }
+          if (luck() < 0.14) for (let k = 0; k < 4; k++) {
+            const [x, z] = off(h, front + 1.6 + luck() * 4, (luck() - 0.5) * 9), t = yaw + (luck() - 0.5) * 0.7;
+            if (!free(x, z, 0.7) || !free(x + Math.cos(t) * 1.9, z - Math.sin(t) * 1.9, 0.3) || !free(x - Math.cos(t) * 1.9, z + Math.sin(t) * 1.9, 0.3)) continue;
+            put(luck() < 0.6 ? "cloaks" : "rugs", x, z, t, 0.92 + luck() * 0.16, 2.0); break;
+          }
+          if (luck() < 0.1) for (let k = 0; k < 4; k++) {
+            const [x, z] = off(h, front + 1.4 + luck() * 4, (luck() - 0.5) * 8); if (!free(x, z, 0.9)) continue;
+            const kind = luck() < 0.65 ? "goat" : "sheep";
+            beasts.push({ kind, pos: [x, heightAt(x, z), z], yaw: luck() * 6.3, speed: 0, phase: luck() * 100, step: luck() * 6.3, dye: some(coats[kind]), room: 0.6 }); taken.push([x, z, 1]); break;
+          }
+        }
+        // By day the front cloth of some tents is let out and propped on poles for shade, as desert people still do: only
+        // where no one walks, stands or has set anything down, and not where a story is told.
+        {
+          const shades = [];
+          for (const h of homes) {
+            if (hash(h.x * 2.9, h.z * 1.3) > 0.62 || Math.hypot(h.x - 131, h.z - 8) < 22 || (h.levite && h.x > 50)) continue;
+            const [w, tall, d] = sizeOf(h.x, h.z), reach = 1.9 + hash(h.z, h.x * 3) * 0.7; let open_ = true;
+            for (let a = -w / 2; a <= w / 2 + 0.01 && open_; a += w / 6) for (const f of [0.5, 1.2, reach + 0.1]) { const [x, z] = off(h, d / 2 + f, a); if (!free(x, z, 0.32)) { open_ = false; break; } }
+            if (open_) shades.push([h, w, tall, d, reach]);
+            // goats drift in out of the sun and stand about at the open side
+            if (open_ && hash(h.z * 1.9, h.x * 2.3) < 0.4) for (let k = 0, n = 1 + Math.floor(hash(h.x, h.z * 7) * 3); k < n; k++) {
+              const [x, z] = off(h, d / 2 + reach * 0.55 + hash(k * 5 + h.x, h.z) * 1.6, w * (k === 0 ? -0.26 : k === 1 ? 0.24 : 0.02) + hash(h.z, k * 3) * 0.5); if (!free(x, z, 0.6)) continue;
+              const r = hash(x * 3, z * 7); beasts.push({ kind: "goat", pos: [x, heightAt(x, z), z], yaw: hash(z, x) * 6.3, speed: 0, phase: r * 100, step: r * 6.3, dye: coats.goat[Math.floor(hash(x * 13, z) * coats.goat.length)], room: 0.6 }); taken.push([x, z, 1]);
+            }
+          }
+          // unit space: x along the tent, z out from its front edge (0 to 1), y in cubits
+          const nx = 18, nz = 8, pos = [], uv = [], idx = [];
+          for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+            const x = i / nx - 0.5, k = j / nz, slack = Math.pow(Math.abs(Math.sin(x * Math.PI * 2)), 0.8); // held up by three props, the middle and both ends, and slack between
+            pos.push(x * (1 - 0.03 * k), k * (0.17 + 0.07 * (1 - Math.abs(x) * 2)) - 0.05 * Math.sin(Math.PI * k) - 0.1 * slack * k * k, k); uv.push(0.01 + 0.98 * (x + 0.5), 0.02 + 0.16 * k);
+          }
+          const w1 = nx + 1; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * w1 + i; idx.push(a, a + w1, a + 1, a + 1, a + w1, a + w1 + 1); }
+          const cloth = new THREE.BufferGeometry(); cloth.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); cloth.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); cloth.setIndex(idx); cloth.computeVertexNormals();
+          const clothMat = new THREE.MeshStandardMaterial({ color: 0x6a5c50, roughness: 1, side: THREE.DoubleSide, envMapIntensity: 1.5 });
+          Promise.all([bakedTexture(renderer, "tent-color.webp", true), bakedTexture(renderer, "tent-normal.webp", false)]).then(([map, normalMap]) => { Object.assign(clothMat, { map, normalMap }); clothMat.color.set(0xffffff); clothMat.needsUpdate = true; }).catch(() => {});
+          const awn = new THREE.InstancedMesh(cloth, clothMat, shades.length), propWood = new THREE.MeshStandardMaterial({ color: 0x6b5138, roughness: 0.9 });
+          const props = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055, 0.07, 1, 6), propWood, shades.length * 3), stays = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 4), propWood, shades.length * 3);
+          const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), upY = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+          const rodBetween = (im, i, a, b) => { const dir = new THREE.Vector3().subVectors(b, a), l = dir.length(); im.setMatrixAt(i, M4.compose(new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5), Q.setFromUnitVectors(upY, dir.normalize()), new THREE.Vector3(1, l, 1))); };
+          shades.forEach(([h, w, tall, d, reach], i) => {
+            const y = heightAt(h.x, h.z) - 0.04, [ex, ez] = off(h, d / 2 - 0.06, 0), eave = tall * 0.685;
+            awn.setMatrixAt(i, M4.compose(new THREE.Vector3(ex, y + eave, ez), Q.setFromAxisAngle(upY, Math.atan2(h.fx, h.fz)), new THREE.Vector3(w * 0.99, tall, reach)));
+            const tone = 0.75 + hash(h.x * 7, h.z) * 0.6; awn.setColorAt(i, col.setRGB(tone * 1.06, tone, tone * 0.92));
+            for (const k of [-1, 0, 1]) {
+              const a = k * w * 0.47, rise = tall * (k ? 0.17 + 0.07 * 0.06 : 0.24), [x, z] = off(h, d / 2 + reach - 0.1, a), [gx, gz] = off(h, d / 2 + reach + 0.95, a * 1.06);
+              const head = new THREE.Vector3(x, y + eave + rise + 0.05, z);
+              rodBetween(props, i * 3 + k + 1, new THREE.Vector3(x, heightAt(x, z) - 0.1, z), head);
+              rodBetween(stays, i * 3 + k + 1, new THREE.Vector3(gx, heightAt(gx, gz), gz), head);
+              stand({ x, z, r: 0.2 });
+            }
+          });
+          for (const im of [awn, props]) im.castShadow = im.receiveShadow = true;
+          for (const im of [awn, props, stays]) { im.raycast = () => {}; camp.add(im); crowd(im, undefined, { margin: 4 }); }
+        }
+        for (const [kind, list] of Object.entries(places)) for (const [x, z, yaw, size] of list) {
+          if (kind === "cloaks" || kind === "rugs") for (const k of [-1.6, -0.55, 0.55, 1.6]) stand({ x: x + Math.cos(yaw) * k * size, z: z - Math.sin(yaw) * k * size, r: 0.45 });
+          else stand({ x, z, r: kind === "fire" || kind === "kettle" ? 0.95 * size : 0.6 * size });
+        }
+        const kitMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, side: THREE.DoubleSide });
+        kitMat.onBeforeCompile = sh => {
+          sh.uniforms.wind = campTime;
+          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float wind;").replace("#include <begin_vertex>", `#include <begin_vertex>
+            float at1 = wind * 1.9 + instanceMatrix[3].x * 0.6 + position.x * 1.3;
+            transformed.z += uv.x * uv.x * (0.3 + 0.28 * sin(at1) + 0.1 * sin(at1 * 2.3 + 1.0)) + uv.x * 0.07 * sin(position.x * 9.0);`);
+        };
+        kitMat.defines = { USE_UV: "" };
+        for (const [kind, [geo, smallest]] of Object.entries(kits)) {
+          const list = places[kind]; if (!list.length) continue;
+          const im = new THREE.InstancedMesh(geo, kitMat, list.length);
+          list.forEach(([x, z, yaw, size], i) => {
+            im.setMatrixAt(i, m4.compose(p.set(x, heightAt(x, z), z), q.setFromAxisAngle(V(0, 1, 0), yaw), s.setScalar(size)));
+            im.setColorAt(i, c.setRGB(0.78 + luck() * 0.42, 0.78 + luck() * 0.38, 0.78 + luck() * 0.34));
+          });
+          im.castShadow = im.receiveShadow = true; camp.add(im); crowd(im, undefined, { margin: 3, smallest });
+        }
+        // ash and soot on the sand about each fire, and after dark the light it throws there
+        const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+        const spread = (material, size, lift, order) => {
+          const im = new THREE.InstancedMesh(flat, material, hearths.length);
+          hearths.forEach(([x, y, z, k], i) => im.setMatrixAt(i, m4.compose(p.set(x, y + lift, z), q.setFromAxisAngle(V(0, 1, 0), k * 6.3), s.set(size, 1, size))));
+          im.renderOrder = order; im.frustumCulled = false; camp.add(im); return im;
+        };
+        spread(new THREE.MeshBasicMaterial({ map: contactTex(renderer), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, color: 0x15100d }), 3.4, 0.07, 1);
+        const lit = spread(new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, blending: THREE.AdditiveBlending, color: 0xff7a2a, fog: false }), 13, 0.12, 2);
+        const warm = new THREE.Color(1, 0.5, 0.2);
+        updaters.push((dt, t) => { lit.visible = campNight.value > 0.02; lit.material.color.copy(warm).multiplyScalar(campNight.value * (0.36 + 0.05 * Math.sin(t * 9) + 0.04 * Math.sin(t * 14.3))); });
+        // the flames, and a thread of smoke going up and off on the wind
+        const square = (n, each) => {
+          const g = new THREE.InstancedBufferGeometry(), a = new Float32Array(hearths.length * n * 4);
+          g.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+          hearths.forEach(([x, y, z, k], i) => { for (let j = 0; j < n; j++) a.set([x, y, z, each(k, j)], (i * n + j) * 4); });
+          g.setAttribute("place", new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = hearths.length * n; return g;
+        };
+        trackAsset(new THREE.TextureLoader().loadAsync(assetURL("fire-sheet.webp"))).then(sheet => {
+          sheet.generateMipmaps = false; sheet.minFilter = THREE.LinearFilter;
+          const f = new THREE.Mesh(square(1, k => k), new THREE.ShaderMaterial({
+            uniforms: { uTime: campTime, dark: campNight, sheet: { value: sheet } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+            blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+            vertexShader: `attribute vec4 place; varying vec2 vUv; varying float vOwn; void main() {
+              vUv = vec2(position.x + 0.5, position.y); vOwn = place.w; vec2 to = normalize(cameraPosition.xz - place.xz + 0.001);
+              vec3 w = place.xyz + vec3(to.y, 0.0, -to.x) * position.x * 1.7 + vec3(0.0, 0.12 + position.y * (1.35 + 0.7 * place.w), 0.0);
+              gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }`,
+            fragmentShader: `uniform float uTime, dark; uniform sampler2D sheet; varying vec2 vUv; varying float vOwn;
+              vec3 frame(float n, vec2 p) { n = mod(n, 36.0); vec3 s = texture2D(sheet, (vec2(mod(n, 6.0), 5.0 - floor(n / 6.0)) + p) / 6.0).rgb; return s * s; }
+              void main() { vec2 p = clamp(vUv, 0.012, 0.988); float t = uTime * 12.0 + vOwn * 36.0, n = floor(t);
+                vec3 c = mix(frame(n, p), frame(n + 1.0, p), fract(t)) * smoothstep(0.03, 0.2, vUv.y);
+                gl_FragColor = vec4((c * vec3(3.0, 3.4, 3.0) + vec3(0.5, 0.4, 0.2) * pow(c.r, 2.5)) * mix(0.8, 1.0, dark), clamp(c.r * 0.7, 0.0, 0.55));
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+              }` }));
+          f.frustumCulled = false; f.renderOrder = 4; camp.add(f);
+        }).catch(err => console.warn("camp fires not loaded", err));
+        // one ribbon of smoke to a fire, turned to the eye and broken up by drifting noise
+        const ribbon = new THREE.InstancedBufferGeometry(), rp = [], ri = [], RISE = 14;
+        for (let i = 0; i <= RISE; i++) { rp.push(-1, i / RISE, 0, 1, i / RISE, 0); if (i < RISE) ri.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2); }
+        ribbon.setAttribute("position", new THREE.Float32BufferAttribute(rp, 3)); ribbon.setIndex(ri);
+        ribbon.setAttribute("place", new THREE.InstancedBufferAttribute(new Float32Array(hearths.flat()), 4)); ribbon.instanceCount = hearths.length;
+        const smoke = new THREE.Mesh(ribbon, new THREE.ShaderMaterial({
+          uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime: campTime, dark: campNight }, transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
+          vertexShader: `attribute vec4 place; uniform float uTime; varying vec2 vAt; varying float vOwn, vNear;
+            #include <common>
+            #include <fog_pars_vertex>
+            vec3 way(float k) { float own = place.w * 40.0, t = uTime;
+              return place.xyz + vec3(0.0, 0.9 + k * 17.0, 0.0) + vec3(0.85, 0.0, 0.5) * pow(k, 1.5) * (8.0 + 3.0 * sin(own + t * 0.11))
+                + vec3(sin(k * 8.0 - t * 0.9 + own), 0.0, cos(k * 6.5 - t * 0.75 + own * 1.7)) * k * 0.8; }
+            void main() {
+              float k = position.y; vec3 w = way(k), up = normalize(way(k + 0.02) - w), side = normalize(cross(up, cameraPosition - w));
+              vAt = vec2(position.x, k); vOwn = place.w * 17.0;
+              vec4 mvPosition = viewMatrix * vec4(w + side * position.x * (0.22 + 2.1 * pow(k, 0.8)), 1.0);
+              vNear = smoothstep(3.0, 11.0, -mvPosition.z);
+              gl_Position = projectionMatrix * mvPosition;
+              #include <fog_vertex>
+            }`,
+          fragmentShader: `uniform float dark, uTime; varying vec2 vAt; varying float vOwn, vNear;
+            #include <common>
+            #include <fog_pars_fragment>
+            float hh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float nn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hh(i), hh(i + vec2(1, 0)), f.x), mix(hh(i + vec2(0, 1)), hh(i + vec2(1, 1)), f.x), f.y); }
+            void main() {
+              float k = clamp(vAt.y, 0.0, 1.0); vec2 p = vec2(vAt.x * (0.7 + 1.1 * k) + vOwn, k * 9.0 - uTime * 0.62 + vOwn * 3.0);
+              float n = nn(p) * 0.55 + nn(p * 2.3 + 7.0) * 0.3 + nn(p * 4.9) * 0.15;
+              float x = vAt.x + (nn(vec2(vOwn, k * 5.0 - uTime * 0.5)) - 0.5) * 0.7;
+              float edge = max(0.0, 1.0 - x * x * 1.9); edge *= max(0.0, 1.0 - vAt.x * vAt.x);
+              float a = edge * smoothstep(0.22 + 0.2 * k, 0.8, n + 0.22 * (1.0 - k)) * smoothstep(0.0, 0.07, k) * pow(1.0 - k, 1.2) * 0.42 * vNear;
+              if (a < 0.004) discard;
+              gl_FragColor = vec4(mix(vec3(0.66, 0.66, 0.68), vec3(0.018, 0.02, 0.028) + vec3(0.42, 0.15, 0.04) * exp(-k * 8.0), dark), a);
+              #include <tonemapping_fragment>
+              #include <colorspace_fragment>
+              #include <fog_fragment>
+            }` }));
+        smoke.frustumCulled = false; smoke.renderOrder = 6; camp.add(smoke);
+        console.info("camp life", hearths.length, Object.entries(places).map(([k, l]) => k + " " + l.length).join(", "));
+      }
+      // each walk is bent round whatever stands in it, so no one has to be turned aside on the way
+      const bent = new Map();
+      for (const f of people) if (f.path) {
+        if (!bent.has(f.path)) {
+          const { pts } = f.path, fine = [pts[0]];
+          for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.2)); for (let k = 1; k <= n; k++) fine.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }
+          const clear = q => { const o = { x: q[0], z: q[1] }; keepOut(o, 0.8); return [o.x, o.z]; };
+          let way2 = fine.map(clear);
+          for (let k = 0; k < 4; k++) way2 = way2.map((q, i) => !i || i === way2.length - 1 ? q : clear([(way2[i - 1][0] + q[0] * 2 + way2[i + 1][0]) / 4, (way2[i - 1][1] + q[1] * 2 + way2[i + 1][1]) / 4]));
+          bent.set(f.path, way(way2));
+        }
+        f.path = bent.get(f.path);
+        if (f.path.shut ??= f.path.pts.some(q => keepOut({ x: q[0], z: q[1] }, 0.3))) f.lost = true; // a way with no way through
+      }
+      for (const f of people) if (f.pos && !f.sit) { const o = { x: f.pos[0], z: f.pos[2] }; if (keepOut(o, 0.62)) { f.pos = [o.x, heightAt(o.x, o.z), o.z]; f.lost = keepOut(o, 0.5); } }
+      const still = people.filter(f => f.pos && !f.sit && !f.lost);
+      still.forEach((f, i) => { if (still.some((e, j) => j < i && !e.lost && Math.hypot(e.pos[0] - f.pos[0], e.pos[2] - f.pos[2]) < 0.95)) f.lost = true; });
+      for (let i = people.length - 1; i >= 0; i--) if (people[i].lost) people.splice(i, 1); // no room for them there
+      // what the camera sees this frame, shared by the people and the beasts; only they are drawn
+      const UP = new THREE.Vector3(0, 1, 0), viewBox = new THREE.Frustum(), viewM = new THREE.Matrix4(), viewS = new THREE.Sphere();
+      let seeing = false;
+      const crowdView = (camera, eye) => {
+        seeing = !!camera; if (!camera) return;
+        camera.updateMatrixWorld(); eye.setFromMatrixPosition(camera.matrixWorld);
+        viewBox.setFromProjectionMatrix(viewM.copy(camera.matrixWorld).invert().premultiply(camera.projectionMatrix));
+      };
+      const inCrowdView = (x, y, z, r) => { if (!seeing) return true; viewS.center.set(x, y, z); viewS.radius = r; return viewBox.intersectsSphere(viewS); };
+      // where a walker is at time t: out, a rest there, back, a rest at home
+      // Near the eye, people and beasts give way to one another: a walker steps round a flock, and the sheep part
+      // round a man. Each side files where it stood this frame in a coarse grid; the other reads it and is eased aside.
+      const CELL = 3, NEAR = 90 * 90, beastGrid = new Map();
+      let peopleGrid = new Map(), peopleNext = new Map(); // read last frame's while this frame's is filed
+      const fileIn = (grid, o) => { const k = Math.floor(o.x / CELL) * 8192 + Math.floor(o.z / CELL); const c = grid.get(k); if (c) c.push(o); else grid.set(k, [o]); };
+      const giveWay = (o, grid, reach, most, dt, kx = "ox", kz = "oz") => {
+        let px = 0, pz = 0;
+        const cx = Math.floor(o.x / CELL), cz = Math.floor(o.z / CELL);
+        for (let a = cx - 1; a <= cx + 1; a++) for (let b = cz - 1; b <= cz + 1; b++) {
+          const c = grid.get(a * 8192 + b); if (!c) continue;
+          for (const e of c) {
+            if (e === o || (e.path && e.path === o.path && e.phase === o.phase)) continue; // oneself, and one's own company
+            const r = reach + (e.room || 0), dx = o.x - e.x, dz = o.z - e.z, d2 = dx * dx + dz * dz;
+            if (d2 >= r * r || d2 < 1e-6) continue;
+            const d = Math.sqrt(d2), k = (r - d) / d; px += dx * k; pz += dz * k;
+          }
+        }
+        const l = Math.hypot(px, pz); if (l > most) { px *= most / l; pz *= most / l; }
+        const ease = Math.min(1, dt * 3);
+        o[kx] = (o[kx] || 0) + (px - (o[kx] || 0)) * ease; o[kz] = (o[kz] || 0) + (pz - (o[kz] || 0)) * ease;
+      };
+      const placeOf = (f, t, out) => {
+        const w = f.path, [r0, r1] = f.rest, cyc = 2 * w.len / f.speed + r0 + r1;
+        let q2 = (t + f.phase * 13) % cyc, d, back = false, moving = true;
+        if (q2 < w.len / f.speed) d = q2 * f.speed;
+        else if ((q2 -= w.len / f.speed) < r1) { d = w.len; moving = false; }
+        else if ((q2 -= r1) < w.len / f.speed) { d = w.len - q2 * f.speed; back = true; }
+        else { q2 -= w.len / f.speed; d = 0; moving = false; back = true; }
+        const at2 = dd => { dd = Math.min(w.len, Math.max(0, dd)); let i = 1; while (i < w.L.length - 1 && w.L[i] < dd) i++; const k = (dd - w.L[i - 1]) / (w.L[i] - w.L[i - 1] || 1); return [w.pts[i - 1][0] + (w.pts[i][0] - w.pts[i - 1][0]) * k, w.hs[i - 1] + (w.hs[i] - w.hs[i - 1]) * k, w.pts[i - 1][1] + (w.pts[i][1] - w.pts[i - 1][1]) * k]; };
+        // ahead of (or behind) the middle of a flock, and spread out over the ground while it rests
+        let spreadK = 0;
+        if (!moving) { const into = back ? q2 : q2, left = (back ? r0 : r1) - q2; spreadK = Math.min(1, into / 9, left / 9); spreadK = spreadK * spreadK * (3 - 2 * spreadK); }
+        if (f.ahead) d = Math.min(w.len, Math.max(0, d + (back ? -f.ahead : f.ahead)));
+        const here = at2(d), ahead = at2(d + (back ? -0.8 : 0.8)), behind = at2(d - (back ? -0.8 : 0.8));
+        let hx = ahead[0] - behind[0], hz = ahead[2] - behind[2];
+        if (Math.hypot(hx, hz) < 1e-3) { const e = at2(back ? 0.8 : w.len - 0.8); hx = (back ? -1 : 1) * (w.pts[back ? 1 : w.pts.length - 1][0] - w.pts[back ? 0 : w.pts.length - 2][0]); hz = (back ? -1 : 1) * (w.pts[back ? 1 : w.pts.length - 1][1] - w.pts[back ? 0 : w.pts.length - 2][1]); }
+        const l = Math.hypot(hx, hz) || 1;
+        out.x = here[0] + (hz / l) * f.side; out.y = here[1]; out.z = here[2] - (hx / l) * f.side;
+        out.yaw = Math.atan2(hx, hz); out.moving = moving;
+        if (spreadK > 0 && f.scatter) {
+          const k = back ? 0.35 : 1; // folded close by the tents at home, spread wide at pasture
+          // the ground where it ends up, found once for each end
+          const hs = f.restY || (f.restY = []), e = back ? 0 : 1;
+          if (hs[e] === undefined) hs[e] = heightAt(out.x + f.scatter[0] * k, out.z + f.scatter[1] * k) - here[1];
+          out.x += f.scatter[0] * spreadK * k; out.z += f.scatter[1] * spreadK * k; out.y += hs[e] * spreadK;
+          if (f.turn !== undefined) out.yaw += (f.turn + Math.sin(t * 0.05 + f.step) * 0.8 - out.yaw) * spreadK; // each grazing its own way
+        }
+      };
+      loadGLB("crowd-people.glb").then(gltf => {
+        const shapes = {};
+        gltf.scene.traverse(o => { if (o.isMesh) shapes[o.name] = o.geometry; });
+        const gait = { value: 0 }, eye = new THREE.Vector3(), here = {};
+        for (const g of new Set(Object.values(shapes))) {
+          // painted in sRGB and stored as 16-bit; the scene works in linear floats
+          const col = g.attributes.color, lin = new Float32Array(col.count * 4);
+          for (let i = 0; i < col.count; i++) { lin[i * 4] = Math.pow(col.getX(i), 2.2); lin[i * 4 + 1] = Math.pow(col.getY(i), 2.2); lin[i * 4 + 2] = Math.pow(col.getZ(i), 2.2); lin[i * 4 + 3] = col.getW(i); }
+          g.setAttribute("color", new THREE.BufferAttribute(lin, 4));
+        }
+        const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+        m.onBeforeCompile = sh => {
+          sh.uniforms.uGait = gait;
+          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aDye; attribute vec3 aStep; uniform float uGait; varying vec3 vBody; varying float vStripe;")
+            .replace("#include <color_vertex>", `#include <color_vertex>
+              // the dye keeps its hue, but no cloth goes darker than a mid tone: a woman's mantle covers her head to foot,
+              // and a deep dye on all of it reads from a little way off as a black shape
+              float dl = dot(aDye, vec3(0.3, 0.59, 0.11));
+              vec3 tint = aDye / max(dl, 0.001) * clamp(dl * 1.25, 0.34, 1.0);
+              vColor.rgb = mix(vColor.rgb * 1.3, vColor.rgb * tint, vColor.a); // skin (no dye) lifted out of the hood's shadow
+              vBody = position; vStripe = aStep.z * step(0.9, vColor.a);`)
+            .replace("#include <begin_vertex>", `#include <begin_vertex>
+              float ph = uGait * aStep.y * 2.2 + aStep.x, moving = step(0.01, aStep.y);
+              float leg = smoothstep(1.9, 0.2, transformed.y) * sign(transformed.x);
+              transformed.z += moving * sin(ph) * leg * 0.42; // the stride, under the robe
+              transformed.z += moving * sin(ph) * clamp((3.2 - transformed.y) / 1.4, 0.0, 1.0) * step(1.7, transformed.y) * smoothstep(0.62, 0.8, abs(transformed.x)) * -sign(transformed.x) * 0.3; // the arms swing against the legs
+              transformed.y += moving * abs(cos(ph)) * 0.06;
+              // at rest no one is quite still: a slow sway, a turn of the head and shoulders as they talk
+              float idle = (1.0 - moving) * smoothstep(0.9, 3.6, transformed.y);
+              transformed.x += idle * sin(uGait * 0.7 + aStep.x) * 0.05;
+              transformed.z += idle * sin(uGait * 0.43 + aStep.x * 1.7) * 0.04 * transformed.x;`);
+          // the woollen mantles: some plain, some woven in broad dark stripes, as desert weavers still make them
+          sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBody; varying float vStripe;")
+            .replace("#include <color_fragment>", `#include <color_fragment>
+              float band = smoothstep(0.42, 0.5, abs(fract(vBody.x * 1.15 + 0.25) - 0.5) * 2.0);
+              diffuseColor.rgb *= 1.0 - vStripe * band * 0.45;`)
+            // light thrown up from the sunlit sand, so a figure with its back to the sun is not a silhouette
+            .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n reflectedLight.indirectDiffuse += diffuseColor.rgb * 0.07;");
+        };
+        // a clay water jar for the women who carry one on the head
+        const jarGeo = new THREE.LatheGeometry([[0, 0], [0.16, 0.02], [0.3, 0.2], [0.33, 0.38], [0.24, 0.6], [0.12, 0.72], [0.13, 0.82], [0.16, 0.85], [0, 0.85]].map(([r, y]) => new THREE.Vector2(r, y)), 12);
+        const jarCount = people.filter(f => f.jar).length;
+        const jars = new THREE.InstancedMesh(jarGeo, new THREE.MeshStandardMaterial({ color: 0xa8653e, roughness: 0.9 }), Math.max(1, jarCount));
+        jars.frustumCulled = false; jars.count = 0; camp.add(jars);
+        // the shepherds' staffs, held upright beside them
+        const staffGeo = new THREE.CylinderGeometry(0.045, 0.06, 4.6, 5).translate(0, 2.3, 0);
+        const staffs = new THREE.InstancedMesh(staffGeo, new THREE.MeshStandardMaterial({ color: 0x5a4430, roughness: 0.9 }), Math.max(1, people.filter(f => f.staff).length));
+        staffs.frustumCulled = false; staffs.count = 0; camp.add(staffs);
+        // every kind and fineness gets its own batch, as big as the people who could ever be in it
+        const batches = {};
+        const kinds = { man: people.filter(f => f.who === "man" && !f.sit).length, woman: people.filter(f => f.who === "woman" && !f.sit).length, "man-sit": people.filter(f => f.who === "man" && f.sit).length, "woman-sit": people.filter(f => f.who === "woman" && f.sit).length };
+        for (const [kind, size] of Object.entries(kinds)) for (const lod of kind.endsWith("sit") ? ["", "-far"] : ["", "-mid", "-far"]) {
+          const g = shapes[kind + lod] || shapes[kind]; if (!g || !size) continue;
+          const geo = g.clone(); // its own per-person attributes, so the same shape can serve two batches
+          geo.setAttribute("aDye", new THREE.InstancedBufferAttribute(new Float32Array(size * 3), 3));
+          geo.setAttribute("aStep", new THREE.InstancedBufferAttribute(new Float32Array(size * 3), 3));
+          const im = new THREE.InstancedMesh(geo, m, size); im.frustumCulled = false; im.receiveShadow = true; im.count = 0;
+          camp.add(im); batches[kind + lod] = im;
+        }
+        for (const f of people) { c.set(f.dye); f.rgb = [c.r, c.g, c.b]; }
+        for (const f of people) if (!f.path) { [f.x, f.y, f.z] = f.pos; f.moving = false; }
+        const list = Object.values(batches), staffTurn = new THREE.Euler();
+        let frame = 0;
+        updaters.push((dt, t, camera) => {
+          gait.value = t;
+          if (!camp.visible) return;
+          crowdView(camera, eye);
+          for (const im of list) im.count = 0;
+          jars.count = 0; staffs.count = 0; frame++;
+          peopleNext.clear();
+          for (let i = 0; i < people.length; i++) {
+            const f = people[i];
+            // a walker far off is moved four times a second, one near by every frame; those seated never move
+            if (f.path) {
+              const far = f.x === undefined || (f.x - eye.x) ** 2 + (f.z - eye.z) ** 2 > 70 * 70;
+              if (!far || (frame + i) % 4 === 0 || f.x === undefined) {
+                const x0 = f.x, z0 = f.z;
+                placeOf(f, t, here); f.x = here.x; f.y = here.y; f.z = here.z; f.yaw = here.yaw; f.moving = here.moving;
+                if (!far) {
+                  giveWay(f, beastGrid, 0.75, 4, dt); giveWay(f, peopleGrid, 1.1, 1.6, dt, "px", "pz");
+                  f.x += f.ox + f.px; f.z += f.oz + f.pz; f.y = heightAt(f.x, f.z);
+                }
+                else f.ox = f.oz = f.px = f.pz = 0;
+                if (keepOut(f, 0.62)) f.y = heightAt(f.x, f.z);
+                // a step is never longer than a quick pace, as when a friend crosses to the other side on turning back
+                if (!far) { const dx = f.x - x0, dz = f.z - z0, l = Math.hypot(dx, dz), most = 4.2 * dt; if (l > most && l < 4) { f.x = x0 + dx / l * most; f.z = z0 + dz / l * most; f.y = heightAt(f.x, f.z); } }
+              }
+            }
+            if (f.x !== undefined && (f.x - eye.x) ** 2 + (f.z - eye.z) ** 2 < NEAR) fileIn(peopleNext, f);
+            const x = f.x, y = f.y, z = f.z, yaw = f.yaw;
+            if (!inCrowdView(x, y + 2, z, 2.6)) continue; // off the screen: not drawn at all
+            const d2 = (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2;
+            const kind = f.sit ? f.who + "-sit" : f.who, lod = f.sit ? (d2 < 45 * 45 ? "" : "-far") : d2 < 24 * 24 ? "" : d2 < 65 * 65 ? "-mid" : "-far";
+            const im = batches[kind + lod] || batches[kind]; if (!im) continue;
+            const j = im.count++;
+            q.setFromAxisAngle(UP, yaw);
+            im.setMatrixAt(j, m4.compose(p.set(x, y, z), q, s.set(1, 1, 1)));
+            const dye = im.geometry.attributes.aDye.array, st = im.geometry.attributes.aStep.array;
+            dye[j * 3] = f.rgb[0]; dye[j * 3 + 1] = f.rgb[1]; dye[j * 3 + 2] = f.rgb[2];
+            st[j * 3] = f.gait ?? f.phase; st[j * 3 + 1] = f.moving ? f.speed : 0; st[j * 3 + 2] = f.stripe ? 1 : 0;
+            if (f.jar) jars.setMatrixAt(jars.count++, m4.compose(p.set(x, y + 3.98, z), q, s.set(1, 1, 1)));
+            if (f.staff) { const sx = Math.cos(yaw) * 0.85, sz = -Math.sin(yaw) * 0.85; q.setFromEuler(staffTurn.set(0.08, yaw, -0.06)); staffs.setMatrixAt(staffs.count++, m4.compose(p.set(x + sx + Math.sin(yaw) * 0.3, y, z + sz + Math.cos(yaw) * 0.3), q, s.set(1, 1, 1))); }
+          }
+          for (const im of list) { if (!im.count) continue; im.instanceMatrix.needsUpdate = true; im.geometry.attributes.aDye.needsUpdate = true; im.geometry.attributes.aStep.needsUpdate = true; }
+          jars.instanceMatrix.needsUpdate = true; staffs.instanceMatrix.needsUpdate = true;
+          [peopleGrid, peopleNext] = [peopleNext, peopleGrid];
+        });
+        console.info("camp people", people.length, kinds);
+      }).catch(err => console.warn("camp people not loaded", err));
+      // the flocks and herds themselves (crowd_animals.py): the coat's light and shade baked in Blender, its colour
+      // given here beast by beast; the legs step in the shader, two diagonal pairs at a time
+      loadGLB("crowd-animals.glb").then(gltf => {
+        const shapes = {};
+        gltf.scene.traverse(o => { if (o.isMesh) shapes[o.name] = o.geometry; });
+        const LEGS = { ox: 1.55, goat: 1.05, sheep: 0.95 };
+        for (const g of new Set(Object.values(shapes))) {
+          const col = g.attributes.color, lin = new Float32Array(col.count * 4);
+          let sum = 0, n = 0;
+          for (let i = 0; i < col.count; i++) { const l = Math.pow(col.getX(i), 2.2); lin.set([l, Math.pow(col.getY(i), 2.2), Math.pow(col.getZ(i), 2.2), col.getW(i)], i * 4); if (col.getW(i) > 0.5) { sum += l; n++; } }
+          // the coat's shading only: its average comes to one, so the colour given is the colour seen
+          for (let i = 0; i < col.count; i++) if (lin[i * 4 + 3] > 0.5) for (let k = 0; k < 3; k++) lin[i * 4 + k] /= (sum / Math.max(1, n));
+          g.setAttribute("color", new THREE.BufferAttribute(lin, 4));
+        }
+        const gait = { value: 0 }, eye = new THREE.Vector3(), here = {};
+        const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+        m.onBeforeCompile = sh => {
+          sh.uniforms.uGait = gait;
+          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aDye; attribute vec3 aStep; uniform float uGait;")
+            .replace("#include <color_vertex>", "#include <color_vertex>\n vColor.rgb = mix(vColor.rgb, vColor.rgb * aDye, vColor.a);")
+            .replace("#include <begin_vertex>", `#include <begin_vertex>
+              float legTop = aStep.z, ph = uGait * aStep.y * 3.4 + aStep.x, moving = step(0.01, aStep.y);
+              float leg = clamp((legTop - transformed.y) / legTop, 0.0, 1.0) * sign(transformed.x) * sign(transformed.z);
+              transformed.z += moving * sin(ph) * leg * legTop * 0.38;
+              transformed.y += moving * abs(cos(ph)) * 0.04 * legTop;
+              // grazing: the head goes down to the ground now and then and comes up again
+              float front = smoothstep(0.25, 0.55, transformed.z / (legTop * 2.6));
+              float graze = (1.0 - moving) * smoothstep(-0.2, 0.6, sin(uGait * 0.21 + aStep.x * 3.0));
+              transformed.y -= graze * front * (transformed.y - legTop * 0.15) * 0.55;
+              transformed.z += graze * front * legTop * 0.25;`);
+        };
+        const batches = {};
+        for (const kind of ["ox", "goat", "sheep"]) {
+          const size = beasts.filter(b => b.kind === kind).length;
+          for (const lod of ["", "-far"]) {
+            const g0 = shapes[kind + lod] || shapes[kind]; if (!g0 || !size) continue;
+            const geo = g0.clone();
+            geo.setAttribute("aDye", new THREE.InstancedBufferAttribute(new Float32Array(size * 3), 3));
+            geo.setAttribute("aStep", new THREE.InstancedBufferAttribute(new Float32Array(size * 3), 3));
+            const im = new THREE.InstancedMesh(geo, m, size); im.frustumCulled = false; im.receiveShadow = true; im.count = 0;
+            camp.add(im); batches[kind + lod] = im;
+          }
+        }
+        for (const b of beasts) { c.set(b.dye); b.rgb = [c.r, c.g, c.b]; if (b.pos) { [b.x, b.y, b.z] = b.pos; b.moving = false; } }
+        const list = Object.values(batches);
+        let frame = 0;
+        updaters.push((dt, t, camera) => {
+          gait.value = t;
+          if (!camp.visible) return;
+          crowdView(camera, eye);
+          for (const im of list) im.count = 0;
+          frame++;
+          beastGrid.clear();
+          for (let i = 0; i < beasts.length; i++) {
+            const b = beasts[i];
+            const far = b.x === undefined || (b.x - eye.x) ** 2 + (b.z - eye.z) ** 2 > 70 * 70;
+            if (b.path && (!far || (frame + i) % 4 === 0 || b.x === undefined)) {
+              placeOf(b, t, here); b.x = here.x; b.y = here.y; b.z = here.z; b.yaw = here.yaw; b.moving = here.moving;
+              if (!far) { giveWay(b, peopleGrid, b.kind === "ox" ? 1.5 : 1.05, 2.2, dt); b.x += b.ox; b.z += b.oz; b.y = heightAt(b.x, b.z); }
+              else b.ox = b.oz = 0;
+              if (keepOut(b, b.kind === "ox" ? 1.2 : 0.85)) b.y = heightAt(b.x, b.z);
+            }
+            if ((b.x - eye.x) ** 2 + (b.z - eye.z) ** 2 < NEAR) fileIn(beastGrid, b);
+            if (!inCrowdView(b.x, b.y + 1, b.z, 2.6)) continue;
+            const d2 = (b.x - eye.x) ** 2 + (b.z - eye.z) ** 2;
+            const im = batches[b.kind + (d2 < 40 * 40 ? "" : "-far")] || batches[b.kind]; if (!im) continue;
+            const j = im.count++;
+            q.setFromAxisAngle(UP, b.yaw);
+            im.setMatrixAt(j, m4.compose(p.set(b.x, b.y, b.z), q, s.set(1, 1, 1)));
+            const dye = im.geometry.attributes.aDye.array, st = im.geometry.attributes.aStep.array;
+            dye[j * 3] = b.rgb[0]; dye[j * 3 + 1] = b.rgb[1]; dye[j * 3 + 2] = b.rgb[2];
+            st[j * 3] = b.step; st[j * 3 + 1] = b.moving ? b.speed : 0; st[j * 3 + 2] = LEGS[b.kind];
+          }
+          for (const im of list) { if (!im.count) continue; im.instanceMatrix.needsUpdate = true; im.geometry.attributes.aDye.needsUpdate = true; im.geometry.attributes.aStep.needsUpdate = true; }
+        });
+        console.info("camp beasts", beasts.length);
+      }).catch(err => console.warn("camp animals not loaded", err));
     }
     // a standard over each group of three (Judah, Reuben, Ephraim, Dan) at the head of its avenue,
     // and an ensign over each tribe (Numbers 2:2)
@@ -1750,6 +2773,8 @@ export function buildWorld({ renderer, scene, layers, register }) {
       m.customProgramCacheKey = () => `flag-${long}`;
       return m;
     };
+    // the leading tribe pitches in the middle, behind its group's standard, with the other two on either side of it
+    const ensigns = { east: ["issachar", "judah", "zebulun"], south: ["simeon", "reuben", "gad"], west: ["manasseh", "ephraim", "benjamin"], north: ["asher", "dan", "naphtali"] };
     for (const [name, side] of Object.entries(sides)) {
       const col = standards[name];
       const [x, z] = at(side, 104, 0); // in the avenue, a little way into the arm
@@ -1757,12 +2782,14 @@ export function buildWorld({ renderer, scene, layers, register }) {
       register("camp", mesh(new THREE.CylinderGeometry(0.11, 0.19, 20, 12), M.wood, x, y + 10, z, camp));
       const flag = mesh(new THREE.PlaneGeometry(6, 3.6, 28, 8), flagMat(col, 6), x, y + 17.8, z, camp);
       flag.rotation.y = turnOf(side) + Math.PI / 2; flag.translateX(3); register("camp", flag);
-      for (const [v0, v1] of blocks) {
+      flags.push({ id: `standard-${ensigns[name][1]}`, mesh: flag, x, y, z, tall: 19.6, wide: 6, drop: 3.6 });
+      for (const [b, [v0, v1]] of blocks.entries()) {
         const [ex, ez] = at(side, 84, (v0 + v1) / 2); // before the tribe's first row
         const ey = heightAt(ex, ez);
         mesh(new THREE.CylinderGeometry(0.1, 0.14, 11, 6), M.wood, ex, ey + 5.5, ez, camp);
         const ens = mesh(new THREE.PlaneGeometry(3, 2, 18, 6), flagMat(col, 3), ex, ey + 9.8, ez, camp);
         ens.rotation.y = turnOf(side) + Math.PI / 2; ens.translateX(1.5); register("camp", ens);
+        flags.push({ id: ensigns[name][b], mesh: ens, x: ex, y: ey, z: ez, tall: 10.8, wide: 3, drop: 2 });
       }
     }
   }
@@ -1851,6 +2878,34 @@ export function buildWorld({ renderer, scene, layers, register }) {
     crowd(trunk); crowd(limbs); crowd(crown, [[0, leafGeo], [420, far]]);
   }
   {
+    // date palms, a few together where water lies near the surface, in the open corners beyond the tents
+    const trunkGeo = new THREE.CylinderGeometry(0.42, 0.62, 1, 8, 14).translate(0, 0.5, 0), tp = trunkGeo.attributes.position;
+    for (let i = 0; i < tp.count; i++) { const y = tp.getY(i), r = 1 + (Math.round(y * 14) % 2 ? 0.16 : 0); tp.setXYZ(i, tp.getX(i) * r + 0.9 * y * y, y, tp.getZ(i) * r); } // ringed by old leaf stumps, and leaning
+    trunkGeo.computeVertexNormals();
+    // a frond: a long rib arching over, with leaflets hanging to either side
+    const pos = [], col = [], idx = [], c = new THREE.Color();
+    for (let f = 0; f < 26; f++) {
+      const dry = f > 20, a = f * 2.39996, lift = dry ? -0.75 : 1.05 - (f / 21) * 1.25, long = (dry ? 3.2 : 5.6) * (0.85 + R() * 0.3), ax = Math.cos(a), az = Math.sin(a), n = 9;
+      const rib = t => { const out = long * t * (1 - 0.18 * t), y = long * (lift * t * 0.8 - 0.75 * t * t); return [0.9 + ax * out, y, az * out]; };
+      for (let k = 0; k < n; k++) for (const side of [-1, 1]) {
+        const t0 = 0.12 + 0.88 * k / n, t1 = t0 + 0.085, A = rib(t0), B = rib(t1), wide = 1.15 * Math.sin(Math.PI * (0.16 + 0.8 * t0)), tip = rib(Math.min(1.08, t0 + 0.17)), b = pos.length / 3;
+        pos.push(...A, ...B, tip[0] - az * side * wide, tip[1] - wide * 0.42, tip[2] + ax * side * wide);
+        c.set(dry ? "#8a6f47" : "#5d6b38").multiplyScalar(0.7 + 0.5 * t0 + R() * 0.15); for (let q = 0; q < 3; q++) col.push(c.r, c.g, c.b);
+        idx.push(b, b + 1, b + 2);
+      }
+    }
+    const headGeo = new THREE.BufferGeometry(); headGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); headGeo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); headGeo.setIndex(idx); headGeo.computeVertexNormals();
+    const spots = []; for (const [gx, gz, many, wide] of [[-215, -205, 15, 24], [-250, 222, 11, 20], [232, -238, 9, 18]]) for (let i = 0; i < many; i++) { const a = R() * 6.283, r = Math.sqrt(R()) * wide; spots.push([gx + Math.cos(a) * r, gz + Math.sin(a) * r * 0.7]); }
+    const stems = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x7a6248, ...bump(nrm.grain, 2, 6, 0.8), roughness: 0.95 }), spots.length), heads = new THREE.InstancedMesh(headGeo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), spots.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+    spots.forEach(([x, z], i) => {
+      const young = R() < 0.25, tall = young ? 3 + R() * 4 : 11 + R() * 15, wide = (young ? 0.7 : 0.9) + R() * 0.3; q.setFromAxisAngle(V(0, 1, 0), R() * 6.283);
+      stems.setMatrixAt(i, m4.compose(V(x, heightAt(x, z) - 0.2, z), q, V(wide, tall, wide)));
+      heads.setMatrixAt(i, m4.compose(V(x, heightAt(x, z) - 0.2 + tall, z), q, V(wide, wide, wide)));
+    });
+    for (const im of [stems, heads]) { im.castShadow = im.receiveShadow = true; im.raycast = () => {}; env.add(im); crowd(im, undefined, { margin: 8 }); }
+  }
+  {
     // the floor of the plain: stones of every size, and low grey-green desert shrubs, out on the open ground
     // four weathered rock shapes: lumpy and cracked, a flat base bedded in the sand, sand caught on the top
     const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, ...bump(nrm.hammered, 3, 3, 0.9), roughness: 0.92 });
@@ -1876,11 +2931,50 @@ export function buildWorld({ renderer, scene, layers, register }) {
     for (let i = 0; i < 2000;) {
       const x = (R() - 0.5) * 240, z = (R() - 0.5) * 200;
       if (Math.abs(x) < 50.5 && Math.abs(z) < 25.5 && R() < 0.85) continue; // swept thinner inside the court
-      const s = 0.04 + Math.pow(R(), 3) * 0.35;
+      if (x > -33 && x < 3 && Math.abs(z) < 8) continue; // none on the floor of the tabernacle or at its door
+      const s = Math.min(0.13, 0.04 + Math.pow(R(), 3) * 0.35); // the larger stones were cleared away when the tents were pitched
       pebbleSets[i % 4].setMatrixAt(i >> 2, m4.compose(V(x, heightAt(x, z) - s * 0.1, z), q.setFromEuler(new THREE.Euler(0, R() * 6, 0)), V(s * (1 + R() * 0.6), s * (0.6 + R() * 0.4), s * (1 + R() * 0.4))));
       pebbleSets[i % 4].setColorAt(i >> 2, c.setHSL(0.07 + R() * 0.05, 0.1 + R() * 0.12, 0.55 + R() * 0.3));
       i++;
     }
+    // stones of a hand's breadth and more: kicked up against the foot of the court's hangings, in drifts over the
+    // open ground round it, and packed round the foot of the altar and the laver to bed them in
+    // worn round by wind and water: each corner takes the mean of the faces that meet there
+    const wornRound = g => {
+      const p = g.attributes.position, n = g.attributes.normal, sum = new Map(), key = i => `${Math.round(p.getX(i) * 500)},${Math.round(p.getY(i) * 500)},${Math.round(p.getZ(i) * 500)}`;
+      for (let i = 0; i < p.count; i++) { const k = key(i), v = sum.get(k) || sum.set(k, V()).get(k); v.x += n.getX(i); v.y += n.getY(i); v.z += n.getZ(i); }
+      const own = V(); for (let i = 0; i < p.count; i++) { own.fromBufferAttribute(n, i).multiplyScalar(0.35).add(sum.get(key(i)).clone().normalize()).normalize(); n.setXYZ(i, own.x, own.y, own.z); }
+      return g;
+    };
+    const handShapes = [0, 1, 2, 3].map(k => wornRound(makeRock(k + 8, 2))), handSets = handShapes.map(g => new THREE.InstancedMesh(g, rockMat, 600));
+    const tones = [[0.045, 0.2, 0.66], [0.085, 0.2, 0.8], [0.08, 0.05, 0.66], [0.05, 0.14, 0.5]];
+    const lay = (i, x, z, s, sink) => {
+      handSets[i % 4].setMatrixAt(i >> 2, m4.compose(V(x, (Math.abs(x) < 50 && Math.abs(z) < 25 ? 0.03 : heightAt(x, z)) + s * sink, z), q.setFromEuler(new THREE.Euler((R() - 0.5) * 0.5, R() * 6, (R() - 0.5) * 0.5)), V(s * (1 + R() * 0.7), s * (0.55 + R() * 0.45), s * (1 + R() * 0.5))));
+      const [h, sat, l] = tones[Math.floor(R() * 4)]; handSets[i % 4].setColorAt(i >> 2, c.setHSL(h + R() * 0.02, sat, l + (R() - 0.5) * 0.2));
+    };
+    let laid = 0;
+    for (let i = 0; i < 74; i++) { // the altar, five cubits square, open on the south where the ramp meets it
+      const side = i % 4, t = (R() - 0.5) * 5.4, out = 2.62 + Math.pow(R(), 2) * 0.55, x = side < 2 ? t : side === 2 ? out : -out, z = side === 0 ? -out : side === 1 ? out : t;
+      if (z > 2 && Math.abs(x) < 1.5) { lay(laid++, 25 + Math.sign(x || 1) * (1.6 + R() * 0.9), out, 0.1 + R() * 0.1, 0.1); continue; }
+      lay(laid++, 25 + x, z, 0.1 + R() * 0.13, 0.12);
+    }
+    for (let i = 0; i < 26; i++) { const a = R() * 6.283, d = 1.0 + R() * 0.45; lay(laid++, 12 + Math.cos(a) * d, Math.sin(a) * d, 0.08 + R() * 0.1, 0.1); }
+    for (let i = 0; i < 620; i++) { // along the hangings, most on the weather side, none in the gate
+      const along = R() * 250, off = 0.35 + Math.pow(R(), 1.4) * 4.5;
+      const [x, z] = along < 100 ? [along - 50, 25 + off] : along < 200 ? [along - 150, -25 - off] : [-50 - off, along - 225];
+      lay(laid++, x, z, 0.06 + Math.pow(R(), 2) * 0.16, 0.05);
+    }
+    while (laid < 2400) { // in drifts on the open ground round the court, off the ways people walk
+      const a = R() * 6.283, d = R(), mx = Math.cos(a) * (62 + d * 60), mz = Math.sin(a) * (40 + d * 60);
+      const many = Math.min(2400 - laid, 8 + Math.floor(R() * 14)), wide = 1.5 + R() * 4;
+      if (courtDist(mx, mz) < 8 || (Math.abs(mz) < 11 && mx > 0)) continue;
+      for (let k = 0; k < many; k++) {
+        const b = R() * 6.283, e = Math.sqrt(R()) * wide, x = mx + Math.cos(b) * e, z = mz + Math.sin(b) * e;
+        lay(laid++, x, z, 0.05 + Math.pow(R(), 3) * 0.24, 0.02);
+      }
+    }
+    for (const im of handSets) { im.castShadow = true; im.receiveShadow = true; env.add(im); }
+    handSets.forEach((im, k) => crowd(im, [[0, im.geometry], [16, wornRound(makeRock(k + 8, 1))]], { margin: 1 }));
     for (const im of stoneSets) { im.castShadow = true; im.receiveShadow = true; env.add(im); }
     for (const im of pebbleSets) { im.receiveShadow = true; env.add(im); } // too small to need shadows of their own
     stoneSets.forEach((im, k) => crowd(im, [[0, im.geometry], [45, makeRock(k, 1)]], { margin: 2 }));
@@ -1905,7 +2999,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
   const cloud = [], cloudLook = new THREE.Vector3(), BILLOWS = 120;
   for (let i = 0; i < BILLOWS; i++) {
     const y = 24 + (i + R()) / BILLOWS * 430;
-    cloud.push({ y, a: R() * Math.PI * 2, r: Math.sqrt(R()) * (5 + y * 0.04), sp: (0.02 + R() * 0.05) * (R() < 0.5 ? -1 : 1), size: 34 + y * 0.12 + R() * 16, roll: (R() - 0.5) * 0.8, tile: i % 8, flip: R() < 0.5 ? -1 : 1, at: new THREE.Vector3(), far: 0 });
+    cloud.push({ y, a: R() * Math.PI * 2, r: Math.sqrt(R()) * (5 + y * 0.04), sp: (0.02 + R() * 0.05) * (R() < 0.5 ? -1 : 1), size: 30 + y * 0.1 + R() * 14, roll: (R() - 0.5) * 0.8, tile: i % 8, flip: R() < 0.5 ? -1 : 1, at: new THREE.Vector3(), far: 0 });
   }
   const billowGeo = new THREE.InstancedBufferGeometry();
   billowGeo.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3));
@@ -1963,6 +3057,43 @@ export function buildWorld({ renderer, scene, layers, register }) {
   const DUSK = palette(0x31446b, 0x8c7b8e, 0xf09a5c, 0xffb070, 0xb89a84, 0xff9a5a, 0xf6a46e);
   const NIGHT = palette(0x060a17, 0x111a2e, 0x2a2633, 0x000000, 0x171922, 0x7083b8, 0x1a1f2c);
   const nightSky = { now: 0, want: 0 };
+  // Following one day: the sun keeps to the hour. It rises over the gate in the east (+x), stands high in the
+  // south (+z) at noon and sets behind the tent in the west. `on` while a story tells the hour, `k` how far the
+  // light has gone over from its usual place to the hour's, so neither beginning nor leaving is sudden.
+  const hours = { now: 12, want: 12, on: false, k: 0 };
+  const hourDir = new THREE.Vector3();
+  for (const u of [sky.material.uniforms.sunDir, cloudMat.uniforms.sunWay]) u.value = sunDir;
+  const RISE = 5.3, SET = 18.7; // the light is the sun's between these, and the moon's otherwise
+  const darkAt = h => h < 12 ? 1 - 0.5 * smooth(4.3, 6, h) - 0.5 * smooth(6, 7.8, h) : 0.5 * smooth(16, 18, h) + 0.5 * smooth(18, 19.8, h);
+  const isSun = h => h > RISE && h < SET;
+  let sunGain = 1, noon = 0;
+  function placeSun() {
+    const h = hours.now, a = (h - 6) / 12 * Math.PI, up = Math.max(0, Math.sin(a));
+    // never quite level with the ground, or every shadow would run on without end
+    if (isSun(h)) hourDir.set(Math.cos(a), Math.max(0.085, up * 0.84), 0.06 + up * 0.5).normalize(); else hourDir.copy(SUN_DIR);
+    sunDir.copy(SUN_DIR).lerp(hourDir, hours.k).normalize();
+    // the one fades out before the other comes
+    sunGain = 1 - hours.k * (1 - smooth(0.02, 0.5, Math.min(Math.abs(h - RISE), Math.abs(h - SET))));
+    noon = isSun(h) ? hours.k * up * up : 0;
+    scene.environmentRotation.y = (38.9 * Math.PI / 180) - Math.atan2(sunDir.z, sunDir.x);
+  }
+  // the hour of the day, 0 to 24
+  function setHour(value, instant = false) {
+    if (!hours.on && hours.k < 0.01) hours.now = value;
+    hours.on = true; hours.want = value; nightSky.want = darkAt(value);
+    if (instant) { hours.now = value; hours.k = 1; nightSky.now = nightSky.want; placeSun(); applyNight(nightSky.now); }
+  }
+  function passHours(dt) {
+    if (!hours.on && !hours.k) return;
+    const goal = hours.on ? 1 : 0, way = ((hours.want - hours.now + 36) % 24) - 12; // the shorter way round the clock
+    if (hours.k === goal && Math.abs(way) < 0.004) return;
+    hours.k += (goal - hours.k) * Math.min(1, dt * 1.6); if (Math.abs(goal - hours.k) < 0.004) hours.k = goal;
+    if (hours.on) {
+      hours.now = (hours.now + way * Math.min(1, dt * 0.9) + 24) % 24;
+      nightSky.now += (darkAt(hours.now) - nightSky.now) * Math.min(1, dt * 4);
+    }
+    placeSun(); applyNight(nightSky.now);
+  }
   const fireLight = new THREE.PointLight(0xff8a3a, 0, 520, 1);
   fireLight.position.set(-25, 70, 0);
   env.add(fireLight);
@@ -1994,9 +3125,10 @@ export function buildWorld({ renderer, scene, layers, register }) {
     u.stars.value = smooth(0.6, 1, n);
     scene.fog.color.copy(mixPalette("fog", n));
     sun.color.copy(mixPalette("light", n));
-    sun.intensity = 2.7 * (1 - 0.94 * smooth(0.25, 0.95, n));
+    sun.color.lerp(cB.set(0xfff3e0), noon * 0.7); // whiter as it climbs
+    sun.intensity = 2.7 * (1 - 0.94 * smooth(0.25, 0.95, n)) * sunGain * (1 + 0.12 * noon);
     const fire = smooth(0.45, 1, n);
-    fireLight.intensity = 34 * fire;
+    fireLight.intensity = 28 * fire; // the court itself is the altar fire's to light
     cloudMat.uniforms.sunTint.value.copy(mixPalette("light", n)).lerp(cloudDay, 0.45).multiplyScalar(1.02 * (1 - 0.95 * smooth(0.25, 0.95, n)));
     cloudMat.uniforms.skyTint.value.copy(mixPalette("mid", n)).multiplyScalar(0.62 * (1 - 0.75 * smooth(0.3, 1, n)));
     cloudMat.uniforms.fireTint.value.copy(cloudFire).multiplyScalar(0.95 * fire);
@@ -2006,16 +3138,17 @@ export function buildWorld({ renderer, scene, layers, register }) {
   // how much daylight is left, for the scene's sky light and reflections
   const daylight = () => 1 - 0.82 * smooth(0.2, 1, nightSky.now);
   function setNight(value, instant = false) {
+    hours.on = false; if (instant && hours.k) { hours.k = 0; placeSun(); }
     nightSky.want = THREE.MathUtils.clamp(value, 0, 1);
     if (instant) { nightSky.now = nightSky.want; applyNight(nightSky.now); }
   }
 
   // ---------- smoke and fire ----------
   const smokeSprite = tex.puff();
-  function emitter(parent, { origin, count, map, color, size, life, rise, spread, opacity, additive = false, grow = 1.8, drift = 0.6, wind = 0, spin = 1, fade = false }) {
+  function emitter(parent, { origin, count, map, color, size, life, rise, spread, opacity, additive = false, grow = 1.8, drift = 0.6, wind = 0, spin = 1, fade = false, even = false }) {
     // every puff is one copy of the same square, turned to the camera on the graphics chip, so a whole plume is
     // a single thing to draw (it was one for each puff, some 250 in all)
-    const items = Array.from({ length: count }, () => ({ age: R() * life, seed: R() }));
+    const items = Array.from({ length: count }, (_, i) => { const a = R(); return { age: (even ? i / count : a) * life, seed: R() }; }); // even: one unbroken thread
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3));
     g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -2075,7 +3208,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
     // incense: a thin, bright thread that opens into a soft cloud
     // motes of light rising slowly from the mercy seat
     emitter(ark, { origin: V(0, 2.3, 0), count: 30, map: glowTex, color: new THREE.Color(1.6, 1.3, 0.8), size: 0.2, life: 5, rise: 3.6, spread: 1.6, opacity: 0.8, additive: true, grow: -0.5, drift: 0.25, fade: true }),
-    emitter(incense, { origin: V(0, 2.15, 0), count: 110, map: smokeSprite, color: 0xf3eee6, size: 0.2, life: 6.5, rise: 6, spread: 0.08, opacity: 0.09, grow: 7, drift: 0.8, spin: 0.4, fade: true })
+    emitter(incense, { origin: V(0, 2.15, 0), count: 110, map: smokeSprite, color: 0xf3eee6, size: 0.2, life: 6.5, rise: 6, spread: 0.08, opacity: 0.09, grow: 7, drift: 0.8, spin: 0.4, fade: true, even: true })
   ];
 
   // ---------- the standing priest (Priest layer) ----------
@@ -2083,9 +3216,111 @@ export function buildWorld({ renderer, scene, layers, register }) {
   // beside the laver on the door side, clear of the walk-through's view of the basin and half turned to it
   const priestSpot = { position: V(10.2, 0, 1.9), lookAt: V(13, 0, 1.2) };
 
+  // The gold inside the tent mirrors the room it stands in: the seven lamps, the dark floor, the coloured ceiling and veil.
+  // One picture is taken in each room once everything has loaded, and bent to the room's walls so each board shows what is opposite it.
+  const ROOMS = { holy: { at: V(-10.5, 4.4, 0), lo: V(-19.8, 0, -5), hi: V(0, 10, 5) }, most: { at: V(-24.2, 4.2, 2.6), lo: V(-30, 0, -5), hi: V(-19.8, 10, 5) } };
+  function mirrors(material, room, gain) {
+    const before = material.onBeforeCompile;
+    material.onBeforeCompile = (sh, r) => {
+      before.call(material, sh, r);
+      Object.assign(sh.uniforms, { roomAt: { value: room.at }, roomLo: { value: room.lo }, roomHi: { value: room.hi }, roomMap: { value: room.map }, roomGain: { value: gain } });
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRoomP;").replace("#include <project_vertex>", "#include <project_vertex>\nvRoomP = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vRoomP; uniform vec3 roomAt, roomLo, roomHi; uniform sampler2D roomMap; uniform float roomGain;")
+        .replace("#include <envmap_physical_pars_fragment>", THREE.ShaderChunk.envmap_physical_pars_fragment.replace("vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );", `
+          vec3 p = clamp(vRoomP, roomLo + 0.05, roomHi - 0.05), inv = 1.0 / (reflectVec + vec3(1e-5)), far3 = max((roomHi - p) * inv, (roomLo - p) * inv);
+          vec3 hit = p + reflectVec * min(min(far3.x, far3.y), far3.z) - roomAt;
+          vec3 seen = textureCubeUV( roomMap, normalize(hit), roughness ).rgb;
+          seen = mix(vec3(dot(seen, vec3(0.3, 0.55, 0.15))), seen, 0.4) * vec3(1.05, 1.0, 0.88); // gold seen in gold grows redder each time; held back
+          vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness ) * 0.62 + vec4(seen * roomGain / envMapIntensity, 0.0);`));
+    };
+    material.customProgramCacheKey = () => "room-mirror"; material.needsUpdate = true;
+  }
+  function photograph(from, size, hide = []) {
+    const rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    const eye = new THREE.CubeCamera(0.1, 4000, rt); eye.position.copy(from);
+    const was = hide.map(o => o.visible), tone = renderer.toneMapping; hide.forEach(o => { o.visible = false; });
+    eye.update(renderer, scene); hide.forEach((o, i) => { o.visible = was[i]; }); renderer.toneMapping = tone; return rt;
+  }
+  // the water keeps one picture of the day and one of the night, each taken the first time it is fully that hour, and fades between them
+  let eyesOpen = false;
+  function mirrorPool() {
+    const n = nightSky.now, [map, has] = n < 0.02 ? [pool.map, pool.ready] : n > 0.98 ? [pool.night, pool.hasNight] : [];
+    if (!has || has.value) return;
+    map.value = photograph(V(12, 2.45, 0), 512, [pool.water]).texture; has.value = 1;
+  }
+  // called once by the scene when all is loaded
+  function openEyes() {
+    lampLight.shadow.needsUpdate = true; renderer.shadowMap.needsUpdate = true;
+    const was = [cutawayOn, scene.environmentIntensity, hemi.intensity, veil.halves.map(m => m.scale.x)];
+    eyesOpen = true; mirrorPool();
+    cutawayOn = false; for (const m of cutaway) showPiece(m);
+    scene.environmentIntensity = 0.15 * (scene.userData.envGain ?? 1); hemi.intensity = 0.08; for (const m of veil.halves) m.scale.x = 1;
+    for (const r of Object.values(ROOMS)) { const c = photograph(r.at, 256, [gloryColumn]); r.map = pmrem.fromCubemap(c.texture).texture; c.dispose(); }
+    cutawayOn = was[0]; for (const m of cutaway) showPiece(m); [, scene.environmentIntensity, hemi.intensity] = was; veil.halves.forEach((m, i) => { m.scale.x = was[3][i]; });
+    const most = M.goldIn.clone(); most.name = "goldMost"; ark.traverse(o => { if (o.material === M.goldIn) o.material = most; });
+    M.goldIn.roughness = most.roughness = 0.27; for (const m of roomWalls) m.material.roughness = 0.8; // smoother, so the lamps and the pillars can be made out in it
+    mirrors(M.goldIn, ROOMS.holy, GOLD_GAIN); mirrors(most, ROOMS.most, GOLD_GAIN);
+    const [north, south, west] = roomWalls; mirrors(north.material, ROOMS.holy, WALL_GAIN); mirrors(south.material, ROOMS.holy, WALL_GAIN); mirrors(west.material, ROOMS.most, WALL_GAIN);
+  }
+  const GOLD_GAIN = 1.2, WALL_GAIN = 1.2;
+  let lampBeat = 0;
+
+  // The altar fire's shadows take six drawings, so they are kept cheap: only what stands in the court is drawn (the linen hides the
+  // rest), every third frame, by night and within sight. By then the moon's own shadows are faint and are redrawn less often.
+  const drawShadows = renderer.shadowMap.render.bind(renderer.shadowMap);
+  let moonBeat = 0;
+  renderer.shadowMap.render = (lights, what, eye) => {
+    const map = renderer.shadowMap, mine = lights.includes(altarLight);
+    if (!mine) return drawShadows(lights, what, eye);
+    const ask = map.needsUpdate || map.autoUpdate;
+    if (ask && nightSky.now > 0.97 && nightSky.want > 0.97 && ++moonBeat % 4 && !lampLight.shadow.needsUpdate) map.needsUpdate = false;
+    if (ask) drawShadows(lights.filter(l => l !== altarLight), what, eye);
+    if (!altarLight.shadow.needsUpdate) return;
+    const away = [...env.children.filter(o => o !== structure), ...camp.children.filter(o => o.isInstancedMesh)].filter(o => o.visible);
+    for (const o of away) o.visible = false;
+    map.needsUpdate = true; drawShadows([altarLight], what, eye);
+    for (const o of away) o.visible = true;
+  };
+  const fireDay = new THREE.Color(0xffb352), fireNight = new THREE.Color(0xff9a48);
+  let fireBeat = 0;
+  function burn(t, camera) {
+    const n = smooth(0.4, 1, nightSky.now), gust = Math.sin(t * 2.1) * 0.5 + Math.sin(t * 3.7 + 1.2) * 0.3 + Math.sin(t * 0.83 + 4) * 0.2;
+    const lick = 1 + Math.sin(t * 11) * 0.05 + Math.sin(t * 17.3 + gust * 2) * 0.04 + gust * 0.11;
+    altarLight.intensity = THREE.MathUtils.lerp(20 * (1 + Math.sin(t * 11) * 0.08 + Math.sin(t * 5.3) * 0.06), NIGHT_FIRE * lick, n);
+    altarLight.distance = 18 + 72 * n; altarLight.decay = 1.8 - 0.5 * n; altarLight.color.lerpColors(fireDay, fireNight, n);
+    blaze.light.value.copy(altarLight.color).multiplyScalar(altarLight.intensity * n);
+    const near = camera && n > 0.02 && (camera.position.x - 25) ** 2 + camera.position.z ** 2 < 130 * 130;
+    if (near ? ++fireBeat % 3 === 1 : fireBeat && n < 0.02) {
+      if (!near) fireBeat = 0;
+      altarLight.position.set(n * (Math.sin(t * 5.1) * 0.22 + Math.sin(t * 8.7 + 2) * 0.1), 4.6 + n * (1.3 + gust * 0.3), n * (Math.sin(t * 4.3 + 1) * 0.22 + Math.sin(t * 9.9) * 0.1));
+      altarLight.shadow.needsUpdate = true;
+    }
+  }
+  const NIGHT_FIRE = 95;
+
+  // While the tent stands whole and its curtains are drawn, nobody can see in: the golden things within are not drawn.
+  let unseen = [false, false];
+  function closedRooms(eye) {
+    const whole = !cutawayOn && !peeled && explode.now < 0.002 && explode.want === 0 && layers.get("veils").visible && layers.get("coverings").visible;
+    const inside = eye.x < 1.2 && eye.x > -31 && Math.abs(eye.z) < 6 && eye.y < 11;
+    const shut = [whole && !inside && door.open < 0.004 && door.want === 0, whole && !(inside && eye.x < -18.5) && veil.open < 0.004 && veil.want === 0];
+    if (shut[0] === unseen[0] && shut[1] === unseen[1]) return;
+    unseen = shut;
+    for (const [off, groups] of [[shut[0], [lampstand, table, incense]], [shut[0] || shut[1], [ark]]]) for (const g of groups) g.traverse(o => { if (o.isMesh) o.visible = !off && (stavesIn || !staves.includes(o)); });
+    lampLight.shadow.needsUpdate = true;
+  }
+
   function update(dt, t, camera = null) {
+    pool.day.value = daylight();
+    if (camera && eyesOpen) {
+      mirrorPool();
+      const inRoom = camera.position.x < 1 && camera.position.x > -31 && Math.abs(camera.position.z) < 12;
+      if (inRoom && ++lampBeat % 6 === 0) lampLight.shadow.needsUpdate = true; // those who serve there move their shadows
+    }
     if (camera) thinCrowds(camera);
-    if (Math.abs(nightSky.want - nightSky.now) > 0.001) {
+    if (camera && eyesOpen) closedRooms(camera.position);
+    passHours(dt);
+    if (!hours.on && Math.abs(nightSky.want - nightSky.now) > 0.001) {
       nightSky.now += (nightSky.want - nightSky.now) * Math.min(1, dt * 0.9);
       applyNight(nightSky.now);
     }
@@ -2107,15 +3342,15 @@ export function buildWorld({ renderer, scene, layers, register }) {
       f.rotation.y = a;
       f.position.x = Math.sin(a) * f.userData.depth; f.position.z = Math.cos(a) * f.userData.depth;
     }
-    for (const f of flames) { const k = 1 + Math.sin(t * 13 + f.userData.seed) * 0.08 + Math.sin(t * 7.3 + f.userData.seed * 2) * 0.06; f.scale.set(0.18 * k, 0.34 * k, 1); }
-    lampLight.intensity = 12 * (1 + Math.sin(t * 9) * 0.03 + Math.sin(t * 13.7) * 0.02);
-    altarLight.intensity = 20 * (1 + Math.sin(t * 11) * 0.08 + Math.sin(t * 5.3) * 0.06);
+    for (const f of flames) { const k = 1 + Math.sin(t * 13 + f.userData.seed) * 0.08 + Math.sin(t * 7.3 + f.userData.seed * 2) * 0.06; f.scale.set(0.15, 0.36 * k, 1); }
+    lampLight.intensity = 10.5 * (1 + Math.sin(t * 9) * 0.03 + Math.sin(t * 13.7) * 0.02);
+    burn(t, camera);
     const pulse = 1 + Math.sin(t * 0.9) * 0.08;
     glow.scale.set(1.8 * pulse, 1.8 * pulse, 1);
-    shekinah.intensity = 1.6 * pulse;
+    shekinah.intensity = 3.4 * pulse; // the glory fills the room: the floor and the walls catch it, not only the ark
     for (const [sp, k] of [[gloryCore, pulse], [gloryHalo, 1 + Math.sin(t * 0.6 + 1) * 0.06], [gloryColumn, 1 + Math.sin(t * 0.45 + 2) * 0.1]]) {
       sp.scale.set(sp.userData.sx * k, sp.userData.sy * k, 1);
-      sp.material.opacity = sp.userData.opacity * (0.85 + 0.15 * k);
+      sp.material.opacity = sp.userData.opacity * (0.85 + 0.15 * k) * gloryDim;
     }
     // looking straight down from above (the top view), the column would sit between the eye and the court: clear the part below the camera
     const down = camera ? smooth(0.55, 0.85, -camera.getWorldDirection(cloudLook).y) : 0;
@@ -2134,7 +3369,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
       const ends = smooth(24, 70, u.y) * (1 - smooth(330, 454, u.y));
       // while the coverings are drawn apart the column would veil them, so it thins away
       billowPlace.setXYZW(i, u.at.x, u.y, u.at.z, u.size);
-      billowLook.setXYZW(i, 0.92 * ends * near * below * (1 - 0.25 * smooth(0.45, 1, nightSky.now)) * (1 - 0.9 * explode.now), u.roll, u.tile, u.flip);
+      billowLook.setXYZW(i, 0.55 * ends * near * below * (1 - 0.25 * smooth(0.45, 1, nightSky.now)) * (1 - 0.9 * explode.now), u.roll, u.tile, u.flip);
     }
     billowPlace.needsUpdate = billowLook.needsUpdate = true;
     if (fireCore[0].visible) {
@@ -2149,7 +3384,16 @@ export function buildWorld({ renderer, scene, layers, register }) {
       c.open += (c.want - c.open) * Math.min(1, dt * 2.6);
       for (const m of c.halves) m.scale.x = 1 - c.open * 0.86;
     }
-    for (const u of updaters) u(dt, t);
+    for (const u of updaters) u(dt, t, camera);
+  }
+
+  // the low graphics setting: a coarser picture of the sun's shadows, and the altar's fire casts none
+  function setLight(on) {
+    Object.assign(thrift, on ? { near: 2.2, small: 2.6 } : { near: 1, small: 1 }); seen.count = -1;
+    const size = on ? 1024 : 2048, shadow = sun.shadow;
+    if (shadow.mapSize.x !== size) { shadow.mapSize.set(size, size); shadow.map?.dispose(); shadow.map = null; }
+    altarLight.castShadow = !on; altarLight.shadow.needsUpdate = !on;
+    renderer.shadowMap.needsUpdate = true;
   }
 
   // Take the sanctuary apart: the first `count` layers of PEEL_ORDER are lifted away (moved off the
@@ -2174,5 +3418,5 @@ export function buildWorld({ renderer, scene, layers, register }) {
   // lift the four coverings apart (true) or let them settle back onto the tent
   function setExplode(on) { explode.want = on ? 1 : 0; }
 
-  return { update, clearRail, setPeel, setExplode, peelOrder: PEEL_ORDER, setCutaway, setNight, daylight, occluders, curtains: { gate, door, veil }, hemi, sun, priestSpot, updaters };
+  return { serve(on, dim = 1) { stavesIn = !on; for (const b of staves) b.visible = stavesIn; gloryDim = dim; }, update, openEyes, setLight, clearRail, setPeel, setExplode, peelOrder: PEEL_ORDER, setCutaway, setNight, setHour, sunDir, daylight, occluders, flags, pillar: { at: new THREE.Vector3(-25, 0, 0), geometry: billowGeo, fire: fireCore }, curtains: { gate, door, veil }, hemi, sun, priestSpot, updaters };
 }
