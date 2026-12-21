@@ -1961,7 +1961,8 @@ function bindUi() {
       return;
     }
 
-    const navTrigger = event.target.closest("[data-view]");
+    // the body carries data-view too (the page now open), and every click lies within it
+    const navTrigger = event.target.closest("[data-view]:not(body)");
     if (navTrigger) {
       const viewId = navTrigger.dataset.view;
       setView(viewId);
