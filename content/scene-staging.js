@@ -286,7 +286,7 @@ export const TOUR_STOPS = [
     pos: [76, 4.4, 16],
     look: [48, 3.3, -1],
     pin: [50.4, 6.6, 0],
-    body: "One way in: a hanging twenty cubits wide of blue, purple, scarlet and fine twined linen. Every worshipper came through the same gate. Jesus said, “I am the door” (John 10:9).",
+    body: "One way in: a hanging twenty cubits wide, blue for heaven, purple for a king, scarlet for blood and white linen for purity. Every worshipper came through the same gate. Jesus said, “I am the door” (John 10:9).",
     stats: [["Width", "20 cubits"], ["Height", "5 cubits"], ["Side", "East"]]
   },
   {

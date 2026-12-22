@@ -1,7 +1,7 @@
 import { iconSvg, feastProcedureIcons } from "./content/icons.js";
 import { articles, articleEnhancements, phases } from "./content/articles.js";
 import { offerings, specialCeremonies, serviceStudies, ministryViews } from "./content/ministry.js";
-import { attireLayerOf, attireStory, priestlyAttire } from "./content/attire.js?v=dress-5";
+import { attireLayerOf, attireStory, priestlyAttire } from "./content/attire.js?v=dress-6";
 import { feasts } from "./content/feasts.js";
 import { chroniclePerspectiveInfo, chronicleStories, chronicleCompanionNotes, documentChronicleStories, documentChronicleCompanionNotes } from "./content/chronicles.js";
 import { focusTimeline, focusStudyCards, focusHeroChain, focusLogicSteps, focusDanielLinkSteps, focusChartSegments, focusAssuranceCards } from "./content/focus-1844.js";
@@ -105,7 +105,7 @@ function ensureSanctuaryScene() {
     status.textContent = "Loading the interactive 3D sanctuary…";
   }
 
-  sceneLoadPromise = import("./sanctuary-scene.js?v=tour-15")
+  sceneLoadPromise = import("./sanctuary-scene.js?v=tour-16")
     .then(({ SanctuaryThreeScene }) => {
       scene = new SanctuaryThreeScene(canvas, {
         openArticle,
@@ -524,6 +524,7 @@ function renderPriestlyAttire() {
             <summary>What it means</summary>
             <div class="dress-more-body">
               <div><h4>What It Meant</h4><p>${garment.meaning}</p></div>
+              ${garment.materials ? `<div><h4>Colors and Materials</h4>${garment.materials.map(item => `<p><strong>${item.term}.</strong> ${item.text}</p>`).join("")}</div>` : ""}
               <div><h4>How It Points to Christ</h4><p>${garment.typology}</p></div>
               <div><h4>For Us</h4><p>${garment.application}</p></div>
             </div>
@@ -1363,13 +1364,13 @@ function articleStepList(items, className = "") {
 }
 
 function articleTemplate(article) {
-  const meaningSection = article.meaning
+  const termSection = (title, icon, items) => items
     ? articleSection(
-        "Color and Material Meaning",
-        "layers",
+        title,
+        icon,
         html`
         <div class="meaning-grid">
-          ${article.meaning
+          ${items
             .map(
               item => html`
                 <article class="meaning-card">
@@ -1384,6 +1385,8 @@ function articleTemplate(article) {
         "article-section-wide"
       )
     : "";
+  const detailSection = termSection("Size and Workmanship", "structure", article.details);
+  const meaningSection = termSection("Color and Material Meaning", "layers", article.meaning);
   const summary = article.summary || `${article.title} belongs to the ${article.phase} and teaches ${article.subtitle.toLowerCase()} within the sanctuary path.`;
   const glance = articleGlanceItems(article);
 
@@ -1419,6 +1422,7 @@ function articleTemplate(article) {
         "structure",
         articleStepList(article.structure, "article-detail-list")
       )}
+      ${detailSection}
       ${meaningSection}
       ${articleSection(
         "Ritual Process",

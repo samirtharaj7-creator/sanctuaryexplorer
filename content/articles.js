@@ -12,6 +12,46 @@ export const articles = {
       "The altar was wood covered with bronze, and it stood in full view of everyone in the court. Whoever came saw for himself that sin brings death and that forgiveness comes at a cost.",
       "A horn rose from each of its four corners. The horns gave the altar a look of strength, and later Scripture links them with refuge. Blood was put on the altar because atonement meant a life given in place of the guilty."
     ],
+    details: [
+      {
+        term: "Size",
+        text: "The altar was a square, 5 cubits by 5 and 3 high, about 7½ by 7½ feet and 4½ feet high (2.25 by 2.25 by 1.35 m) (Exodus 27:1). It was the largest piece of furniture in the sanctuary whose size we are told."
+      },
+      {
+        term: "Workmanship",
+        text: "It was built of acacia boards, hollow inside, and covered with bronze. A bronze grate of network was fitted to it, and the four horns were one piece with the corners (Exodus 27:2-8). The shovels, basins, and firepans were bronze as well."
+      },
+      {
+        term: "The Fire",
+        text: "When the altar was first used, fire came out from the Lord and burned the offering (Leviticus 9:24). The priests were told never to let it go out (Leviticus 6:13)."
+      },
+      {
+        term: "On the Journey",
+        text: "The ashes were cleared, a purple cloth was spread over the altar, and skins went on top (Numbers 4:13-14). The Kohathites carried it on two poles covered with bronze. So the place of sacrifice traveled under the color of a king."
+      }
+    ],
+    meaning: [
+      {
+        term: "Bronze",
+        text: "Bronze is a strong metal that stands up to fire, and the altar where sin was dealt with was covered in it. When snakes were killing the people, God had Moses lift up a serpent of bronze, and those who looked at it lived (Numbers 21:8-9). Jesus said that serpent was a picture of His cross (John 3:14). Bronze in the court speaks of sin judged, and of a sacrifice strong enough to bear it."
+      },
+      {
+        term: "Acacia Wood",
+        text: "Acacia is a hard, plain tree that grows in the desert. Bare wood would have burned, but under the bronze it stood in the fire and was not destroyed. Many Christians see Jesus here: truly human, and able to carry the judgment that would have consumed us."
+      },
+      {
+        term: "The Horns",
+        text: "In the Bible a horn stands for strength, and David called God \"the horn of my salvation\" (Psalm 18:2). Blood was put on these four horns (Leviticus 4:30), and frightened men ran to take hold of them (1 Kings 1:50). The strongest place in the court was the place marked with blood."
+      },
+      {
+        term: "Fire",
+        text: "The fire came from God, so His own holiness met the sacrifice. It fell on the offering and spared the person who had brought it."
+      },
+      {
+        term: "Blood",
+        text: "The red on the altar was the most serious color in the court. \"The life of the flesh is in the blood,\" God said, and He gave it on the altar to make atonement (Leviticus 17:11). Every stain meant that a life had been given for someone."
+      }
+    ],
     process: [
       "The worshiper brought an animal without defect and leaned a hand on its head. By that act the offerer was joined to the victim: the innocent animal would die, and the guilty person would live.",
       "After the animal was killed, the priest handled the blood as the law directed. Once the worshiper had confessed, the matter passed into the hands of a priestly ministry that God Himself had appointed to carry it forward.",
@@ -40,6 +80,46 @@ export const articles = {
       "On the way from the altar to the tabernacle, a priest stopped at the laver. Its water stood between his sacrifice and his service.",
       "The Bible does not give the laver's dimensions, but it plainly states its use. Priests washed their hands and feet before serving at the altar or entering the tent.",
       "Where it stood suggests that God's work goes on after forgiveness. The grace that pardons also begins to clean up the life we live."
+    ],
+    details: [
+      {
+        term: "Size",
+        text: "The Bible gives no size for the laver. The one in our 3D model is an estimate."
+      },
+      {
+        term: "Workmanship",
+        text: "It was a bronze basin on a bronze base (Exodus 30:18). The metal came from the mirrors of the women who served at the door of the tent (Exodus 38:8). Mirrors in those days were made of polished metal."
+      },
+      {
+        term: "How It Was Used",
+        text: "Priests washed their hands and feet here before they went into the tent or served at the altar, \"that they die not\" (Exodus 30:19-21). The rule was the same every time, however often they had washed before."
+      },
+      {
+        term: "On the Journey",
+        text: "Numbers 4 explains how the holy furniture was covered and carried, but the Hebrew text does not mention the laver. We simply are not told."
+      },
+      {
+        term: "In the Temple",
+        text: "Solomon's temple had a great bronze \"sea\" where the priests washed, and ten smaller lavers for rinsing the offerings (2 Chronicles 4:2-6)."
+      }
+    ],
+    meaning: [
+      {
+        term: "Bronze",
+        text: "The laver was bronze like the altar, so the washing belonged with the sacrifice. A priest did not come here to earn forgiveness. He came from the altar, and the matching metal tied the two together."
+      },
+      {
+        term: "The Mirrors",
+        text: "James says God's word is like a mirror that shows a man his face (James 1:23-25). A mirror can show dirt, but it cannot wash it off. The laver was made of mirrors and filled with water, so the same vessel recalls both our need and God's answer to it."
+      },
+      {
+        term: "Water",
+        text: "Water stands for cleansing and new life. God promised, \"Then will I sprinkle clean water upon you, and ye shall be clean\" (Ezekiel 36:25), and Paul speaks of \"the washing of regeneration, and renewing of the Holy Ghost\" (Titus 3:5)."
+      },
+      {
+        term: "Hands and Feet",
+        text: "Hands stood for what the priest did, and feet for where he had walked. Jesus told Peter that a man who has bathed needs only to wash his feet (John 13:10). We are forgiven once, and we still need daily cleansing from the dust of the road."
+      }
     ],
     process: [
       "Priests washed again and again. The sacrifice had already been made; the repeated washing prepared them to handle holy things with clean hands and feet.",
@@ -70,6 +150,46 @@ export const articles = {
       "It was hammered from a single piece of pure gold and shaped with branches, cups, blossoms, and lamps. The thing that gave light was made to look alive and fruitful.",
       "Every task in the Holy Place depended on that light. Without it, the bread, the incense altar, and the priest's work would have been in darkness."
     ],
+    details: [
+      {
+        term: "Size and Weight",
+        text: "No height is given. We are told its weight: the lampstand and its tools took a talent of pure gold, around 75 pounds (34 kg) (Exodus 25:39)."
+      },
+      {
+        term: "Workmanship",
+        text: "It was beaten out of one piece of gold with a hammer (Exodus 25:31, 36). Three branches came out of each side, which with the center stem held seven lamps. Cups shaped like almond blossoms, with knobs and flowers, ran along every branch (Exodus 25:32-37)."
+      },
+      {
+        term: "The Oil",
+        text: "The lamps burned pure olive oil, beaten from the olives by hand (Exodus 27:20). The priest tended them morning and evening so that the light would not fail (Exodus 27:21; 30:7-8)."
+      },
+      {
+        term: "On the Journey",
+        text: "The lampstand was wrapped in a blue cloth with its lamps and tools, then in skins, and carried on a frame (Numbers 4:9-10)."
+      }
+    ],
+    meaning: [
+      {
+        term: "Pure Gold",
+        text: "Outside, the metal was bronze. Inside, everything a priest touched was gold. Gold is precious, it does not rust, and fire only makes it purer, so it suited the rooms nearest to God. Peter compares tested faith to gold tried in the fire (1 Peter 1:7)."
+      },
+      {
+        term: "Beaten Work",
+        text: "The table and the altars had wood under their metal, but the lampstand was gold all through, shaped by blow after blow. Many Christians think here of Christ, who was \"bruised for our iniquities\" (Isaiah 53:5) and who is the Light of the world."
+      },
+      {
+        term: "Almond Blossoms",
+        text: "The almond is one of the first trees to bloom after winter. In Hebrew its name sounds like the word for \"watching,\" and God used it to tell Jeremiah that He watches over His word to do it (Jeremiah 1:11-12). Aaron's dead rod came to life with almonds too (Numbers 17:8). The flowers on the lampstand speak of life and of a God who is awake."
+      },
+      {
+        term: "Olive Oil",
+        text: "Zechariah saw a golden lampstand fed by olive trees and was told what it meant: \"Not by might, nor by power, but by my spirit\" (Zechariah 4:6). The gold gave no light by itself. The oil did, and the oil stands for the Holy Spirit."
+      },
+      {
+        term: "Seven Lamps",
+        text: "Seven is the Bible's number of completeness, from the seven days of creation on. John saw seven lamps burning before God's throne and was told they are the seven Spirits of God (Revelation 4:5). Nothing is missing in the light God gives."
+      }
+    ],
     process: [
       "Morning and evening the priests trimmed the lamps and refilled them. Someone had to tend that light faithfully every day.",
       "Oil kept the flames alive, and spiritual understanding likewise has to be given. Intelligence and religious activity, however great, cannot take the place of the Spirit's light.",
@@ -99,6 +219,46 @@ export const articles = {
       "God did not need the bread. It showed that Israel lived before Him and depended on Him for every meal and every day.",
       "The gold-covered table and its regularly renewed bread made a common food into a sign of covenant fellowship, a sign that God remembered His people and fed and sustained them."
     ],
+    details: [
+      {
+        term: "Size",
+        text: "The table was 2 cubits long, 1 wide, and 1½ high, about 3 feet by 1½, and 2¼ feet high (90 by 45 by 68 cm) (Exodus 25:23). It was no larger than a small table in a home."
+      },
+      {
+        term: "Workmanship",
+        text: "It was acacia wood covered with pure gold. A gold molding ran around the top, and a border a hand wide had a gold molding of its own (Exodus 25:24-25). Its dishes, spoons, and bowls were pure gold (Exodus 25:29)."
+      },
+      {
+        term: "The Bread",
+        text: "Twelve large loaves of fine flour lay on it in two rows of six. They were replaced every Sabbath, and the priests ate the old ones in the Holy Place (Leviticus 24:5-9)."
+      },
+      {
+        term: "On the Journey",
+        text: "The bread stayed on the table even while it traveled. A blue cloth went under the dishes and the loaves, a scarlet cloth over them, and skins over that (Numbers 4:7-8)."
+      }
+    ],
+    meaning: [
+      {
+        term: "Gold Over Wood",
+        text: "The wood came from a desert tree, and the gold covered it completely. Many Christians see two sides of Jesus in this, the man who grew up among us and the Son who shares the Father's glory. The table that held the bread was both plain and royal."
+      },
+      {
+        term: "The Gold Crown",
+        text: "The King James Version calls the molding a \"crown of gold\" (Exodus 25:24). This was a King's table. God, who owned everything, kept bread set out in His house, a loaf for every tribe."
+      },
+      {
+        term: "Fine Flour",
+        text: "Flour becomes fine by being ground and sifted until nothing coarse is left. The same flour was used in the grain offering (Leviticus 2:1). It suits the One who called Himself the bread of life, whose character was even and pure (John 6:35)."
+      },
+      {
+        term: "Frankincense",
+        text: "Pure frankincense, a pale resin with a sweet smell, was put on each row and burned to the Lord when the bread was changed (Leviticus 24:7). It joined eating with worship. The wise men brought the same gift to Jesus (Matthew 2:11)."
+      },
+      {
+        term: "The Scarlet Cloth",
+        text: "Of all the holy furniture, only the table traveled under scarlet. Jesus later joined bread and blood in one sentence: \"the bread that I will give is my flesh, which I will give for the life of the world\" (John 6:51)."
+      }
+    ],
     process: [
       "Fresh loaves were set before the Lord every Sabbath. The priests then ate the bread that had been removed, but only in a holy place.",
       "All twelve tribes were represented together. None was forgotten before God, and none could claim to live by its own strength.",
@@ -127,6 +287,50 @@ export const articles = {
       "The incense altar stood just in front of the inner veil. No other object in the Holy Place was nearer to the ark.",
       "It was small next to the bronze altar, but it stood in a striking place. Its fragrant smoke rose at the entrance to the room of God's throne.",
       "Prayer in the sanctuary was a serious approach to God. It came through the ministry of the priest and rested on the atonement God had provided."
+    ],
+    details: [
+      {
+        term: "Size",
+        text: "It was 1 cubit square and 2 high, about 1½ by 1½ feet and 3 feet high (45 by 45 by 90 cm) (Exodus 30:2). It was narrow, and it stood taller than the table."
+      },
+      {
+        term: "Workmanship",
+        text: "It was acacia wood covered with pure gold, with a gold molding around the top and horns made in one piece with it (Exodus 30:2-3). Two gold rings held the poles for carrying (Exodus 30:4-5)."
+      },
+      {
+        term: "The Recipe",
+        text: "God gave the ingredients Himself: stacte, onycha, galbanum, and pure frankincense in equal amounts (Exodus 30:34-35). No one was allowed to make the same perfume for himself (Exodus 30:37-38)."
+      },
+      {
+        term: "When It Was Used",
+        text: "Aaron burned incense every morning and evening, at the same time he tended the lamps (Exodus 30:7-8). No animal, grain, or drink offering was ever to be placed on it (Exodus 30:9)."
+      },
+      {
+        term: "On the Journey",
+        text: "It was covered with a blue cloth and then with skins, and carried on its poles (Numbers 4:11)."
+      }
+    ],
+    meaning: [
+      {
+        term: "Gold",
+        text: "There were two altars. The one outside was bronze, where the sacrifice died. The one inside was gold, where the prayers went up. The metal changed because the work had moved from the place of judgment to the place of fellowship, and the second always depended on the first."
+      },
+      {
+        term: "Acacia Wood",
+        text: "Under the gold was the same desert wood used in the altar outside. Christians have seen one Savior in both. The Jesus who died as a man is the same Jesus who now prays for us in glory (Hebrews 7:25)."
+      },
+      {
+        term: "The Spices",
+        text: "Four spices were blended until they gave one fragrance. David asked that his prayer be \"set forth before thee as incense\" (Psalm 141:2), and in Revelation incense is offered with the prayers of all the saints (Revelation 8:3-4). What makes our prayers pleasing is the merit of Christ mixed with them."
+      },
+      {
+        term: "The Smoke",
+        text: "The sweet smoke went where the priest could not, past the veil toward the ark. On the Day of Atonement a cloud of incense covered the mercy seat so that the high priest would not die (Leviticus 16:12-13)."
+      },
+      {
+        term: "Blood on the Horns",
+        text: "This was an altar of prayer, and yet its horns were marked with blood in the sin offerings of the priest and the congregation (Leviticus 4:7, 18) and once a year in atonement (Exodus 30:10). God hears us because of a sacrifice."
+      }
     ],
     process: [
       "Incense was burned morning and evening as the lamps were tended. Prayer and light marked the beginning and close of each day.",
@@ -158,6 +362,50 @@ export const articles = {
       "A solid-gold cover, the mercy seat, rested above the law. On the Day of Atonement blood was sprinkled there. That arrangement held justice and mercy together: the law stayed in place, and atonement opened a way for the lawbreaker.",
       "Cherubim rose over the mercy seat, and God was enthroned above them; Scripture calls the ark the footstool of His throne (1 Chr 28:2; Ps 99:5). The sanctuary was where Israel's King chose to live among His people."
     ],
+    details: [
+      {
+        term: "Size",
+        text: "The ark was 2½ cubits long, 1½ wide, and 1½ high, about 3¾ feet by 2¼ by 2¼ (113 by 68 by 68 cm) (Exodus 25:10). The holiest object in Israel was the size of a storage chest."
+      },
+      {
+        term: "Workmanship",
+        text: "It was acacia wood covered with pure gold inside and out, with a gold molding around the top (Exodus 25:11). The mercy seat that covered it had no wood at all. It was solid gold, and the two cherubim were beaten from the same piece (Exodus 25:17-19)."
+      },
+      {
+        term: "The Cherubim",
+        text: "They faced each other with their wings stretched over the mercy seat, and they looked down toward it (Exodus 25:20). Their eyes rested on the place where the blood was sprinkled."
+      },
+      {
+        term: "The Poles",
+        text: "Two gold-covered poles stayed in their rings and were never taken out (Exodus 25:14-15). The ark was always ready to move with the people."
+      },
+      {
+        term: "On the Journey",
+        text: "The veil went over it first, then skins, then a cloth all of blue (Numbers 4:5-6). The Kohathites carried it on their shoulders and were not to touch it (Numbers 4:15; 7:9)."
+      }
+    ],
+    meaning: [
+      {
+        term: "Pure Gold, Inside and Out",
+        text: "No eye would see the gold inside the ark once it was closed, but God asked for it anyway. He is the same within as He appears without. Gold belongs to His own dwelling: John saw the New Jerusalem as a city of pure gold (Revelation 21:18)."
+      },
+      {
+        term: "Acacia Wood",
+        text: "The old Greek translation of Exodus calls this wood \"incorruptible,\" wood that does not rot. Many Christians have connected that with Jesus, whose body did not see corruption in the grave (Acts 2:31)."
+      },
+      {
+        term: "The Tablets of Stone",
+        text: "The Ten Commandments were written in stone by the finger of God (Exodus 31:18). Ink fades and clay crumbles, but stone lasts. In the new covenant God writes the same law on hearts (Hebrews 8:10)."
+      },
+      {
+        term: "The Mercy Seat",
+        text: "The law lay under solid gold, and the blood was sprinkled on that gold (Leviticus 16:14-15). God looked at the broken law through the blood that had been shed. Paul uses the word for this cover when he says God set forth Christ as a propitiation (Romans 3:25)."
+      },
+      {
+        term: "The Blue Cloth",
+        text: "The lampstand and the gold altar were wrapped in blue with skins on the outside. The ark was the other way round, with the blue where everyone could see it (Numbers 4:6). On the march, the color of heaven showed Israel where God's throne was."
+      }
+    ],
     process: [
       "Ordinary priests never entered this room. Of Aaron's line, only the high priest went in, once a year, carrying incense and blood; Moses entered when the sanctuary was inaugurated (Exod 40).",
       "Blood was sprinkled on and before the mercy seat, so the final dealing with sin reached the symbolic center of God's government.",
@@ -186,8 +434,52 @@ export const articles = {
     icon: iconSvg.shield,
     structure: [
       "The courtyard had one entrance. A worshiper could not cross the linen wall wherever he pleased; he came in through the gate God had opened.",
-      "Its curtain was woven of blue, purple, scarlet, and fine linen, the same colors that appeared throughout the tabernacle. Already at the entrance, the colors spoke of beauty, royalty, sacrifice, and purity.",
+      "Its curtain was woven of blue, purple, scarlet, and fine linen, the same colors that appeared throughout the tabernacle. Exodus names the colors without explaining them, but the rest of Scripture shows what each one came to stand for.",
       "The opening was wide, and no one could mistake it. Everyone who came in used the same gate: God's welcome is broad, and He is the one who sets the way in."
+    ],
+    details: [
+      {
+        term: "Size",
+        text: "The gate was 20 cubits wide and 5 high, about 30 by 7½ feet (9 by 2.25 m) (Exodus 27:16; 38:18). It took up 20 of the 50 cubits on that side of the court, and white linen filled the 15 cubits to its left and right."
+      },
+      {
+        term: "Workmanship",
+        text: "It was needlework, the craft of an embroiderer (Exodus 27:16). The women of Israel spun the blue, purple, and scarlet thread by hand (Exodus 35:25), and Aholiab of the tribe of Dan was the skilled embroiderer among the builders (Exodus 38:23)."
+      },
+      {
+        term: "How It Hung",
+        text: "Four pillars held it, standing in four bronze sockets, with silver hooks (Exodus 38:19). There was no wooden door and no lock. A person had only to move a curtain."
+      },
+      {
+        term: "Which Way It Faced",
+        text: "The gate was on the east, toward the sunrise. A worshiper who came in the morning had the sun behind him and walked west toward God, the reverse of the men Ezekiel later saw with their backs to the temple, bowing to the sun (Ezekiel 8:16). Eden's guarded entrance was on the east too (Genesis 3:24)."
+      },
+      {
+        term: "On the Journey",
+        text: "When the cloud moved, the Gershonites took the gate down and carried it with the other curtains (Numbers 4:24-26). They were given two wagons and four oxen for the load (Numbers 7:7)."
+      }
+    ],
+    meaning: [
+      {
+        term: "Blue",
+        text: "Blue is the color of the sky, and the Bible ties it to heaven and to God's word. When the elders of Israel saw God on Sinai, the pavement under His feet was like sapphire, clear as the sky itself (Exodus 24:10). Later God told every Israelite to wear a blue ribbon on the edge of his garment, to remember the commandments (Numbers 15:38-39). At the gate, blue told the worshiper that this way in had come down from God."
+      },
+      {
+        term: "Purple",
+        text: "Purple dye was rare and costly, so it was the color of kings. The kings of Midian wore it (Judges 8:26), and Mordecai left the Persian king's presence dressed in it (Esther 8:15). A purple gate meant the person walking through it was entering a King's court. Centuries later soldiers put a purple robe on Jesus to mock Him (John 19:2), not knowing He really was the King."
+      },
+      {
+        term: "Scarlet",
+        text: "Scarlet is the color of blood. It belonged to the cleansing of the leper and the ashes of the red heifer (Leviticus 14:4; Numbers 19:6), and Isaiah used it for guilt: \"though your sins be as scarlet, they shall be as white as snow\" (Isaiah 1:18). The altar stood just inside, so a worshiper passed the color of blood on his way to the place where blood was shed for him."
+      },
+      {
+        term: "Fine White Linen",
+        text: "White linen stood for purity. The whole fence around the court was made of it, and to a sinner outside it was a clean white wall he could not cross. At the gate the same linen carried the other three colors. Revelation says the fine linen given to God's people is righteousness (Revelation 19:8), and here it was woven into the way in."
+      },
+      {
+        term: "The Four Together",
+        text: "No color hung by itself. They were worked into one curtain, and Christians have long seen one Person in it: Jesus, who came from heaven, reigns as King, shed His blood, and never sinned."
+      }
     ],
     process: [
       "Worshipers entered with an offering in hand. They came because they needed mercy, and none of them had earned the right to be there.",
@@ -196,7 +488,7 @@ export const articles = {
     ],
     fulfillment: [
       "Jesus called Himself the door. His claim is an invitation: whoever enters through Him will be saved.",
-      "The colors of the gate have long helped Christians reflect on Christ as heaven's Son, the royal Messiah, the suffering Savior, and the righteous One.",
+      "Each color of the gate says something about Him. Blue points to the Son who came down from heaven, purple to the King, scarlet to the Savior who bled, and white linen to the One who never sinned.",
       "The gate keeps Christian faith from dissolving into vague spirituality. God has opened a definite way to Himself, and that way is Jesus."
     ],
     applications: [
@@ -205,7 +497,7 @@ export const articles = {
       "Keep the gospel welcome generous and its direction clear.",
       "The first step toward God is simply to come through the open gate with the sacrifice He has provided."
     ],
-    citations: "Exodus 27:16; John 10:7-9; John 14:6; Hebrews 10:19-22"
+    citations: "Exodus 27:16; Exodus 24:10; Numbers 15:38-39; Judges 8:26; Isaiah 1:18; John 10:7-9; John 14:6; John 19:2; Hebrews 10:19-22; Revelation 19:8"
   },
   posts: {
     title: "Courtyard Posts and Linen Fence",
@@ -217,6 +509,34 @@ export const articles = {
       "The linen hangings around the courtyard marked off sacred space while keeping the sanctuary in the middle of everyday camp life.",
       "The bright linen suggested cleanness and holiness. The bronze bases matched the altar and tied the boundary, to the eye, to its world of sacrifice and judgment.",
       "The posts gave the courtyard a clear shape. Israel could see that God had set apart a place to meet Him, and they could see exactly where to enter."
+    ],
+    details: [
+      {
+        term: "Size",
+        text: "The court measured 100 cubits by 50, about 150 by 75 feet (45 by 22.5 m). Leaving out the gate, that took 280 cubits of white linen, some 420 feet (126 m) (Exodus 27:9-15)."
+      },
+      {
+        term: "Height",
+        text: "The linen stood 5 cubits high, about 7½ feet (2.25 m) (Exodus 27:18). A grown man outside could not see over it. He could see the top of the tent and the smoke of the altar, and he had to come to the gate to see more."
+      },
+      {
+        term: "How It Hung",
+        text: "The linen hung from sixty pillars, with 20 on each long side and 10 on each end, the gate's four among them (Exodus 27:10-16). Cords and bronze pins held everything steady against the desert wind (Exodus 27:19; 35:18)."
+      },
+      {
+        term: "On the Journey",
+        text: "The Gershonites carried the linen and the Merarites carried the pillars, sockets, pins, and cords (Numbers 3:25-26, 36-37). Two families had to work together before the court could stand again."
+      }
+    ],
+    meaning: [
+      {
+        term: "White Linen",
+        text: "The fence had no blue, purple, or scarlet in it, only white. Linen was what the priests wore to come near God (Exodus 28:42-43), and in Revelation it stands for righteousness (Revelation 19:8). From outside, all that white showed a person what he lacked. From inside, the same white stood around him on every side."
+      },
+      {
+        term: "Bronze and Silver",
+        text: "The posts stood in bronze sockets, the metal of the altar where sin was judged. Their hooks and the caps at the top were silver (Exodus 38:17), and the silver came from the half shekel each man gave as a ransom for his life (Exodus 30:12-16; 38:25-28). The white linen hung from the price of redemption."
+      }
     ],
     process: [
       "Approaching the courtyard meant crossing a visible boundary, and it reminded the worshiper that coming near to God is a holy matter.",
@@ -234,7 +554,7 @@ export const articles = {
       "The courtyard had an open gate and a clear boundary. Make room in your life for both welcome and reverence.",
       "God's boundaries are part of His healing work. Receive them that way, even when they seem arbitrary."
     ],
-    citations: "Exodus 27:9-19; Revelation 19:8; 1 Peter 2:9"
+    citations: "Exodus 27:9-19; Exodus 30:12-16; Exodus 38:17, 25-28; Revelation 19:8; 1 Peter 2:9"
   },
   priest: {
     title: "The Priest in the Sanctuary",
@@ -247,6 +567,46 @@ export const articles = {
       "His washing, anointing, consecration, and garments showed that mediation was sacred work. He served the people by standing for them before God.",
       "In the courtyard he worked with sacrifices and washing. Inside the Holy Place he cared for the lamps, bread, and incense. Once a year, the high priest alone entered the Most Holy Place with blood and incense.",
       "Priestly service called for compassion and holy fear at once. The priest worked for guilty people while remembering that he, too, lived by mercy."
+    ],
+    details: [
+      {
+        term: "Who Served",
+        text: "Only Aaron and his sons were priests (Exodus 28:1). The rest of the tribe of Levi helped them, and no one from another tribe could serve at the altar (Numbers 18:1-7)."
+      },
+      {
+        term: "How They Were Set Apart",
+        text: "They were washed, dressed, and anointed in front of all the people. Blood was put on the right ear, the right thumb, and the right big toe, and they stayed at the door of the tent for seven days (Leviticus 8:6-13, 23-24, 33)."
+      },
+      {
+        term: "Who Made the Garments",
+        text: "God filled skilled people with a spirit of wisdom to make them, \"for glory and for beauty\" (Exodus 28:2-3)."
+      },
+      {
+        term: "What They Owned",
+        text: "The priests received no land of their own. God said, \"I am thy part and thine inheritance\" (Numbers 18:20). They lived from the offerings and the tithe."
+      }
+    ],
+    meaning: [
+      {
+        term: "White Linen",
+        text: "Every priest wore white linen, the color of purity. The psalmist prayed, \"Let thy priests be clothed with righteousness\" (Psalm 132:9)."
+      },
+      {
+        term: "Gold",
+        text: "The high priest's ephod and breastplate had real gold in the cloth, beaten thin and cut into wires (Exodus 39:3). It was the metal of the inner rooms, so the man who went in on Israel's behalf matched the place where he served."
+      },
+      {
+        term: "Blue, Purple, and Scarlet",
+        text: "These were the colors of the veil, worn on a man. Blue spoke of heaven, purple of a king, and scarlet of blood. Jesus came from heaven, reigns as King, and gave His own blood as our Priest."
+      },
+      {
+        term: "Precious Stones",
+        text: "The names of the tribes were cut into stones on the high priest's shoulders and over his heart (Exodus 28:9-12, 21, 29). A name written on cloth can wash out, but a name cut in stone stays. God's people are precious to Him, and He does not forget them."
+      },
+      {
+        term: "The Anointing Oil",
+        text: "The oil was made of olive oil with myrrh, cinnamon, calamus, and cassia (Exodus 30:23-25). Anointing marks the gift of the Spirit (1 Samuel 16:13). The title \"Christ\" means the Anointed One, for God anointed Jesus \"with the Holy Ghost and with power\" (Acts 10:38)."
+      }
     ],
     process: [
       "The worshiper brought the victim and confessed. The priest then applied the blood as the particular offering required. God did not leave the confessed sin in the worshiper's hands.",
@@ -280,26 +640,48 @@ export const articles = {
       "The courtyard gate let the people into the court; this curtain admitted only the priests into the tent. Here the visible sacrifices outside gave way to the continuing ministry within.",
       "The curtain showed that forgiveness opened the way to a deeper fellowship, and that this fellowship still came through cleansing and priestly ministry."
     ],
+    details: [
+      {
+        term: "Size",
+        text: "Exodus gives no measurement for this curtain. It covered the front of the tent, which was about 10 cubits wide and 10 high, so it would have been close to 15 feet each way (4.5 m). That makes it half as wide as the gate and twice as tall."
+      },
+      {
+        term: "Workmanship",
+        text: "Like the gate, it was embroidered needlework in blue, purple, scarlet, and fine linen (Exodus 26:36). Exodus mentions no cherubim on it. Those appeared only on the curtains inside."
+      },
+      {
+        term: "How It Hung",
+        text: "It hung by gold hooks from five pillars of acacia wood overlaid with gold, and their caps were gold as well (Exodus 26:37; 36:38). From the court, it was the one part of the tent's beauty anyone could see."
+      },
+      {
+        term: "Who Passed Through",
+        text: "Only the priests, the sons of Aaron, went in here (Numbers 18:7). They went morning and evening to tend the lamps and burn the incense (Exodus 30:7-8), and each Sabbath to set out fresh bread (Leviticus 24:8)."
+      },
+      {
+        term: "On the Journey",
+        text: "The Gershonites carried it with the curtains of the tent (Numbers 3:25-26)."
+      }
+    ],
     meaning: [
       {
         term: "Blue",
-        text: "Blue recurs throughout the tabernacle and the priestly garments. At this threshold it turned the eye toward the heavenly character of the service and toward the God who had designed it."
+        text: "Blue pointed up. It was the color of the sky and of the sapphire pavement Israel's elders saw under God's feet (Exodus 24:10). The priest who lifted this curtain was leaving the open court for a room patterned after heaven, where Christ now serves (Hebrews 8:1-5)."
       },
       {
         term: "Purple",
-        text: "In the ancient world purple was a royal color. Here it added a note of kingship to the doorway the priest passed through to serve."
+        text: "Purple was the color of kings (Judges 8:26). The priest was on duty in a palace, and the lamps, the bread, and the incense were the daily service of the King who lived there. Peter gives that same mix of throne and altar to all who believe: \"a royal priesthood\" (1 Peter 2:9)."
       },
       {
         term: "Scarlet",
-        text: "Scarlet kept blood and sacrifice before the priest's eyes. Even as he stepped into the Holy Place, the cost of approaching God was still in view."
+        text: "Scarlet kept blood in view. The priest had just come from the altar, and the color met him again at the door. Hebrews remembers scarlet wool in Moses' hand when the covenant was sealed with blood (Hebrews 9:19). Forgiveness had cost a life, and no one went in to serve as though it had not."
       },
       {
         term: "Fine Twined Linen",
-        text: "The fine linen gave the curtain a clean, ordered beauty. That suited an entrance into sacred space, where grace and holiness always went together."
+        text: "White linen was the cloth of clean hands and holy service. The priest wore it himself (Exodus 28:39-42), so the curtain and the man matched. He had washed at the laver a moment before, and the linen reminded him to stay as clean as he had been made."
       },
       {
         term: "Gold and Bronze",
-        text: "The pillars were overlaid with gold and rested in bronze sockets. The materials joined the splendor of the tent to the bronze of the courtyard, so the ministry inside was tied, to the eye, to the sacrifice outside."
+        text: "Five pillars held the curtain up. They were overlaid with gold, like the room inside, and stood in sockets of bronze, like the altar outside (Exodus 26:37). The door belonged to both places: what happened inside rested on the sacrifice made in the court."
       }
     ],
     process: [
@@ -310,7 +692,7 @@ export const articles = {
     fulfillment: [
       "For Christians, the entrance curtain helps us see Christ as the One who brings us into fellowship with the Father.",
       "Through Him, forgiveness leads into a daily life of Spirit-given light, nourishment from God's Word, and prayer.",
-      "The curtain's colors have often helped Christian readers reflect on different aspects of Jesus: His heavenly origin, kingship, sacrifice, righteousness, and priestly ministry.",
+      "The colors describe the Priest who brings us in. Blue recalls that He came from heaven, purple that He is King, scarlet that He gave His blood, and white linen that He is without sin.",
       "After Jesus forgives us, He brings us into daily fellowship with Him and goes on caring for us as our Priest."
     ],
     applications: [
@@ -319,7 +701,7 @@ export const articles = {
       "Let the laver follow you into service: bring clean hands, clean feet, and an honest heart.",
       "Sanctification is life within the provision God has already opened. You do not have to strain frantically to become acceptable."
     ],
-    citations: "Exodus 26:36-37; Exodus 36:37-38; John 10:9; Hebrews 10:19-22"
+    citations: "Exodus 26:36-37; Exodus 36:37-38; Exodus 24:10; Judges 8:26; John 10:9; Hebrews 8:1-5; Hebrews 9:19; Hebrews 10:19-22; 1 Peter 2:9"
   },
   innerVeil: {
     title: "The Inner Veil",
@@ -333,26 +715,56 @@ export const articles = {
       "God hung it there because sinners had to approach His holiness through the mediation He had provided. It did not mean He was unwilling to show mercy.",
       "Of Aaron's line, only the high priest crossed this curtain, and only on the Day of Atonement; Moses entered when the sanctuary was inaugurated (Exod 40)."
     ],
+    details: [
+      {
+        term: "Size",
+        text: "Exodus gives no measurement here either. The veil divided a tent about 10 cubits wide and 10 high, so it would have been near 15 feet each way (4.5 m). Behind it the Most Holy Place was as long as it was wide and high."
+      },
+      {
+        term: "Workmanship",
+        text: "The gate and entrance curtain were needlework, but this was \"cunning work\" (Exodus 26:31), the art of a master weaver, with cherubim made as part of the cloth."
+      },
+      {
+        term: "Where It Hung",
+        text: "It hung straight under the gold clasps that joined the ceiling curtains (Exodus 26:33). That put it 20 cubits in, with the larger Holy Place in front and the Most Holy Place behind."
+      },
+      {
+        term: "Blood Before the Veil",
+        text: "When a priest or the whole congregation sinned, the priest dipped his finger in the blood and sprinkled it seven times before the veil (Leviticus 4:6, 17). Apart from the Day of Atonement, this was the nearest the blood came to the ark."
+      },
+      {
+        term: "On the Journey",
+        text: "Aaron and his sons took this veil down themselves and laid it over the ark (Numbers 4:5). The ark was never left uncovered, even on the road."
+      },
+      {
+        term: "In the Temple",
+        text: "Solomon's temple had a veil of blue, purple, crimson, and fine linen, with cherubim on it (2 Chronicles 3:14). The veil of a later temple tore from top to bottom when Jesus died (Matthew 27:51). The tear began at the top, out of any man's reach."
+      }
+    ],
     meaning: [
       {
         term: "Blue",
-        text: "Blue at the inner curtain helped mark the room beyond as a picture of God's heavenly dwelling."
+        text: "Behind this curtain was God's throne on earth, and blue is the color Scripture gives that throne. Ezekiel saw one like sapphire above the cherubim (Ezekiel 1:26). When the camp moved, the ark was the one holy thing carried under a cloth all of blue on the outside (Numbers 4:5-6), so even on the road Israel could tell where the throne was."
       },
       {
         term: "Purple",
-        text: "Purple, the color of royal authority, suited the space nearest the ark. There the symbols of throne, law, mercy, and judgment came together."
+        text: "Purple belonged to kings, and the ark stood just behind it. The King of Israel ruled from between the cherubim (Psalm 99:1), with His law inside the ark and the mercy seat above it. The color said that whoever came here came before a ruler and a judge."
       },
       {
         term: "Scarlet",
-        text: "Scarlet at the threshold showed that access depended on blood. No one got through by rank, curiosity, or courage."
+        text: "Scarlet showed the only way past. Once a year the high priest went through with blood, first for himself and then for the people (Hebrews 9:7). His rank did not bring him in, and neither did his courage. Hebrews says the veil pictures Christ's own flesh (Hebrews 10:20), and at the cross that flesh was torn."
       },
       {
-        term: "Fine Linen",
-        text: "The fine linen added purity and order to the curtain. The barrier was there because sin cannot enter God's holy presence unchanged. God took no pleasure in the distance."
+        term: "Fine White Linen",
+        text: "White stood for the holiness of the room beyond. On the Day of Atonement the high priest put on plain linen garments to go in (Leviticus 16:4). Sin could not enter God's presence unchanged, and the linen promised that a sinner could be made clean."
       },
       {
         term: "Cherubim",
-        text: "Cherubim appeared in the curtain just as they appeared over the mercy seat and at the guarded entrance to Eden. They marked the holiness of God's throne, and the service itself showed that He had opened a way to approach."
+        text: "The gate and the entrance veil had the same colors, but this curtain had cherubim worked into it (Exodus 26:31). Cherubim had guarded the way to the tree of life when Adam and Eve were sent out of Eden (Genesis 3:24). Here they guarded the throne, and yet once a year a man was allowed through."
+      },
+      {
+        term: "Gold and Silver",
+        text: "It hung by gold hooks from four pillars overlaid with gold, set in sockets of silver (Exodus 26:32). That silver was the ransom money of the people (Exodus 30:12-16; 38:27). The curtain before the throne stood on the price of redemption."
       }
     ],
     process: [
@@ -373,7 +785,7 @@ export const articles = {
       "Let your prayers rise with confidence in the Priest who stands for you.",
       "See judgment through the torn curtain: the throne is holy, and the One who opened the way is on the side of His people."
     ],
-    citations: "Exodus 26:31-35; Leviticus 16:2, 12-16; Matthew 27:51; Hebrews 6:19-20; Hebrews 9:3-8; Hebrews 10:19-22"
+    citations: "Exodus 26:31-35; Genesis 3:24; Leviticus 16:2-4, 12-16; Numbers 4:5-6; Psalm 99:1; Ezekiel 1:26; Matthew 27:51; Hebrews 6:19-20; Hebrews 9:3-8; Hebrews 10:19-22"
   },
   camp: {
     title: "The Camp of Israel",
@@ -449,14 +861,52 @@ export const articles = {
       "So God's glory lived inside a humble tent that traveled through the wilderness alongside His people.",
       "The coverings made the tabernacle both a dwelling and a shelter, a throne room pitched in the middle of a traveling camp."
     ],
+    details: [
+      {
+        term: "The Linen Curtains",
+        text: "There were ten, each 28 cubits by 4, about 42 by 6 feet (12.6 by 1.8 m) (Exodus 26:1-2). They were woven with cherubim as \"cunning work,\" the finest skill named in Exodus."
+      },
+      {
+        term: "Loops and Clasps",
+        text: "The ten were joined in two sets of five. Fifty blue loops on the edge of each set were linked by fifty gold clasps, \"and it shall be one tabernacle\" (Exodus 26:3-6). Many pieces from many hands became one house for God."
+      },
+      {
+        term: "The Goats' Hair Curtains",
+        text: "There were eleven, each 30 cubits by 4, about 45 by 6 feet (13.5 by 1.8 m) (Exodus 26:7-8). They were a little longer than the linen, so they hung a cubit lower on each side and hid it completely (Exodus 26:13). Their fifty clasps were bronze (Exodus 26:11)."
+      },
+      {
+        term: "The Two Outer Coverings",
+        text: "Exodus gives no size for the ram skins or the outermost skins (Exodus 26:14). The Hebrew name of the outer skins, tachash, is uncertain. The King James Version says badgers' skins, and others suggest a sea animal or a fine leather."
+      },
+      {
+        term: "Who Made Them",
+        text: "Women whose hearts stirred them spun the thread and the goats' hair (Exodus 35:25-26). Bezalel and Aholiab led the weaving and taught others to do it (Exodus 35:34-35)."
+      },
+      {
+        term: "On the Journey",
+        text: "The Gershonites carried all of it on two wagons (Numbers 4:24-26; 7:7). At each new camp the tent went up again in the same order, layer over layer."
+      }
+    ],
     meaning: [
       {
         term: "Fine Linen with Cherubim",
-        text: "The innermost covering was the one the priests saw from inside. Its fine linen and cherubim gave the room the character of a holy dwelling and a throne room."
+        text: "Ten curtains of white linen made the ceiling and walls the priests saw from inside (Exodus 26:1). White was the color of purity, and it was the ground on which every other color was worked. Cherubim looked down from it, as the angels surround God's throne in heaven."
+      },
+      {
+        term: "Blue in the Linen",
+        text: "Blue is the color of the sky, and of the sapphire pavement under God's feet at Sinai (Exodus 24:10). It ran overhead in the roof of God's house. A priest who looked up was reminded that the real sanctuary is in heaven (Hebrews 8:5). The loops that joined the curtains into one tent were blue as well (Exodus 26:4)."
+      },
+      {
+        term: "Purple in the Linen",
+        text: "Purple was worn by kings (Judges 8:26). This was a tent, but the One who lived in it was the King of Israel, and the priest at work under the purple was serving in His palace."
+      },
+      {
+        term: "Scarlet in the Linen",
+        text: "Scarlet is the color of blood. The priests worked every day under a roof that carried it, and none of their service made sense apart from the sacrifice outside. God could live among sinners because a life had been given for them."
       },
       {
         term: "Goat Hair",
-        text: "The goat-hair layer made a practical tent over the decorated linen. It protected what was holy while the sanctuary moved from place to place."
+        text: "Goats' hair made a working tent over the decorated linen. Hair tents in that part of the world are usually black or dark brown, \"as the tents of Kedar\" (Song of Solomon 1:5), so God's house looked much like the tents His people lived in. Goats were also among the animals Israel brought for sin offerings (Leviticus 4:23; 16:5)."
       },
       {
         term: "Ram Skins Dyed Red",
@@ -465,6 +915,14 @@ export const articles = {
       {
         term: "Outer Protective Covering",
         text: "The final covering faced the weather. It was plain and durable, and it hid the beauty beneath it and protected the tent through wilderness life."
+      },
+      {
+        term: "The Golden Boards",
+        text: "The walls under the coverings were 48 boards of acacia covered with gold, each 10 cubits tall (Exodus 26:15-29). With the lamps lit, the priests worked in a room of gold. It was desert wood that had been given a splendor it did not have by nature, which is what grace does with people."
+      },
+      {
+        term: "The Silver Sockets",
+        text: "The boards stood in 96 sockets of silver (Exodus 26:19-25). The silver was the half shekel each man had paid as a ransom for his life (Exodus 30:12-16; 38:25-27). God's house rested on the price of redemption, and Peter says ours was not silver but \"the precious blood of Christ\" (1 Peter 1:18-19)."
       },
       {
         term: "Layered Theology",
@@ -489,7 +947,7 @@ export const articles = {
       "Some holy things need protecting before they can be shown. Part of reverence is knowing when to keep them covered.",
       "Remember that Jesus made His dwelling among us and brought God's presence into ordinary human life."
     ],
-    citations: "Exodus 26:1-14; Exodus 36:8-19; John 1:14; Hebrews 9:11"
+    citations: "Exodus 26:1-14; Exodus 36:8-19; Exodus 24:10; Judges 8:26; John 1:14; Hebrews 8:5; Hebrews 9:11"
   }
 };
 
@@ -560,7 +1018,7 @@ export const articleEnhancements = {
     keyTexts: "Exodus 27:16; John 10:7-9; John 14:6; Hebrews 10:19-22.",
     atAGlance: [
       { label: "Location", value: "East side of the courtyard." },
-      { label: "Colors", value: "Blue, purple, scarlet, and fine linen." },
+      { label: "Colors", value: "Blue for heaven, purple for a king, scarlet for blood, white linen for purity." },
       { label: "Main Lesson", value: "Access is gracious, specific, and Christ-centered." }
     ]
   },
