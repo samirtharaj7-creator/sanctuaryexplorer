@@ -14,7 +14,7 @@ export const attireGroups = [
   {
     id: "atonement",
     label: "Day of Atonement Linen",
-    summary: "On the Day of Atonement, the high priest's linen undergarments were plain linen, yet he kept the blue robe, ephod, breastplate and golden plate.",
+    summary: "On the Day of Atonement the high priest laid aside his splendid garments and served in plain linen.",
     defaultGarment: "holy-linen-garments"
   }
 ];
@@ -323,17 +323,17 @@ export const priestlyAttire = [
     name: "Plain Holy Linen Garments",
     zone: "atonement",
     accent: "#f8f2e5",
-    scripture: "KJV references: Leviticus 16:4, 23-24; Exodus 28:29-38; Hebrews 9:7-14.",
+    scripture: "KJV references: Leviticus 16:4, 23-24, 32; Philippians 2:5-8; Hebrews 9:7-14.",
     shortMeaning: "Humility in the final work of cleansing.",
     description:
-      "On the Day of Atonement the high priest's linen undergarments were of plain linen, like those worn to remove the ashes. He still wore the four outer garments, the blue robe, ephod, breastplate and golden plate, because they were worn \"continually\" whenever he went in before the Lord (Exod 28:29-38). After washing, he began the day's solemn ministry of cleansing.",
+      "On the Day of Atonement the high priest laid aside his garments of glory. He washed his whole body and put on plain linen: a coat, breeches, a girdle and a mitre (Leviticus 16:4). In these he brought the blood within the veil. After the live goat had been sent away he took the linen off, left it in the tabernacle, washed again and put his usual garments back on to offer the burnt offerings (Leviticus 16:23-24).",
     meaning:
-      "The plain linen kept attention on purity and humility, on the blood, on confession and on the removal of sin. The garments that bore Israel's names stayed on, so the people were still carried before God on the day of judgment.",
+      "He came before the mercy seat without gold, colors or precious stones. The plain linen spoke of purity and humility, and it kept attention on the blood, on confession and on the removal of sin.",
     materials: [
       { term: "Plain White Linen", text: "Even the sash was plain that day (Leviticus 16:4), with no blue, purple, or scarlet worked into it. White is the color of purity, and the Day of Atonement was about being made clean: \"that ye may be clean from all your sins before the Lord\" (Leviticus 16:30)." }
     ],
     typology:
-      "In His final work Christ humbles Himself, as it were in the rough linen of the priest who removed the ashes. Yet He still carries His people on His shoulders, over His heart and in His mind, and works on the basis of His own sacrifice.",
+      "Christ laid aside the glory He had with the Father and took \"the form of a servant\" (Philippians 2:7). The high priest could enter only with the blood of a sacrifice. Christ entered with His own, and all His work of cleansing rests on it (Hebrews 9:12-14).",
     application:
       "The antitypical Day of Atonement calls us to be humble, to confess honestly and to trust Christ. It asks us to let Him remove the sin we are tempted only to excuse.",
   }
@@ -375,7 +375,7 @@ export const attireStory = [
     figure: "atonement",
     label: "Day of Atonement",
     title: "The Day of Atonement",
-    intro: "Once a year the high priest changed his fine linen for plain linen. He kept the blue robe, ephod, breastplate and golden plate, and entered the Most Holy Place still bearing Israel before God.",
+    intro: "Once a year the high priest laid aside his garments of glory. He washed, put on plain linen, and entered the Most Holy Place with blood for himself and for the people.",
     garments: ["holy-linen-garments"]
   }
 ];

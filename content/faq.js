@@ -278,7 +278,7 @@ export const faqArticles = [
       {
         heading: "2. What Happened on the Earthly Day",
         body:
-          "Leviticus 16 describes the most solemn day in Israel's worship year. The high priest bathed, put on the holy linen with his garments of glory over it, offered for himself, carried sacrificial blood within the veil, sprinkled before the mercy seat, cleansed sanctuary and altar, and finally confessed Israel's sins over the live goat. The ritual taught that forgiveness was moving toward cleansing and removal."
+          "Leviticus 16 describes the most solemn day in Israel's worship year. The high priest bathed, put on the holy linen, offered for himself, carried sacrificial blood within the veil, sprinkled before the mercy seat, cleansed sanctuary and altar, and finally confessed Israel's sins over the live goat. The ritual taught that forgiveness was moving toward cleansing and removal."
       },
       {
         heading: "3. Why Cleansing Was Needed",
@@ -922,7 +922,7 @@ export const polishedFaqArticles = [
       {
         heading: "The Earthly Pattern",
         body:
-          "On the tenth day of the seventh month the high priest bathed and put on the holy linen (Leviticus 16:4), and over it he wore his garments of glory, with the names of the tribes on his shoulders and over his heart. He offered a bull for himself and his house. Behind the veil he raised a cloud of incense over the mercy seat, then sprinkled the bull's blood on the mercy seat once and before it seven times. He did the same with the blood of the Lord's goat for the people. Then he cleansed the holy place and the altar, putting blood on its horns. Last, he laid both hands on the live goat, confessed over it \"all the iniquities of the children of Israel,\" and sent it into the wilderness (16:21). In that service pardon was meant to end in cleansing, with sin sent away."
+          "On the tenth day of the seventh month the high priest laid aside his garments of glory, bathed and put on the holy linen (Leviticus 16:4). He offered a bull for himself and his house. Behind the veil he raised a cloud of incense over the mercy seat, then sprinkled the bull's blood on the mercy seat once and before it seven times. He did the same with the blood of the Lord's goat for the people. Then he cleansed the holy place and the altar, putting blood on its horns. Last, he laid both hands on the live goat, confessed over it \"all the iniquities of the children of Israel,\" and sent it into the wilderness (16:21). In that service pardon was meant to end in cleansing, with sin sent away."
       },
       {
         heading: "Why the Antitype Matters",

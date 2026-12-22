@@ -113,7 +113,7 @@ export function createStage(canvas, { sharpness = 2, backdrop = true } = {}) {
   const live = () => awake && !document.hidden;
 
   // ---------- the figure ----------
-  const parts = {}, wanted = {}, lit = {}, looks = {};
+  const parts = {}, wanted = {}, lit = {}, looks = {}, changes = [];
   for (const g of Object.keys(GARMENTS)) { wanted[g] = g === "man" ? 1 : 0; lit[g] = 0; }
   const loaded = new GLTFLoader().loadAsync(asset("priest.glb")).then(({ scene: man }) => {
     const linen = texture(asset("linen-weave.webp")), wool = texture(asset("wool-weave.webp")), creases = texture(asset("creases.webp")), meshes = [];
@@ -149,6 +149,10 @@ export function createStage(canvas, { sharpness = 2, backdrop = true } = {}) {
         cord: () => gold(u, { color: 0xd39a3c, rough: 0.36 }), gold: () => gold(u), plategold: () => gold(u), plate: () => plate(u), gems: () => stones(u, g), poms: () => dyed(u, g), lace: () => dyed(u, g), lacemitre: () => dyed(u, g)
       };
       if (make[n]) m.material = make[n]();
+      // on the Day of Atonement the coat has no pattern and the girdle no colours: plain linen (Leviticus 16:4),
+      // of the same cloths as the breeches and the caps, so there is nothing more to prepare
+      if (n === "tunic") changes.push([m, m.material, cloth({ color: 0xe9e1cf, shade: 0.36 }, "breeches")]);
+      if (n === "sash") changes.push([m, m.material, cloth({ color: 0xe2d8c2, crease: 0.16, repeat: 7, shade: 0.3, relief: 2 }, "cap")]);
       if (/^(cord|gold|plategold|plate|sash|band|ephod|breast)$/.test(n)) { m.material.envMap = shine; m.material.envMapIntensity = /^(cord|gold|plategold|plate)$/.test(n) ? 1.0 : 0.7; }
       else if (n === "body") p.skin = m;
       else if (n === "hair" || n === "beard" || n === "brows") { (p.hairs = p.hairs || []).push([m, n]); m.castShadow = n !== "brows"; }
@@ -215,6 +219,7 @@ export function createStage(canvas, { sharpness = 2, backdrop = true } = {}) {
   let glowing = "", since = 9; const glow = createGlow(renderer, scene, camera);
   let figure = "high", layers = [], page = "whole", strip = { top: 0.12, bottom: 0.55 };
   function applyLook() {
+    for (const [m, usual, linen] of changes) m.material = figure === "atonement" ? linen : usual;
     const l = looks[figure === "ordinary" ? "ordinary" : "high"]; if (!l) return;
     parts.man.skin.material = l.skin; parts.man.hairs.forEach(([m], i) => { m.material = l.hairs[i]; });
   }
@@ -223,8 +228,8 @@ export function createStage(canvas, { sharpness = 2, backdrop = true } = {}) {
     const has = new Set(["man"]);
     if (figure === "ordinary") { has.add("bonnet"); if (page === "linen-breeches") has.add("breeches"); else { has.add("tunic"); has.add("sash"); } }
     else {
-      const on = figure === "atonement" ? Object.keys(LAYERS) : layers; has.add("tunic"); has.add("mitre");
-      for (const l of on) for (const g of LAYERS[l] || []) has.add(g);
+      has.add("tunic"); has.add("mitre");
+      for (const l of figure === "atonement" ? [] : layers) for (const g of LAYERS[l] || []) has.add(g);
       if (!has.has("robe")) has.add("sash");
       if (page === "urim-thummim") has.add("urim");
     }

@@ -161,7 +161,7 @@ export const chronicleStories = [
       {
         "timeLabel": "Before sunrise",
         "title": "Plain Linen",
-        "narrative": "Today the plain linen goes on first, next to my body, and over it the robe, the ephod and the breastplate with Israel's names. The plain linen humbles me. Before the Holy One, neither office nor fine garments can carry a man; he comes low, by the mercy God has provided.",
+        "narrative": "Today I leave aside the robe, the ephod and the breastplate, and I put on plain linen. It humbles me. Before the Holy One, neither office nor fine garments can carry a man; he comes low, by the mercy God has provided.",
         "scripture": "KJV: Leviticus 16:4; Philippians 2:5-8."
       },
       {
@@ -257,7 +257,7 @@ export const chronicleStories = [
       {
         "timeLabel": "Garments changed",
         "title": "Beauty After Cleansing",
-        "narrative": "In the tent I lay aside the linen I wore next to my body, bathe, and dress again for the rest of the day's service. The garments of glory feel different after the day behind the veil. I know more clearly than ever that they cannot make me worthy. God clothes weak people for service once His cleansing work is done.",
+        "narrative": "In the tent I lay aside the plain linen, bathe, and dress again for the rest of the day's service. The garments of glory feel different after the day behind the veil. I know more clearly than ever that they cannot make me worthy. God clothes weak people for service once His cleansing work is done.",
         "scripture": "KJV: Leviticus 16:23-24; Revelation 19:8."
       },
       {
@@ -439,7 +439,7 @@ export const chronicleStories = [
       {
         "timeLabel": "The high priest",
         "title": "Plain Clothes for a Holy Day",
-        "narrative": "The high priest appears, and Mama leans close and tells me that under his robes today he wears plain linen. \"Today even the high priest comes low,\" she says. Something inside me grows still. No one enters God's presence by showing how great he is.",
+        "narrative": "The high priest appears, and Mama leans close and tells me to look at his clothes. There is no gold today and no blue, only plain linen. \"Today even the high priest comes low,\" she says. Something inside me grows still. No one enters God's presence by showing how great he is.",
         "scripture": "KJV: Leviticus 16:4; Hebrews 5:1-3."
       },
       {
@@ -561,7 +561,7 @@ export const chronicleCompanionNotes = {
   ],
   "priest-atonement": [
     { promise: "The high priest's fear becomes faith only when he rests his weight on God's mercy.", meaning: "The Day of Atonement opens with human need standing before divine provision." },
-    { promise: "Near God's throne, humble dependence is the safest place to stand.", meaning: "The plain linen next to the high priest's body taught cleansing and dependence, while the garments of glory over it carried Israel's names." },
+    { promise: "Near God's throne, humble dependence is the safest place to stand.", meaning: "The high priest laid aside his garments of glory and wore plain linen, which taught cleansing and dependence." },
     { promise: "Israel's hope rested in the God who opened the way.", meaning: "The bath before service showed that entrance into holy space required cleansing appointed by God." },
     { promise: "Before the priest can serve sinners, he must confess his own need for mercy.", meaning: "The bull offered for the priest exposed the need and imperfection of every earthly mediator." },
     { promise: "The life poured out in blood speaks for the guilty when nothing in them can.", meaning: "Blood carried the meaning of atonement into the sanctuary's most solemn ministry." },
@@ -608,7 +608,7 @@ export const chronicleCompanionNotes = {
     { promise: "God is safe enough for an entire family to stop hiding.", meaning: "Humbling the soul included bringing concealed wrong into honest confession before God." },
     { promise: "Mercy is needed by fathers and children, leaders and ordinary people alike.", meaning: "The whole household stands in need of God, not only the person whose failure is most visible." },
     { promise: "God carries the history of forgiven sin toward cleansing.", meaning: "The sanctuary's accumulated record explains why a yearly work of cleansing was necessary." },
-    { promise: "Nobody opens God's presence by display; every person comes by mercy.", meaning: "The plain linen the high priest wore next to his body expressed humility on the annual cleansing day." },
+    { promise: "Nobody opens God's presence by display; every person comes by mercy.", meaning: "The plain linen the high priest wore expressed humility on the annual cleansing day." },
     { promise: "Every earthly priest points beyond himself to the One who is truly able to save.", meaning: "The priest's own offering revealed the limits of all human mediation." },
     { promise: "God has provided an answer both for guilt's penalty and for sin's final removal.", meaning: "The two goats pictured sacrificial atonement and the ultimate banishment of sin." },
     { promise: "The blood is offered for the whole camp because mercy is needed by everyone.", meaning: "The goat chosen for the Lord supplied the blood used to cleanse people and sanctuary." },
@@ -745,7 +745,7 @@ export const documentChronicleStories = [
       chronicleScene(
         "What we knew",
         "He Could Not Enter as He Pleased",
-        "We knew the order Moses had given, because the old men had repeated it to us until we could say it ourselves. The high priest could not go behind the veil whenever he chose, or in whatever way he chose, or he would die. On this day he would bathe his whole body and put on the holy linen garments, with the outer garments that bear Israel's names still over them, the names of our tribes on his shoulders and over his heart. He would bring a young bull for himself and his household, and receive two goats and a ram from the congregation. Every step had to follow God's command.",
+        "We knew the order Moses had given, because the old men had repeated it to us until we could say it ourselves. The high priest could not go behind the veil whenever he chose, or in whatever way he chose, or he would die. On this day he would bathe his whole body and put on the holy linen garments. The gold, the blue robe and the stones with the names of our tribes were laid aside until the work was done. He would bring a young bull for himself and his household, and receive two goats and a ram from the congregation. Every step had to follow God's command.",
         "KJV: Leviticus 16:3-6; Exodus 28:29."
       ),
       chronicleScene(
@@ -769,7 +769,7 @@ export const documentChronicleStories = [
       chronicleScene(
         "The long silence",
         "The Burden Confronted",
-        "The camp waited. The sun climbed, and the shade under the tent flaps shrank. Now and then someone whispered a prayer or shifted where they knelt, and a baby cried and was hushed. All year long the sanctuary had stood in the middle of our uncleanness, and all year our sins had been confessed there and brought to its altar. Now, before God, that burden was being dealt with. My father used to say the high priest carried our names in with him on his shoulders and over his heart, so that in some way we were in there too. I held on to that while we waited.",
+        "The camp waited. The sun climbed, and the shade under the tent flaps shrank. Now and then someone whispered a prayer or shifted where they knelt, and a baby cried and was hushed. All year long the sanctuary had stood in the middle of our uncleanness, and all year our sins had been confessed there and brought to its altar. Now, before God, that burden was being dealt with. My father used to say the high priest did not go in only for himself. He went in for every one of us, so that in some way we were in there too. I held on to that while we waited.",
         "KJV: Leviticus 16:16; Daniel 8:14; Exodus 28:12, 29."
       ),
       chronicleScene(
@@ -891,7 +891,7 @@ export const documentChronicleStories = [
       chronicleScene(
         "Linen and water",
         "Only as God Commands",
-        "I bathe before I dress for this day, my whole body, where on ordinary days I wash only my hands and feet. Next to my body I wear the plain linen garments: the coat, the breeches, the girdle and the mitre. Over them I still wear the outer garments that bear Israel's names, the onyx stones on my shoulders and the breastplate with its twelve stones over my heart, and on my forehead the gold plate engraved HOLINESS TO THE LORD. I carry the tribes in with me, and I go behind the veil only because God has commanded it and given me the way.",
+        "I bathe before I dress for this day, my whole body, where on ordinary days I wash only my hands and feet. Then I put on the plain linen garments: the coat, the breeches, the girdle and the mitre. The blue robe, the ephod, the breastplate with its twelve stones and the gold plate are laid aside until the work is done. I have nothing splendid on me now. I still go in for all the tribes, and I go behind the veil only because God has commanded it and given me the way.",
         "KJV: Leviticus 16:4; Exodus 28:29-38."
       ),
       chronicleScene(
@@ -945,7 +945,7 @@ export const documentChronicleStories = [
       chronicleScene(
         "Sent away and finished",
         "The Burden Leaves the Camp",
-        "The appointed man leads the goat out into the wilderness, to a land not inhabited, and the burden goes with it, away from the camp. I go into the tent and take off the linen garments and leave them there. I bathe in the holy place and put on my regular priestly clothing. Then I come out and offer the burnt offerings for myself and the people, and burn the fat of the sin offering on the altar. Outside the camp, meanwhile, the remains of the purification offerings, the skin and flesh of the bull and the goat whose blood went within the veil, are burned. The men who handle them, and the man who led the goat away, must wash before they come back into the camp.",
+        "The appointed man leads the goat out into the wilderness, to a land not inhabited, and the burden goes with it, away from the camp. I go into the tent and take off the linen garments and leave them there. I bathe in the holy place and put on my usual garments again. Then I come out and offer the burnt offerings for myself and the people, and burn the fat of the sin offering on the altar. Outside the camp, meanwhile, the remains of the purification offerings, the skin and flesh of the bull and the goat whose blood went within the veil, are burned. The men who handle them, and the man who led the goat away, must wash before they come back into the camp.",
         "KJV: Leviticus 16:21-28."
       ),
       chronicleScene(
@@ -978,7 +978,7 @@ export const documentChronicleCompanionNotes = {
     { promise: "In the quiet of the camp, the heart stops treating sin lightly.", meaning: "God warned that anyone who would not humble himself that day would be cut off, and that He would destroy anyone who worked (Leviticus 23:29-30). The stillness of the camp shows how serious it is to stand before the Holy One on a day of judgment." },
     { promise: "Forgiveness was real all through the year, and the yearly cleansing brings the sanctuary story to completion.", meaning: "Atonement on this day was made for the holy sanctuary, the tent, the altar, the priests and all the people (Leviticus 16:33), because sin had affected the whole covenant community. Sins forgiven through the year had been brought into the sanctuary by blood and priestly ministry, and now the sanctuary itself was cleansed." },
     { promise: "Where sin and mercy meet, humility is the only honest response.", meaning: "To \"afflict your souls\" (Leviticus 16:29) is to stop pretending and depend wholly on God, which is far from despair. The prayer \"Search me, O God, and know my heart\" (Psalm 139:23) puts into words what this day asked of every Israelite." },
-    { promise: "Even the high priest enters only by command.", meaning: "Leviticus 16 guards the Most Holy Place from casual access. The high priest bathed, put on the holy linen, and kept on the garments that carried Israel's names on his shoulders and over his heart (Exodus 28:29). He went in as the people's representative, on God's terms." },
+    { promise: "Even the high priest enters only by command.", meaning: "Leviticus 16 guards the Most Holy Place from casual access. The high priest laid aside his garments of glory, bathed, and put on the holy linen (Leviticus 16:4). He went in as the people's representative, on God's terms." },
     { promise: "God teaches both atonement by blood and final removal.", meaning: "The two goats are given different roles in the ritual, and the lot decides which is which (Leviticus 16:8). One is for the Lord and dies as a sin offering. The other, for Azazel, is kept alive and later sent away. Only one of them is a sacrifice." },
     { promise: "The Lord's goat supplies cleansing blood.", meaning: "The live goat supplies no atoning blood. Cleansing comes through the blood of the goat chosen for the Lord, carried within the veil (Leviticus 16:15-16). That goat points to Christ, who \"by his own blood\" entered the holy place (Hebrews 9:12)." },
     { promise: "God works for His people where they cannot see.", meaning: "The congregation can only wait while the high priest ministers alone inside the tent (Leviticus 16:17). Hebrews says Christ has gone \"into heaven itself, now to appear in the presence of God for us\" (Hebrews 9:24)." },
@@ -1003,7 +1003,7 @@ export const documentChronicleCompanionNotes = {
   ],
   "priest-atonement": [
     { promise: "Coming near to God is a mercy, never a right.", meaning: "Leviticus 16 opens by recalling the death of Aaron's two sons (16:1). Behind the warning that governs the high priest's approach stand Nadab and Abihu, and every rule that follows in the chapter is read in that light." },
-    { promise: "The highest priest comes low before God.", meaning: "He bathes his whole body and puts the plain linen next to it (Leviticus 16:4), which teaches cleansing, dependence and humility. Over the linen he still wears the garments of glory, with Israel's names on his shoulders and over his heart (Exodus 28:29-38), because he goes in as the people's representative." },
+    { promise: "The highest priest comes low before God.", meaning: "He bathes his whole body and puts on plain linen (Leviticus 16:4), which teaches cleansing, dependence and humility. His garments of glory wait until the goat has been sent away (Leviticus 16:23-24)." },
     { promise: "God's order keeps blood atonement distinct from removal.", meaning: "The bull, the ram, the two goats and the casting of lots set out the order of Leviticus 16. The lot, and not the high priest, decides which goat belongs to the Lord: \"the whole disposing thereof is of the LORD\" (Proverbs 16:33)." },
     { promise: "The mediator himself needs atonement.", meaning: "The bull comes first because the high priest and his household need atonement too (Leviticus 16:6, 11). Hebrews draws the contrast with Christ, who did not need to offer sacrifice \"first for his own sins\" (Hebrews 7:27)." },
     { promise: "Incense prepares the way before any blood is sprinkled.", meaning: "A censer of coals from the altar and two handfuls of fine incense go behind the veil first (Leviticus 16:12-13). The incense covers the mercy seat so the high priest may approach and live, and he is alone in the tent while he does it (16:17)." },

@@ -491,8 +491,8 @@ export const CINEMATIC_PATHS = {
       {
         title: "The High Priest Washes and Dresses in Linen",
         text:
-          "The high priest bathes and puts on the holy linen. Over it he still wears the garments that carry Israel's names on his shoulders and over his heart. Before he can represent the camp, he too must stand under God's mercy.",
-        scripture: "Leviticus 16:4; Exodus 28:29",
+          "The high priest lays aside his garments of glory, bathes, and puts on the holy linen: the coat, the breeches, the girdle and the mitre. Before he can represent the camp, he too must stand under God's mercy.",
+        scripture: "Leviticus 16:4",
         camera: [16, 6.4, 8.4],
         target: [5, 1.8, 0],
         focusId: "laver",
@@ -675,7 +675,7 @@ export const CINEMATIC_PATHS = {
       {
         title: "The Priest Washes, Changes, and Offers Burnt Offerings",
         text:
-          "After the goat has gone, the high priest bathes, changes garments, and returns to offer burnt offerings. The day closes with a people newly devoted to God.",
+          "After the goat has gone, the high priest takes off the linen, bathes, puts his usual garments on again, and returns to offer burnt offerings. The day closes with a people newly devoted to God.",
         scripture: "Leviticus 16:23-25",
         camera: [34, 7, -8.5],
         target: [25, 2.3, 0],

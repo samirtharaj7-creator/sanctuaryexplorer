@@ -258,6 +258,14 @@ STEP_EXTRAS["priest-atonement"] = {
   11: STEP_EXTRAS.atonement[13]
 };
 
+// On the Day of Atonement the high priest serves in plain linen alone (Leviticus 16:4). Once the live goat has been sent
+// away he takes it off, washes, and puts his own garments on again (16:23-24). The steps, from first to last, in linen:
+const IN_LINEN = { atonement: [0, 11], "commoner-atonement": [0, 10], "priest-atonement": [1, 10] };
+export const highPriestWears = (pathId, index) => {
+  const [first, last] = IN_LINEN[pathId] || [1, 0];
+  return index >= first && index <= last ? "linen" : "glory";
+};
+
 // each article by itself shows its meaning without people; these are shown in use
 STEP_EXTRAS.christ = {
   0: { ...entersGate("sinner", "lamb"), actors: ["sinner", "lamb", "familyA", "familyB"] },

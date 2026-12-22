@@ -1,7 +1,7 @@
 import { iconSvg, feastProcedureIcons } from "./content/icons.js";
 import { articles, articleEnhancements, phases } from "./content/articles.js";
 import { offerings, specialCeremonies, serviceStudies, ministryViews } from "./content/ministry.js";
-import { attireLayerOf, attireStory, priestlyAttire } from "./content/attire.js?v=dress-6";
+import { attireLayerOf, attireStory, priestlyAttire } from "./content/attire.js?v=dress-7";
 import { feasts } from "./content/feasts.js";
 import { chroniclePerspectiveInfo, chronicleStories, chronicleCompanionNotes, documentChronicleStories, documentChronicleCompanionNotes } from "./content/chronicles.js";
 import { focusTimeline, focusStudyCards, focusHeroChain, focusLogicSteps, focusDanielLinkSteps, focusChartSegments, focusAssuranceCards } from "./content/focus-1844.js";
@@ -105,7 +105,7 @@ function ensureSanctuaryScene() {
     status.textContent = "Loading the interactive 3D sanctuary…";
   }
 
-  sceneLoadPromise = import("./sanctuary-scene.js?v=tour-16")
+  sceneLoadPromise = import("./sanctuary-scene.js?v=tour-17")
     .then(({ SanctuaryThreeScene }) => {
       scene = new SanctuaryThreeScene(canvas, {
         openArticle,
@@ -571,7 +571,7 @@ function ensureAttireStage() {
   if (attireStage) return Promise.resolve(attireStage);
   if (attireStageLoad) return attireStageLoad;
   const canvas = qs("#attire-canvas");
-  attireStageLoad = import("./attire-stage.js?v=11")
+  attireStageLoad = import("./attire-stage.js?v=12")
     .then(async ({ createStage }) => {
       const narrow = window.matchMedia("(max-width: 860px)");
       attireStage = createStage(canvas, {

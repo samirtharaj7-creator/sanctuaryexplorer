@@ -1,6 +1,6 @@
 // Priestly Attire: the app's priest (attire/stage.js), dressed as the reader scrolls. Loaded on demand by app.js, like the
 // 3D scene, so three.js and his model only download when they are needed.
-import { createStage as createPriest } from "./attire/stage.js";
+import { createStage as createPriest } from "./attire/stage.js?v=linen-1";
 
 // `strip` gives the part of the canvas he should stand in, as fractions of its height.
 export function createStage(canvas, { strip }) {

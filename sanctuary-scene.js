@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CINEMATIC_PATHS, STUDY_PATHS } from "./content/scene-paths.js";
 import { CHRONICLE_PATHS } from "./content/chronicle-tours.js";
-import { mapPoint, INTERIOR_VIEWS, ARTICLE_VIEWS, STEP_EXTRAS, STATIONS, TOUR_STOPS } from "./content/scene-staging.js";
+import { mapPoint, INTERIOR_VIEWS, ARTICLE_VIEWS, STEP_EXTRAS, STATIONS, TOUR_STOPS, highPriestWears } from "./content/scene-staging.js";
 import { buildWorld, ARTICLE_POINTS, heightAt, assetsSettled } from "./sanctuary-world.js";
 import { createPerson, createAnimal, preloadFigures, sparingFigures } from "./sanctuary-figures.js";
 import { FinishPass } from "./sanctuary-post.js";
@@ -1748,9 +1748,7 @@ export class SanctuaryThreeScene {
       }
       this.applyActorState(actorId, mapped, transition);
     });
-    // the high priest keeps his four outer garments on the Day of Atonement too; only the linen
-    // beneath them is plain (Exodus 28:29-38; Davidson, A Song for the Sanctuary, 255-256; Ellen White, Early Writings 36, 55, 251)
-    this.actors.get("highPriest").userData.figure.setOutfit(extras.outfit?.highPriest || "glory");
+    this.actors.get("highPriest").userData.figure.setOutfit(highPriestWears(this.pathId, index));
     if (step.hour !== undefined) this.world.setHour(step.hour, transition === 0);
     else this.world.setNight(extras.night ?? step.night ?? 0, transition === 0);
     this.world.serve(insideActor, extras.glory);
