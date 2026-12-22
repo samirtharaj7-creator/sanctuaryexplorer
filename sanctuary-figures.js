@@ -538,16 +538,31 @@ function wovenMaterial(kind, color, { trim = null, dust = 0.3, under = false } =
       sheen: wool ? 0.15 : 0.2, sheenRoughness: 0.6, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.35)
     });
     const rep = { tunic: 4.5, mantle: 5.5, headcloth: 5, sash: 1 }[kind];
+    const dirty = kind === "tunic" ? dust : kind === "mantle" ? dust * 0.6 : 0, edge = trim == null || kind !== "sash" ? 0 : 0.8;
+    // On a weaker phone every cloth shares one program, and what sets it apart is handed over as numbers (as below, for the rest).
+    const shared = spareEyes;
     m.onBeforeCompile = sh => {
       sh.uniforms.trim = { value: new THREE.Color(trim ?? 0xffffff) };
+      if (shared) {
+        sh.uniforms.weave = { value: kind === "sash" ? new THREE.Vector2(5, 0.35) : new THREE.Vector2(rep, rep) };
+        sh.uniforms.cloth = { value: new THREE.Vector4(wool ? 1.6 : 7, wool ? 0.75 : 0.5, kind === "mantle" ? 0.5 : 0.28, edge) };
+        sh.uniforms.dirty = { value: dirty };
+      }
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 fold;\nvarying vec2 vFold; varying vec2 vCloth;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFold = fold.rg; vCloth = uv;");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
-          varying vec2 vFold; varying vec2 vCloth; uniform vec3 trim;
+          varying vec2 vFold; varying vec2 vCloth; uniform vec3 trim;${shared ? " uniform vec2 weave; uniform vec4 cloth; uniform float dirty;" : ""}
           float clothHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
           float clothNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
             return mix(mix(clothHash(i), clothHash(i + vec2(1, 0)), f.x), mix(clothHash(i + vec2(0, 1)), clothHash(i + vec2(1, 1)), f.x), f.y); }`)
-        .replace("#include <color_fragment>", `${under ? "if (vFold.g > 0.5) discard; // hidden by the mantle over it" : ""}
+        .replace("#include <color_fragment>", shared ? `${under ? "if (vFold.g > 0.5) discard;" : ""}
+          vec2 threads = vCloth * weave;
+          float tone = 1.0 + (texture2D(normalMap, threads).b * 2.0 - 1.0) * cloth.x;
+          diffuseColor.rgb = mix(diffuseColor.rgb, trim, step(abs(vCloth.y - 0.5), 0.13) * cloth.w);
+          float worn = clothNoise(vCloth * 5.0) * 0.6 + clothNoise(vCloth * 13.0) * 0.4;
+          diffuseColor.rgb *= mix(1.0, tone, cloth.y) * (0.84 + 0.3 * worn);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.28, 0.19), dirty * (1.0 - smoothstep(0.1, 0.55, vCloth.y)) * (0.6 + 0.6 * worn));
+          diffuseColor.rgb *= mix(cloth.z, 1.0, smoothstep(0.0, 0.95, vFold.r));` : `${under ? "if (vFold.g > 0.5) discard; // hidden by the mantle over it" : ""}
           vec2 threads = vCloth * ${kind === "sash" ? "vec2(5.0, 0.35)" : `${rep.toFixed(2)}`};
           float tone = 1.0 + (texture2D(normalMap, threads).b * 2.0 - 1.0) * ${wool ? "1.6" : "7.0"};
           ${trim == null || kind !== "sash" ? "" : "diffuseColor.rgb = mix(diffuseColor.rgb, trim, step(abs(vCloth.y - 0.5), 0.13) * 0.8);"}
@@ -559,7 +574,7 @@ function wovenMaterial(kind, color, { trim = null, dust = 0.3, under = false } =
           "texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0",
           "vec3(texture2D(normalMap, threads).xy * 2.0 - 1.0, 1.0)"));
     };
-    m.customProgramCacheKey = () => `woven-${kind}-${trim != null}-${dust}-${under}`;
+    m.customProgramCacheKey = () => shared ? `woven-${under}` : `woven-${kind}-${trim != null}-${dust}-${under}`;
     return m;
   });
 }
@@ -643,6 +658,26 @@ function lighter(geometry, face = 9) {
 }
 // Give a loaded figure its lighter shapes, and the space it takes up, so that it is not drawn at all when it
 // is out of view. Returns detail(distance), which picks the shape.
+// On a weaker phone the eyes, far finer than can be seen, are made plainer: the points of each small cell become one.
+let spareEyes = false;
+export function sparingFigures() { spareEyes = true; }
+const plainEyes = new WeakMap();
+function plainer(g, cell = 0.0035) {
+  if (plainEyes.has(g)) return plainEyes.get(g);
+  const P = g.attributes.position, idx = g.index, first = new Map(), to = new Uint32Array(P.count), out = [];
+  for (let i = 0; i < P.count; i++) {
+    const k = `${Math.round(P.getX(i) / cell)},${Math.round(P.getY(i) / cell)},${Math.round(P.getZ(i) / cell)}`;
+    if (!first.has(k)) first.set(k, i);
+    to[i] = first.get(k);
+  }
+  for (let t = 0; t < idx.count; t += 3) {
+    const a = to[idx.getX(t)], b = to[idx.getX(t + 1)], c = to[idx.getX(t + 2)];
+    if (a !== b && b !== c && a !== c) out.push(a, b, c);
+  }
+  const plain = g.clone(); plain.setIndex(out); plain.boundingSphere = g.boundingSphere; plain.boundingBox = g.boundingBox;
+  plainEyes.set(g, plain);
+  return plain;
+}
 function makeDetail(root, inst, height, radius, faceFrom = 9) {
   root.updateWorldMatrix(true, true);
   const back = new THREE.Matrix4(), list = [];
@@ -652,6 +687,7 @@ function makeDetail(root, inst, height, radius, faceFrom = 9) {
     m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, height, 0), radius).applyMatrix4(back);
     m.frustumCulled = true;
     const small = /^(eye|brow|lash|low)/.test(m.name) || /^(eye|brows|lashes)/.test(m.material.name || "");
+    if (spareEyes && small && /^eye/.test(m.name) && m.geometry.index) m.geometry = plainer(m.geometry);
     // the lighter shapes are worked out the first time the figure is seen from further off, not while the scene loads
     const full = m.geometry, face = height > 1.5 && (m.material.name || "").startsWith("skin") ? faceFrom : 9;
     list.push({ m, full, lite: !!full.index && !small, face, shapes: null, small });

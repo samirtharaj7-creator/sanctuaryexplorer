@@ -4,7 +4,7 @@ import { CINEMATIC_PATHS, STUDY_PATHS } from "./content/scene-paths.js";
 import { CHRONICLE_PATHS } from "./content/chronicle-tours.js";
 import { mapPoint, INTERIOR_VIEWS, ARTICLE_VIEWS, STEP_EXTRAS, STATIONS, TOUR_STOPS } from "./content/scene-staging.js";
 import { buildWorld, ARTICLE_POINTS, heightAt, assetsSettled } from "./sanctuary-world.js";
-import { createPerson, createAnimal, preloadFigures } from "./sanctuary-figures.js";
+import { createPerson, createAnimal, preloadFigures, sparingFigures } from "./sanctuary-figures.js";
 import { FinishPass } from "./sanctuary-post.js";
 
 // figures stand on the court floor, and on the rolling ground of the camp outside it
@@ -187,6 +187,21 @@ function ensureStylesheet() {
   document.head.appendChild(link);
 }
 
+const SPARE = 4; // how much sooner a weaker phone takes the lighter shapes of people and beasts
+// The edge of a shadow softened from four points of its picture instead of sixteen: on a weaker phone that is
+// asked for at every point of the screen.
+const FEWER_POINTS = `
+			vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+			vec2 f = fract( shadowCoord.xy * shadowMapSize - 0.5 ), uv = shadowCoord.xy - f * texelSize;
+			shadow = mix(
+				mix( texture2DCompare( shadowMap, uv, shadowCoord.z ), texture2DCompare( shadowMap, uv + vec2( texelSize.x, 0.0 ), shadowCoord.z ), f.x ),
+				mix( texture2DCompare( shadowMap, uv + vec2( 0.0, texelSize.y ), shadowCoord.z ), texture2DCompare( shadowMap, uv + texelSize, shadowCoord.z ), f.x ), f.y );
+`;
+function fewerShadowPoints() {
+  const chunk = THREE.ShaderChunk, from = "#elif defined( SHADOWMAP_TYPE_PCF_SOFT )", to = "#elif defined( SHADOWMAP_TYPE_VSM )";
+  const a = chunk.shadowmap_pars_fragment.indexOf(from), b = chunk.shadowmap_pars_fragment.indexOf(to, a);
+  if (a > 0 && b > a) chunk.shadowmap_pars_fragment = chunk.shadowmap_pars_fragment.slice(0, a + from.length) + FEWER_POINTS + chunk.shadowmap_pars_fragment.slice(b);
+}
 const OUTDOOR_FILL = 4.2; // the light the sunlit ground throws back up
 export class SanctuaryThreeScene {
   constructor(canvas, options = {}) {
@@ -197,7 +212,9 @@ export class SanctuaryThreeScene {
     this.isActive = options.isActive || (() => true);
     // sharpness (pixels drawn per point of screen) from best to lightest; the app asks for more than the website
     this.sharpness = options.sharpness || [1.5, 1.25, 1, 0.8];
-    this.graphics = "auto"; this.thrift = 1;
+    // sparing: opened for a phone with little memory or power. It draws lightly from its very first picture and never goes back.
+    this.sparing = Boolean(options.sparing);
+    this.graphics = this.sparing ? "low" : "auto"; this.thrift = 1; this.light = this.sparing;
     this.frame = canvas.closest(".scene-frame");
     this.caption = document.querySelector("#scene-path-caption");
     this.tooltip = document.querySelector("#scene-tooltip");
@@ -264,6 +281,12 @@ export class SanctuaryThreeScene {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
     this.finish = new FinishPass(this.renderer);
+    if (this.sparing) {
+      this.finish.light = this.finish.waiting = true;
+      fewerShadowPoints();
+      sparingFigures();
+      this.renderer.debug.checkShaderErrors = false; // asking after each program makes the page stand still until it is built
+    }
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(48, 1, 0.1, 14000);
@@ -291,19 +314,20 @@ export class SanctuaryThreeScene {
       renderer: this.renderer,
       scene: this.scene,
       layers: this.layers,
+      sparing: this.sparing,
       register: (id, object) => this.registerSelectable(id, object)
     });
     this.occluders = this.world.occluders;
     // resolves once every baked model and texture has arrived (or after 20 s, so a slow piece never blocks the page)
     this.ready = Promise.race([
       Promise.all([assetsSettled(), preloadFigures().catch(() => {})]),
-      new Promise(resolve => setTimeout(resolve, 20000))
-    ]).then(() => {
+      new Promise(resolve => setTimeout(resolve, this.sparing ? 40000 : 20000))
+    ]).then(() => this.sparing && this.readyAtOnce()).then(() => {
       try { this.world.openEyes(); } catch (err) { console.warn("reflections not made", err); }
       this.renderer.shadowMap.needsUpdate = true;
       // loading is slow on any device and says nothing about its speed, so the timing starts after it
       setTimeout(() => {
-        Promise.race([this.warmActors(), new Promise(resolve => setTimeout(resolve, 12000))])
+        Promise.race([this.sparing ? this.readyTheRest().then(() => this.warmActors()) : this.warmActors(), new Promise(resolve => setTimeout(resolve, this.sparing ? 25000 : 12000))])
           .catch(() => {}).then(() => { this.settled = true; });
       }, 2000);
       return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -312,6 +336,80 @@ export class SanctuaryThreeScene {
     this.addPriest();
     this.addCinematicActors();
     this.addCampLife();
+    if (this.sparing) {
+      this.world.setLight(true); this.thrift = SPARE;
+      // Where the chip can work on its own while the models are still arriving, it is given what is there from time to time.
+      this.alone = this.renderer.extensions.has("KHR_parallel_shader_compile");
+      if (this.alone) this.asking = setInterval(() => {
+        if (this.scene.userData.envGain) this.askForPrograms(this.inView()); // the light of the sky is part of every program
+      }, 700);
+    }
+  }
+
+  // On a weaker phone nothing is drawn while the models arrive: each new thing drawn would stop the page until the
+  // graphics chip had made ready for it. When all is there, only what the first view shows is made ready, and the
+  // scene appears; the rest follows a little at a time (readyTheRest), before the viewer gets to it.
+  async readyAtOnce() {
+    clearInterval(this.asking);
+    try {
+      // the coverings lie four deep, and only the topmost is seen whole
+      // (not the veils: there the cherubim would be bent out of shape)
+      this.layers.get("coverings").traverse(o => {
+        if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry.index?.count > 4500) o.geometry = this.world.thinned(o.geometry, 0.4);
+      });
+      this.plainer();
+      if (this.alone) await Promise.race([this.askForPrograms(this.inView(), true), new Promise(resolve => setTimeout(resolve, 20000))]);
+    } catch (error) {
+      console.warn("could not ready the scene beforehand", error);
+    }
+    // whatever happened, the scene is shown
+    this.finish.waiting = false;
+    this.resize();
+  }
+  plainer() {
+    this.scene.traverse(o => { for (const m of [].concat(o.material || [])) if (m.isMeshPhysicalMaterial && m.defines.PHYSICAL !== undefined) {
+      m.sheen = m.clearcoat = 0;
+      delete m.defines.PHYSICAL; // without its sheen it is a plain material, and can share a plain one's program
+      m.needsUpdate = true;
+    } });
+  }
+  inView() {
+    const list = [], ball = new THREE.Sphere(), view = new THREE.Frustum();
+    if (this.mode !== "free") { this.camera.position.copy(this.camPos); this.camera.lookAt(this.camLook); }
+    this.scene.updateMatrixWorld(true); this.camera.updateMatrixWorld();
+    view.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse));
+    this.scene.traverseVisible(o => {
+      if (!o.material || !o.geometry) return;
+      if (o.frustumCulled && !o.isInstancedMesh) {
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        if (!view.intersectsSphere(ball.copy(o.boundingSphere || o.geometry.boundingSphere).applyMatrix4(o.matrixWorld))) return;
+      }
+      list.push(o);
+    });
+    return list;
+  }
+  // ask the graphics chip to make ready for these; with `wait`, resolves when it has
+  askForPrograms(list, wait = false) {
+    const r = this.renderer, before = r.getRenderTarget();
+    this.plainer();
+    const these = { traverse: f => list.forEach(f), traverseVisible() {} };
+    try {
+      r.setRenderTarget(this.finish.target); // as in warmActors
+      return wait ? r.compileAsync(these, this.camera, this.scene) : r.compile(these, this.camera, this.scene);
+    } finally { r.setRenderTarget(before); }
+  }
+  // one kind of material at a time, with a rest between, so that the picture keeps moving
+  async readyTheRest() {
+    const known = new Set(), rest = [], had = this.renderer.properties;
+    this.scene.traverse(o => {
+      if (!o.material || !o.geometry || Array.isArray(o.material) || known.has(o.material) || had.get(o.material).currentProgram) return;
+      known.add(o.material); rest.push(o);
+    });
+    for (const o of rest) {
+      if (!had.get(o.material).currentProgram) try { this.askForPrograms([o]); } catch { /* it is made ready when it is first seen */ }
+      await new Promise(resolve => setTimeout(resolve, this.alone ? 30 : 180));
+    }
+    this.world.openPool();
   }
 
   // The people of the guided scenes are hidden until a scene calls them. Ready their materials and pictures
@@ -2131,10 +2229,12 @@ export class SanctuaryThreeScene {
   // ---------- loop ----------
   animate() {
     this.frameRequest = requestAnimationFrame(() => this.animate());
+    // a phone that cannot draw every time its screen changes is held to a steady pace, which looks smoother than an uneven one
+    if (this.pace && performance.now() - this.lastFrameAt < this.pace - 5) return;
     this.lastFrameAt = performance.now();
     const delta = Math.min(this.clock.getDelta(), 0.05);
     const visible = this.onScreen && this.isActive() && !document.hidden;
-    if (!visible) return;
+    if (!visible || this.finish.waiting) return;
     try {
       this.renderFrame(delta);
     } catch (error) {
@@ -2264,7 +2364,7 @@ export class SanctuaryThreeScene {
   }
   setLight(on) {
     this.light = on;
-    this.thrift = on ? 1.9 : 1;
+    this.thrift = this.sparing ? SPARE : on ? 1.9 : 1;
     this.world.setLight(on);
     this.finish.light = on;
     this.applyLevel(0);
@@ -2298,6 +2398,11 @@ export class SanctuaryThreeScene {
     q.frames = 0;
     if (document.hidden || ms > 250) return; // a paused or hidden page says nothing about speed
     const levels = this.levels();
+    if (this.sparing) { // first the steady pace, then fewer pixels if even that is too much
+      if (!this.pace) { if (ms > 19.5) this.pace = 1000 / 30; }
+      else if (ms > 38 && q.level < levels.length - 1) { q.level++; this.applyLevel(q.level); }
+      return;
+    }
     // far too slow (under about 25 frames a second): going down one step at a time would leave the viewer waiting
     if (this.graphics === "auto" && !this.light && ms > 40) { this.quality = null; this.setLight(true); return; }
     // still slow at the last step: spare the phone in every other way too

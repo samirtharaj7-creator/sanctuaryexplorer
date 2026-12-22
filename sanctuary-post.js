@@ -213,6 +213,7 @@ export class FinishPass {
   }
 
   render(scene, camera) {
+    if (this.waiting) return; // nothing to show yet
     const r = this.renderer;
     if (!this.enabled) { r.setRenderTarget(null); r.render(scene, camera); return; }
     const u = this.material.uniforms;

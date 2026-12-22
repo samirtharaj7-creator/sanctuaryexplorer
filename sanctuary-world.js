@@ -776,7 +776,8 @@ function makeSky() {
  * Builds the whole world into `scene`. `layers` maps the site's layer ids to groups.
  * `register(articleId, object)` marks an object as clickable.
  */
-export function buildWorld({ renderer, scene, layers, register }) {
+// sparing: built for a weaker phone, with a plainer ground and lighter shapes for the pillars' fittings
+export function buildWorld({ renderer, scene, layers, register, sparing = false }) {
   const tex = makeTextures(renderer);
   const nrm = makeNormals(renderer);
   const bump = (t, x, y, k) => ({ normalMap: rep(t, x, y), normalScale: new THREE.Vector2(k, k) });
@@ -852,16 +853,17 @@ export function buildWorld({ renderer, scene, layers, register }) {
   // thin cloth glows with the light behind it, whichever way its folds turn
   function lightThrough(m, amount) {
     m.onBeforeCompile = sh => {
+      if (sparing) sh.uniforms.through = { value: amount };
       sh.uniforms.blazeAt = blaze.at; sh.uniforms.blazeLight = blaze.light;
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 blazeAt, blazeLight;").replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 blazeAt, blazeLight;" + (sparing ? " uniform float through;" : "")).replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
         { vec3 to = (viewMatrix * vec4(blazeAt, 1.0)).xyz + vViewPosition; float far = length(to); // the fire beyond the cloth, by night
           reflectedLight.directDiffuse += blazeLight * diffuseColor.rgb * RECIPROCAL_PI * 0.5 * max(0.0, -dot(normal, to / far)) * pow(far, -1.3); }
         #if NUM_DIR_LIGHTS > 0
           { float facing = abs(dot(normal, directionalLights[0].direction));
-            reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * RECIPROCAL_PI * ${amount.toFixed(2)} * (0.35 + 0.65 * facing); }
+            reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * RECIPROCAL_PI * ${sparing ? "through" : amount.toFixed(2)} * (0.35 + 0.65 * facing); }
         #endif`);
     };
-    m.customProgramCacheKey = () => `through-${amount}`;
+    m.customProgramCacheKey = () => sparing ? "through" : `through-${amount}`;
   }
 
   // Each bay of the court's linen hangs by its hooks from the rail (Exodus 27:10-11), so its top edge dips a little
@@ -897,15 +899,17 @@ export function buildWorld({ renderer, scene, layers, register }) {
   const breeze = { value: 0 };
   updaters.push((dt, t) => { breeze.value = t; });
   function blown(target, { span, shift = 0, top, tall, belly, ripple }) {
-    const f = n => n.toFixed(3);
+    // a weaker phone makes one program for all the cloths, and is handed these measures as numbers
+    const hang = { value: new THREE.Vector4(top, tall, shift, span) }, sway = { value: new THREE.Vector2(belly, ripple) };
+    const f = n => n.toFixed(3), as = (name, n) => sparing ? name : f(n);
     const head = `
-      uniform float breeze;
+      uniform float breeze;${sparing ? " uniform vec4 hang; uniform vec2 sway;" : ""}
       float blow(vec3 p, mat4 place) {
         vec2 g = (place * vec4(p, 1.0)).xz; float at = dot(g, vec2(0.9, 0.42)), t = breeze;
-        float down = clamp((${f(top)} - p.y) / ${f(tall)}, 0.0, 1.0), hold = sin(3.14159 * (p.x + ${f(shift)}) / ${f(span)});
+        float down = clamp((${as("hang.x", top)} - p.y) / ${as("hang.y", tall)}, 0.0, 1.0), hold = sin(3.14159 * (p.x + ${as("hang.z", shift)}) / ${as("hang.w", span)});
         float gust = max(0.08, 0.5 + 0.38 * sin(t * 0.62 - at * 0.075) + 0.24 * sin(t * 1.13 - at * 0.16 + 1.7));
         float quiver = 0.62 * sin(at * 1.15 - t * 2.5 + p.y * 0.55) + 0.38 * sin(at * 2.4 - t * 4.3 - p.y * 0.9);
-        return hold * hold * down * (1.35 - 0.35 * down) * gust * (${f(belly)} + ${f(ripple)} * quiver * (0.4 + 0.6 * down)) * dot(normalize(place[2].xyz), vec3(0.8, 0.0, 0.6));
+        return hold * hold * down * (1.35 - 0.35 * down) * gust * (${as("sway.x", belly)} + ${as("sway.y", ripple)} * quiver * (0.4 + 0.6 * down)) * dot(normalize(place[2].xyz), vec3(0.8, 0.0, 0.6));
       }`;
     const place = `
       #ifdef USE_INSTANCING
@@ -918,13 +922,14 @@ export function buildWorld({ renderer, scene, layers, register }) {
       const before = m.onBeforeCompile, key = m.customProgramCacheKey();
       m.onBeforeCompile = (sh, rr) => {
         before.call(m, sh, rr); sh.uniforms.breeze = breeze;
+        if (sparing) { sh.uniforms.hang = hang; sh.uniforms.sway = sway; }
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>" + head);
         if (shaded) sh.vertexShader = sh.vertexShader.replace("#include <beginnormal_vertex>", `${place}
           vec3 objectNormal = normalize(normal - normal.z * vec3((blow(position + vec3(0.1, 0.0, 0.0), hung) - lean) * 10.0, (blow(position + vec3(0.0, 0.1, 0.0), hung) - lean) * 10.0, 0.0));`)
           .replace("#include <begin_vertex>", "vec3 transformed = position; transformed.z += lean;");
         else sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", `${place} vec3 transformed = position; transformed.z += lean;`);
       };
-      m.customProgramCacheKey = () => `${key}-blown-${[span, shift, top, tall, belly, ripple].join()}`; m.needsUpdate = true;
+      m.customProgramCacheKey = () => sparing ? `${key}-blown` : `${key}-blown-${[span, shift, top, tall, belly, ripple].join()}`; m.needsUpdate = true;
       return m;
     };
     move(target.material, true);
@@ -981,6 +986,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
     for (const im of [cord, pin, loop]) { im.receiveShadow = true; im.raycast = () => {}; }
     cord.castShadow = pin.castShadow = true;
     const group = new THREE.Group(); group.add(cord, pin, loop); parent.add(group);
+    if (sparing) for (const im of [pin, loop]) crowd(im, undefined, { margin: 1, smallest: 0.0028 });
     return group;
   }
 
@@ -1121,7 +1127,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
 
   // ---------- terrain ----------
   {
-    const size = RANGE, seg = 384;
+    const size = RANGE, seg = sparing ? 288 : 384;
     const g = new THREE.PlaneGeometry(size, size, seg, seg);
     g.rotateX(-Math.PI / 2);
     const p = g.attributes.position;
@@ -1249,6 +1255,7 @@ export function buildWorld({ renderer, scene, layers, register }) {
       ropePts.push([V(x, 4.45, z), V(x + ox, 0.12, z + oz)]);
     });
     for (const im of [postI, baseI, capI]) { im.castShadow = true; im.receiveShadow = true; court.add(im); register("posts", im); }
+    if (sparing) { crowd(capI, [[0, capI.geometry], [40, thinned(capI.geometry, 0.17)]], { margin: 2 }); crowd(baseI, undefined, { margin: 2 }); }
     cordsAndPins(ropePts, court);
 
     const hangings = [];
@@ -2760,17 +2767,17 @@ export function buildWorld({ renderer, scene, layers, register }) {
     const flagMat = (color, long) => {
       const m = new THREE.MeshStandardMaterial({ color, map: flagCloth, alphaTest: 0.5, roughness: 0.95, side: THREE.DoubleSide });
       m.onBeforeCompile = sh => {
-        sh.uniforms.wind = wind;
-        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float wind;")
+        sh.uniforms.wind = wind; if (sparing) sh.uniforms.reach = { value: long };
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float wind;" + (sparing ? " uniform float reach;" : ""))
           .replace("#include <beginnormal_vertex>", `float out1 = uv.x, at1 = modelMatrix[3].x * 0.7 + modelMatrix[3].z * 0.3;
             float ph = out1 * 7.5 - wind * 4.2 + at1 + uv.y * 1.3, ph2 = out1 * 13.0 - wind * 6.7 + at1 - uv.y * 2.1;
             vec3 objectNormal = normalize(vec3(-out1 * (cos(ph) * 0.95 + cos(ph2) * 0.5), 0.12 * cos(ph2), 1.0));`)
           .replace("#include <begin_vertex>", `vec3 transformed = position;
-            transformed.z = ${long.toFixed(2)} * out1 * (0.115 * sin(ph) + 0.035 * sin(ph2));
-            transformed.x -= ${long.toFixed(2)} * out1 * out1 * 0.05;
-            transformed.y -= ${long.toFixed(2)} * out1 * out1 * (0.10 + 0.03 * sin(wind * 1.3 + at1));`);
+            transformed.z = ${sparing ? "reach" : long.toFixed(2)} * out1 * (0.115 * sin(ph) + 0.035 * sin(ph2));
+            transformed.x -= ${sparing ? "reach" : long.toFixed(2)} * out1 * out1 * 0.05;
+            transformed.y -= ${sparing ? "reach" : long.toFixed(2)} * out1 * out1 * (0.10 + 0.03 * sin(wind * 1.3 + at1));`);
       };
-      m.customProgramCacheKey = () => `flag-${long}`;
+      m.customProgramCacheKey = () => sparing ? "flag" : `flag-${long}`;
       return m;
     };
     // the leading tribe pitches in the middle, behind its group's standard, with the other two on either side of it
@@ -3243,16 +3250,19 @@ export function buildWorld({ renderer, scene, layers, register }) {
   }
   // the water keeps one picture of the day and one of the night, each taken the first time it is fully that hour, and fades between them
   let eyesOpen = false;
+  let poolWaits = sparing; // a weaker phone takes that picture only when all else is ready
   function mirrorPool() {
+    if (poolWaits) return;
     const n = nightSky.now, [map, has] = n < 0.02 ? [pool.map, pool.ready] : n > 0.98 ? [pool.night, pool.hasNight] : [];
     if (!has || has.value) return;
-    map.value = photograph(V(12, 2.45, 0), 512, [pool.water]).texture; has.value = 1;
+    map.value = photograph(V(12, 2.45, 0), sparing ? 128 : 512, [pool.water]).texture; has.value = 1;
   }
   // called once by the scene when all is loaded
   function openEyes() {
     lampLight.shadow.needsUpdate = true; renderer.shadowMap.needsUpdate = true;
     const was = [cutawayOn, scene.environmentIntensity, hemi.intensity, veil.halves.map(m => m.scale.x)];
     eyesOpen = true; mirrorPool();
+    if (sparing) { M.goldIn.roughness = 0.46; M.goldIn.color.multiplyScalar(0.8); return; } // the gold keeps the sky's light, held back a little: the rooms' own pictures cost a weaker phone too long a wait
     cutawayOn = false; for (const m of cutaway) showPiece(m);
     scene.environmentIntensity = 0.15 * (scene.userData.envGain ?? 1); hemi.intensity = 0.08; for (const m of veil.halves) m.scale.x = 1;
     for (const r of Object.values(ROOMS)) { const c = photograph(r.at, 256, [gloryColumn]); r.map = pmrem.fromCubemap(c.texture).texture; c.dispose(); }
@@ -3388,8 +3398,9 @@ export function buildWorld({ renderer, scene, layers, register }) {
   }
 
   // the low graphics setting: a coarser picture of the sun's shadows, and the altar's fire casts none
+  // (a world built sparing goes further still)
   function setLight(on) {
-    Object.assign(thrift, on ? { near: 2.2, small: 2.6 } : { near: 1, small: 1 }); seen.count = -1;
+    Object.assign(thrift, sparing ? { near: 4, small: 4 } : on ? { near: 2.2, small: 2.6 } : { near: 1, small: 1 }); seen.count = -1;
     const size = on ? 1024 : 2048, shadow = sun.shadow;
     if (shadow.mapSize.x !== size) { shadow.mapSize.set(size, size); shadow.map?.dispose(); shadow.map = null; }
     altarLight.castShadow = !on; altarLight.shadow.needsUpdate = !on;
@@ -3418,5 +3429,5 @@ export function buildWorld({ renderer, scene, layers, register }) {
   // lift the four coverings apart (true) or let them settle back onto the tent
   function setExplode(on) { explode.want = on ? 1 : 0; }
 
-  return { serve(on, dim = 1) { stavesIn = !on; for (const b of staves) b.visible = stavesIn; gloryDim = dim; }, update, openEyes, setLight, clearRail, setPeel, setExplode, peelOrder: PEEL_ORDER, setCutaway, setNight, setHour, sunDir, daylight, occluders, flags, pillar: { at: new THREE.Vector3(-25, 0, 0), geometry: billowGeo, fire: fireCore }, curtains: { gate, door, veil }, hemi, sun, priestSpot, updaters };
+  return { serve(on, dim = 1) { stavesIn = !on; for (const b of staves) b.visible = stavesIn; gloryDim = dim; }, update, openEyes, openPool() { poolWaits = false; }, thinned, setLight, clearRail, setPeel, setExplode, peelOrder: PEEL_ORDER, setCutaway, setNight, setHour, sunDir, daylight, occluders, flags, pillar: { at: new THREE.Vector3(-25, 0, 0), geometry: billowGeo, fire: fireCore }, curtains: { gate, door, veil }, hemi, sun, priestSpot, updaters };
 }
