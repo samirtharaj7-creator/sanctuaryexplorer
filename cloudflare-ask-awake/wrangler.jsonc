@@ -1,0 +1,15 @@
+{
+  "name": "sanctuary-ask-awake",
+  "main": "src/index.js",
+  "compatibility_date": "2026-05-01",
+  // Nothing to visit from outside: this Worker only runs on its timer.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": {
+    // Every 10 minutes, resting 20:00-22:59 UTC (1:30-4:30 AM in India).
+    // Render's free plan gives 750 running hours a month, shared with another server on the
+    // same account. Awake all day would use 744 of them; going over pauses both servers.
+    "crons": ["*/10 0-19,23 * * *"]
+  }
+}
