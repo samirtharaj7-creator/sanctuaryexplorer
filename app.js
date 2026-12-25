@@ -9,6 +9,7 @@ import { faqArticles, polishedFaqArticles } from "./content/faq.js";
 import { siteCopy } from "./content/site-copy.js?v=walk-3";
 import { TOUR_STOPS } from "./content/scene-staging.js";
 import { explorerAiEndpoint } from "./content/ai-config.js?v=render-api-1";
+import { askLimitMessage, createAskLimit } from "./content/ask-limit.js?v=daily-1";
 import { appendExplorerAiHistory, createExplorerAiPayload } from "./content/ai-request.js?v=gemini-history-1";
 import { renderAssistantMarkdown, renderUserMessage } from "./content/ai-markdown.js?v=secure-gfm-1";
 
@@ -72,6 +73,10 @@ const aiExamples = [
   "What happened during the daily sanctuary service?",
   "How does the sanctuary point to Christ?"
 ];
+const askLimit = createAskLimit({
+  read: () => localStorage.getItem("ask-today"),
+  write: text => localStorage.setItem("ask-today", text)
+});
 let aiState = {
   messages: [],
   history: [],
@@ -245,6 +250,11 @@ async function askExplorerAi(question) {
   const requestHistory = aiState.history;
   const requestPayload = createExplorerAiPayload(content, requestHistory);
   if (!requestPayload) return;
+  if (!askLimit.take()) {
+    aiState = { ...aiState, error: askLimitMessage };
+    renderExplorerAi();
+    return;
+  }
   const controller = new AbortController();
   aiRequestController = controller;
 
@@ -299,6 +309,7 @@ async function askExplorerAi(question) {
     };
   } catch (error) {
     if (controller !== aiRequestController) return;
+    askLimit.giveBack();
     aiState = {
       ...aiState,
       asking: false,
